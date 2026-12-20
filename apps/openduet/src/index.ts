@@ -1762,6 +1762,12 @@ export async function bootstrap(
                 ? { mcpServers: { outlook: outlookServer(env) } }
                 : {}),
               ...(handle ? { recordFiles: claudeFileRecorder(handle.db) } : {}),
+              ...(attachments
+                ? {
+                    sentFiles: (jobId: string) =>
+                      (attachments as AttachmentService).allForJob(jobId),
+                  }
+                : {}),
             })
           : undefined;
       const runtime =

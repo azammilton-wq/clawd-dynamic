@@ -76,3 +76,25 @@ describe("Claude Code downloaded into OpenDuet's folder", () => {
     expect(configuredClaude({})).toBeUndefined();
   });
 });
+
+describe('files the person sent, in the chat folder', () => {
+  test('are copied into uploads once, and a later edit is kept', async () => {
+    const { copyUploads } = await import('./adapter.ts');
+    const { writeFile } = await import('node:fs/promises');
+    const cwd = await mkdtemp(path.join(tmpdir(), 'claude-uploads-'));
+    const sheet = { id: 'file_1', name: 'spares list.xlsx', bytes: new Uint8Array([1, 2, 3]) };
+    await copyUploads(cwd, [
+      sheet,
+      { id: 'file_2', name: 'spares list.xlsx', bytes: new Uint8Array([9]) },
+      { id: 'file_3', name: '../x:y.txt', bytes: new Uint8Array([4]) },
+    ]);
+    expect([...(await readFile(path.join(cwd, 'uploads', 'spares list.xlsx')))]).toEqual([1, 2, 3]);
+    expect([...(await readFile(path.join(cwd, 'uploads', 'file_2-spares list.xlsx')))]).toEqual([
+      9,
+    ]);
+    expect([...(await readFile(path.join(cwd, 'uploads', '_x_y.txt')))]).toEqual([4]);
+    await writeFile(path.join(cwd, 'uploads', 'spares list.xlsx'), 'edited');
+    await copyUploads(cwd, [sheet]);
+    expect(await readFile(path.join(cwd, 'uploads', 'spares list.xlsx'), 'utf8')).toBe('edited');
+  });
+});

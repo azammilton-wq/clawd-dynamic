@@ -260,6 +260,27 @@ export class AttachmentService {
     return { name: row.name, bytes: await readBlob(this.store, row.blob_key as BlobKey) };
   }
 
+  /**
+   * Every file sent in this job's chat, oldest first, for an engine that works
+   * on the files themselves in its folder (Claude Code).
+   */
+  async allForJob(jobId: string): Promise<{ id: string; name: string; bytes: Uint8Array }[]> {
+    const rows = await this.sql<
+      { id: string; name: string; blob_key: string }[]
+    >`select a.id, a.name, a.blob_key
+      from attachment a
+      where a.job_id in (select id from job where id = ${jobId}
+          union select experience_parent_id from job where id = ${jobId}
+            and experience_parent_id is not null)
+      order by a.created_at asc`;
+    const files: { id: string; name: string; bytes: Uint8Array }[] = [];
+    for (const row of rows) {
+      const bytes = await readBlob(this.store, row.blob_key as BlobKey).catch(() => null);
+      if (bytes) files.push({ id: row.id, name: row.name, bytes });
+    }
+    return files;
+  }
+
   /** Take back a file not sent yet. A sent one goes with its chat. */
   async remove(scope: AttachmentScope, id: string): Promise<void> {
     const row = await this.visible(scope, id);

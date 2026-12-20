@@ -1,5 +1,5 @@
 import { type ChildProcess, spawn } from 'node:child_process';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 import {
@@ -54,6 +54,8 @@ export type ClaudeCodeRuntimeOptions = {
    * hook): a step aimed outside the folder and `roots` is asked in the chat.
    */
   fence?: { command: string; args: readonly string[]; roots: readonly string[] };
+  /** The files the person sent in the chat, copied into uploads/ in its folder before each run. */
+  sentFiles?: (jobId: string) => Promise<{ id: string; name: string; bytes: Uint8Array }[]>;
   /** Records the files a run made, so each is shown as a file card. */
   recordFiles?: (jobId: string, files: MadeFile[]) => Promise<void>;
   /** Replaced in tests with a stand-in command. */
@@ -78,6 +80,7 @@ export function engineNote(options: { bridge: boolean; servers: readonly string[
     '',
     "You run inside OpenDuet through Claude Code on the person's own computer, with Claude Code's tools (Bash, Read, Write, Edit, Glob, Grep, WebFetch, WebSearch).",
     'OpenDuet tools that may be named below (job.wait, exec.run, memory or connector tools) are not available here: use your own tools for the work, and finish with your reply to the person.',
+    'The files the person sent in this chat are in the uploads folder of your working folder, as they were sent: open and work on those. Where the prompt says to save an attachment with files.save_attachment, it is already in uploads.',
     "Your working folder is this chat's folder. Every file you create or change in it is shown to the person under your answer as a file they can open and download, so save what you make for them there (Excel, Word, PowerPoint, PDF, CSV, pictures) and do not paste a file's whole content into the answer.",
     'Use Markdown tables for tabular answers; the chat draws them as tables.',
     ...(options.bridge
@@ -331,6 +334,8 @@ export class ClaudeCodeRuntimeAdapter implements RuntimeAdapter {
       const roots = [cwd, ...(this.options.addDirs ?? []), ...this.options.fence.roots];
       await writeFile(settingsPath, JSON.stringify(fenceSettings(this.options.fence, roots)));
     }
+    if (this.options.sentFiles)
+      await copyUploads(cwd, await this.options.sentFiles(bundle.attempt.job_id).catch(() => []));
     const before = this.options.recordFiles ? await markFiles(cwd) : null;
     const recordMade = async () => {
       if (!before || !this.options.recordFiles) return;
@@ -482,6 +487,29 @@ export class ClaudeCodeRuntimeAdapter implements RuntimeAdapter {
       if (configPath) await rm(configPath, { force: true }).catch(() => {});
       if (settingsPath) await rm(settingsPath, { force: true }).catch(() => {});
     }
+  }
+}
+
+/** Files sent in the chat, into uploads/, each once; a later file with the same name gets its id. */
+export async function copyUploads(
+  cwd: string,
+  files: readonly { id: string; name: string; bytes: Uint8Array }[],
+): Promise<void> {
+  if (!files.length) return;
+  const dir = path.join(cwd, 'uploads');
+  await mkdir(dir, { recursive: true });
+  const used = new Set<string>();
+  for (const file of files) {
+    const clean =
+      // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are what is removed
+      file.name.replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_').replace(/^[ .]+|[ .]+$/g, '') || file.id;
+    const name = used.has(clean.toLowerCase()) ? `${file.id}-${clean}` : clean;
+    used.add(name.toLowerCase());
+    const target = path.join(dir, name);
+    const existing = await stat(target).catch(() => null);
+    // Already copied for an earlier turn; the person's own edits to it are kept.
+    if (existing) continue;
+    await writeFile(target, file.bytes);
   }
 }
 

@@ -1332,7 +1332,9 @@ const variables = z.object({
   /** Comma-separated Claude Code tools it may use without asking. */
   OPENDUET_CLAUDE_ALLOWED_TOOLS: z
     .string()
-    .default('Bash,Read,Write,Edit,MultiEdit,Glob,Grep,WebFetch,WebSearch,TodoWrite,NotebookEdit'),
+    .default(
+      'Bash,Read,Write,Edit,MultiEdit,Glob,Grep,WebFetch,WebSearch,TodoWrite,NotebookEdit,Task,Agent,BashOutput,KillShell,KillBash,Skill',
+    ),
   /** Comma- or semicolon-separated folders, beyond the job's own, Claude Code may work in. */
   OPENDUET_CLAUDE_ADD_DIRS: unsetWhenBlank(z.string().min(1).max(4000).optional()),
   /**
