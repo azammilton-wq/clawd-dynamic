@@ -102,3 +102,17 @@ describe("OpenDuet's MCP server for Claude Code", () => {
     expect((await callTool('send_mail', {})).error).toBe(true);
   });
 });
+
+describe('the Outlook reader Claude Code is given', () => {
+  test('runs the bundled read-only script with the chosen Python', async () => {
+    const { existsSync } = await import('node:fs');
+    const { outlookServer, OUTLOOK_SCRIPT } = await import('./outlook.ts');
+    expect(existsSync(OUTLOOK_SCRIPT)).toBe(true);
+    expect(
+      outlookServer({ OPENDUET_HERMES_PYTHON: 'C:\\od\\python\\python.exe' } as never),
+    ).toMatchObject({
+      command: 'C:\\od\\python\\python.exe',
+      args: ['-I', OUTLOOK_SCRIPT],
+    });
+  });
+});
