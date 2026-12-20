@@ -11,7 +11,8 @@ const root = mkdtempSync(path.join(tmpdir(), 'od-local-'));
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 
 const signal = new AbortController().signal;
-const host = new LocalSandboxHost({ root, shell: ['/bin/sh'] });
+// On Windows the build points OPENDUET_LOCAL_SHELL at the bundled shell.
+const host = new LocalSandboxHost({ root, shell: localShell(process.env.OPENDUET_LOCAL_SHELL) });
 const spec = (session: string, connection = 'c1'): SandboxSpec => ({
   image: 'host',
   egress: { kind: 'open' },

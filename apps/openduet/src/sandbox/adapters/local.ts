@@ -69,7 +69,8 @@ const ROOTS: readonly (readonly [string, 'work' | 'home' | 'tmp'])[] = [
 
 const ID = /^od-[a-f0-9]{16}$/;
 /** A root that can stand unquoted in a shell word. */
-const SAFE_ROOT = /^[A-Za-z0-9_.:/\\-]+$/;
+// `~` is allowed for Windows short names such as C:/Users/RUNNER~1; mid-word it never expands.
+const SAFE_ROOT = /^[A-Za-z0-9_.:/\\~-]+$/;
 const LISTING_LIMIT = 50_000;
 const KILL_GRACE_MS = 2_000;
 const DESKTOP_TIMEOUT_MS = 30_000;
@@ -141,7 +142,7 @@ export class LocalSandboxHost implements LocalSandboxProvider {
     const root = slash(path.resolve(settings.root));
     if (!SAFE_ROOT.test(root))
       throw new Error(
-        'OPENDUET_LOCAL_COMPUTER_DIR must be an absolute path of letters, digits, dots, dashes and underscores, with no spaces',
+        'OPENDUET_LOCAL_COMPUTER_DIR must be an absolute path of letters, digits, dots, dashes, tildes and underscores, with no spaces',
       );
     this.root = root;
     this.capabilities = localCapabilities(Boolean(settings.desktop) && this.platform === 'win32');

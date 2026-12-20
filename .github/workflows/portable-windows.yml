@@ -136,7 +136,10 @@ jobs:
 
       - name: Check the local computer
         timeout-minutes: 5
-        run: bun test apps/openduet/src/sandbox/adapters/local.test.ts
+        run: |
+          if (Test-Path bin\busybox.exe) { $env:OPENDUET_LOCAL_SHELL = "$PWD\bin\busybox.exe" }
+          else { $env:OPENDUET_LOCAL_SHELL = "$PWD\bin\posix\usr\bin\sh.exe" }
+          bun test apps/openduet/src/sandbox/adapters/local.test.ts
 
       - name: Check the engine runs code without Docker
         timeout-minutes: 10
@@ -145,7 +148,10 @@ jobs:
           OPENDUET_HERMES_ROOT: ${{ github.workspace }}\hermes-src
           OPENDUET_HERMES_PYTHON: ${{ github.workspace }}\python\python.exe
           OPENDUET_FIXTURE_TIMINGS: '1'
-        run: bun run packages/runtime-hermes/scripts/e2e-exec.ts
+        run: |
+          if (Test-Path bin\busybox.exe) { $env:OPENDUET_LOCAL_SHELL = "$PWD\bin\busybox.exe" }
+          else { $env:OPENDUET_LOCAL_SHELL = "$PWD\bin\posix\usr\bin\sh.exe" }
+          bun run packages/runtime-hermes/scripts/e2e-exec.ts
 
       - name: Assemble the zip
         run: |
