@@ -17,7 +17,7 @@ import { type ChildProcess, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { createStaticServer } from '../scripts/serve-static.ts';
 
 const ROOT = resolve(import.meta.dir, '..', '..');
@@ -109,7 +109,6 @@ for (const [name, port] of [
   ['web', WEB_PORT],
   ['API', API_PORT],
   ['broker', BROKER_PORT],
-  ...(process.env.DATABASE_URL ? [] : ([['database', PG_PORT]] as const)),
 ] as const)
   if (!(await portFree(port))) {
     say(`port ${port} (${name}) is in use. Is OpenDuet already running? Close it and try again.`);
@@ -132,8 +131,10 @@ if (!externalDatabase) {
     stop(): Promise<void>;
     createDatabase(name: string): Promise<void>;
   };
+  const pgDir = join(DATA, 'pg');
+  const log: string[] = [];
   const embedded = new EmbeddedPostgres({
-    databaseDir: join(DATA, 'pg'),
+    databaseDir: pgDir,
     port: PG_PORT,
     user: 'postgres',
     password: keys.pg,
@@ -141,13 +142,61 @@ if (!externalDatabase) {
     persistent: true,
     createPostgresUser: false,
     initdbFlags: ['--encoding=UTF8', '--locale=C'],
-    postgresFlags: ['-h', '127.0.0.1', '-c', 'max_connections=60'],
-    onLog: () => {},
-    onError: () => {},
+    onLog: (line: string) => log.push(line),
+    onError: (error: unknown) => log.push(String(error)),
   });
-  if (!existsSync(join(DATA, 'pg', 'PG_VERSION'))) await embedded.initialise();
-  await embedded.start();
-  pg = embedded;
+  try {
+    if (!existsSync(join(pgDir, 'PG_VERSION'))) await embedded.initialise();
+  } catch (error) {
+    say(`the database could not be set up: ${String(error)}`);
+    process.exit(1);
+  }
+  // Started with pg_ctl rather than postgres itself: pg_ctl gives up
+  // administrator rights first, so it also starts for a Windows user who is
+  // an administrator, which postgres alone refuses.
+  const platformPackage = `@embedded-postgres/${WINDOWS ? 'windows' : process.platform}-${process.arch}`;
+  const { pg_ctl } = (await import(
+    Bun.resolveSync(
+      platformPackage,
+      dirname(Bun.resolveSync('embedded-postgres', join(ROOT, 'apps', 'openduet'))),
+    )
+  )) as { pg_ctl: string };
+  const pgLog = join(DATA, 'pg.log');
+  const pgCtl = (args: string[]) =>
+    new Promise<number>((done) => {
+      const child = spawn(pg_ctl, args, { stdio: 'ignore', windowsHide: true });
+      child.once('error', () => done(-1));
+      child.once('exit', (code) => done(code ?? -1));
+    });
+  // One left running by a window that was closed is stopped first.
+  if (existsSync(join(pgDir, 'postmaster.pid')))
+    await pgCtl(['stop', '-D', pgDir, '-m', 'fast', '-w']);
+  const started = await pgCtl([
+    'start',
+    '-D',
+    pgDir,
+    '-l',
+    pgLog,
+    '-w',
+    '-t',
+    '60',
+    '-o',
+    `-p ${PG_PORT} -h 127.0.0.1 -c max_connections=60`,
+  ]);
+  if (started !== 0) {
+    say(`the database did not start (pg_ctl exit ${started}). Its log:`);
+    try {
+      process.stdout.write(readFileSync(pgLog, 'utf8').split('\n').slice(-30).join('\n'));
+    } catch {
+      process.stdout.write(log.join('').slice(-3000));
+    }
+    process.exit(1);
+  }
+  pg = {
+    stop: async () => {
+      await pgCtl(['stop', '-D', pgDir, '-m', 'fast', '-w']);
+    },
+  };
   try {
     await embedded.createDatabase('openduet');
   } catch {
