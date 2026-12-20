@@ -1313,6 +1313,12 @@ const variables = z.object({
    * (`~/.local/bin/claude`, `%USERPROFILE%\.local\bin\claude.exe`).
    */
   OPENDUET_CLAUDE_PATH: unsetWhenBlank(z.string().min(1).max(400).optional()),
+  /**
+   * A folder of OpenDuet's own to keep Claude Code in. Set, the Install button
+   * downloads Anthropic's binary there (checked against Anthropic's published
+   * checksum) and only that copy is used; nothing goes into the user profile.
+   */
+  OPENDUET_CLAUDE_INSTALL_DIR: unsetWhenBlank(z.string().min(1).max(400).optional()),
   /** A model for Claude Code (`sonnet`, `opus`, or a full id). Unset, Claude Code picks. */
   OPENDUET_CLAUDE_MODEL: unsetWhenBlank(z.string().min(1).max(100).optional()),
   /**
@@ -1346,6 +1352,13 @@ const variables = z.object({
    * Windows, through its COM interface). Every Outlook read is asked first.
    */
   OPENDUET_OUTLOOK: featureSwitch,
+  /**
+   * Keeps Claude Code's steps in the chat's folder: a file tool or command
+   * aimed elsewhere is asked in the chat first. On unless set to `off`.
+   */
+  OPENDUET_CLAUDE_FENCE: featureSwitch,
+  /** Folders beyond the chat's own that Claude Code may use without asking, separated by ; */
+  OPENDUET_CLAUDE_FENCE_ROOTS: unsetWhenBlank(z.string().min(1).max(4000).optional()),
   /** The Python that runs the Outlook reader. Unset, OPENDUET_HERMES_PYTHON, then `python`. */
   OPENDUET_OUTLOOK_PYTHON: unsetWhenBlank(z.string().min(1).max(400).optional()),
   /** The Outlook reader's script. Unset, the one in tools/outlook-mcp of this checkout. */

@@ -187,12 +187,31 @@ export function describeTool(
       scope: calendar ? 'outlook-calendar' : 'outlook-mail',
     };
   }
+  // Claude Code's own tools reach here when the folder fence asks about them.
+  const own = OWN_TOOLS[tool];
+  if (own)
+    return {
+      what: own,
+      why: details.length ? details : ['No details given.'],
+      scope: `tool:${tool}`,
+    };
   return {
     what: server ? `Claude wants to use ${name} from ${server}` : `Claude wants to use ${tool}`,
     why: details.length ? details : ['No details given.'],
     scope: server ? `mcp:${server}` : `tool:${tool}`,
   };
 }
+
+const OWN_TOOLS: Record<string, string> = {
+  Bash: "Claude wants to run a command that reaches outside this chat's folder",
+  Read: "Claude wants to read a file outside this chat's folder",
+  Glob: "Claude wants to look for files outside this chat's folder",
+  Grep: "Claude wants to search files outside this chat's folder",
+  Write: "Claude wants to save a file outside this chat's folder",
+  Edit: "Claude wants to change a file outside this chat's folder",
+  MultiEdit: "Claude wants to change a file outside this chat's folder",
+  NotebookEdit: "Claude wants to change a notebook outside this chat's folder",
+};
 
 const OUTLOOK_STEPS: Record<string, string> = {
   list_folders: 'List your mail folders',

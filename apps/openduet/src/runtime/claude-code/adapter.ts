@@ -49,6 +49,11 @@ export type ClaudeCodeRuntimeOptions = {
   bridge?: { bridge: ClaudeBridge; url: string; command: string; args: readonly string[] };
   /** More MCP servers for every run, such as the Outlook reader, by name. */
   mcpServers?: Record<string, McpServer>;
+  /**
+   * The chat's folder as a fence (fence.ts, run as Claude Code's PreToolUse
+   * hook): a step aimed outside the folder and `roots` is asked in the chat.
+   */
+  fence?: { command: string; args: readonly string[]; roots: readonly string[] };
   /** Records the files a run made, so each is shown as a file card. */
   recordFiles?: (jobId: string, files: MadeFile[]) => Promise<void>;
   /** Replaced in tests with a stand-in command. */
@@ -130,7 +135,34 @@ export function mcpConfig(
   return { mcpServers: servers };
 }
 
-export function claudeArgs(options: ClaudeCodeRuntimeOptions, mcpConfigPath?: string): string[] {
+/** The hook that keeps a run's steps in its folder, as Claude Code's --settings reads it. */
+export function fenceSettings(
+  fence: NonNullable<ClaudeCodeRuntimeOptions['fence']>,
+  roots: readonly string[],
+): { hooks: Record<string, unknown> } {
+  const quote = (value: string) => `"${value.replaceAll('\\', '/').replaceAll('"', '')}"`;
+  const command = [
+    quote(fence.command),
+    ...fence.args.map(quote),
+    ...roots.flatMap((root) => ['--root', quote(root)]),
+  ].join(' ');
+  return {
+    hooks: {
+      PreToolUse: [
+        {
+          matcher: 'Bash|Read|Write|Edit|MultiEdit|NotebookEdit|Glob|Grep',
+          hooks: [{ type: 'command', command, timeout: 20 }],
+        },
+      ],
+    },
+  };
+}
+
+export function claudeArgs(
+  options: ClaudeCodeRuntimeOptions,
+  mcpConfigPath?: string,
+  settingsPath?: string,
+): string[] {
   const args = [
     '-p',
     '--output-format',
@@ -146,6 +178,7 @@ export function claudeArgs(options: ClaudeCodeRuntimeOptions, mcpConfigPath?: st
     args.push('--mcp-config', mcpConfigPath, '--strict-mcp-config');
     if (options.bridge) args.push('--permission-prompt-tool', PERMISSION_PROMPT_TOOL);
   }
+  if (settingsPath) args.push('--settings', settingsPath);
   if (options.model) args.push('--model', options.model);
   for (const dir of options.addDirs ?? []) args.push('--add-dir', dir);
   return args;
@@ -289,6 +322,15 @@ export class ClaudeCodeRuntimeAdapter implements RuntimeAdapter {
         mode: 0o600,
       });
     }
+    // The fence needs someone to ask, so it comes with the bridge.
+    let settingsPath: string | undefined;
+    if (this.options.fence && bridge) {
+      const dir = path.join(cwd, '.openduet');
+      await mkdir(dir, { recursive: true });
+      settingsPath = path.join(dir, `settings-${bundle.attempt.id}.json`);
+      const roots = [cwd, ...(this.options.addDirs ?? []), ...this.options.fence.roots];
+      await writeFile(settingsPath, JSON.stringify(fenceSettings(this.options.fence, roots)));
+    }
     const before = this.options.recordFiles ? await markFiles(cwd) : null;
     const recordMade = async () => {
       if (!before || !this.options.recordFiles) return;
@@ -299,7 +341,7 @@ export class ClaudeCodeRuntimeAdapter implements RuntimeAdapter {
         // A file that cannot be recorded stays in the folder; the answer still stands.
       }
     };
-    const args = claudeArgs(this.options, configPath);
+    const args = claudeArgs(this.options, configPath, settingsPath);
     const child = this.options.spawnClaude
       ? this.options.spawnClaude(command, args, cwd, env)
       : spawn(command, args, {
@@ -438,6 +480,7 @@ export class ClaudeCodeRuntimeAdapter implements RuntimeAdapter {
       if (child.exitCode === null && child.signalCode === null) stopChild();
       if (token) bridge?.bridge.close(token);
       if (configPath) await rm(configPath, { force: true }).catch(() => {});
+      if (settingsPath) await rm(settingsPath, { force: true }).catch(() => {});
     }
   }
 }

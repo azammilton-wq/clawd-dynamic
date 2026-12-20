@@ -39,6 +39,20 @@ export function installedLocations(platform: NodeJS.Platform, home: string): str
   return folders.flatMap((folder) => names.map((name) => join(folder, name)));
 }
 
+/**
+ * The command OpenDuet is set to use: OPENDUET_CLAUDE_PATH, or the copy kept
+ * in OPENDUET_CLAUDE_INSTALL_DIR. Undefined leaves it to the search below.
+ */
+export function configuredClaude(
+  env: { OPENDUET_CLAUDE_PATH?: string; OPENDUET_CLAUDE_INSTALL_DIR?: string },
+  platform: NodeJS.Platform = process.platform,
+): string | undefined {
+  if (env.OPENDUET_CLAUDE_PATH) return env.OPENDUET_CLAUDE_PATH;
+  if (!env.OPENDUET_CLAUDE_INSTALL_DIR) return undefined;
+  const join = platform === 'win32' ? path.win32.join : path.posix.join;
+  return join(env.OPENDUET_CLAUDE_INSTALL_DIR, platform === 'win32' ? 'claude.exe' : 'claude');
+}
+
 /** The Claude Code command to start, or null when it is not installed. */
 export function findClaude(settings: ClaudeCommandSettings = {}): string | null {
   const platform = settings.platform ?? process.platform;
@@ -101,6 +115,8 @@ const PASSED = [
   'NODE_EXTRA_CA_CERTS',
   'SSL_CERT_FILE',
   'SSL_CERT_DIR',
+  // Kept inside OpenDuet's folder, Claude Code does not update itself out of it.
+  'DISABLE_AUTOUPDATER',
 ];
 
 /** Claude Code's own settings, the person's sign-in token among them, pass by this prefix. */

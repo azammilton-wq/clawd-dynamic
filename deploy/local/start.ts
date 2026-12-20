@@ -89,6 +89,10 @@ if (!existsSync(settingsFile))
       '# OPENAI_COMPAT_BASE_URL=https://...',
       '# OPENAI_API_KEY=',
       '',
+      '# Let Claude read your Outlook (classic) mail and calendar. Read only: it cannot send,',
+      '# reply, move or delete, and the chat asks you before every read. Set to off to remove it.',
+      'OPENDUET_OUTLOOK=on',
+      '',
       "# Let the agent use this PC's screen (Windows). Set to off to keep it to commands.",
       'OPENDUET_LOCAL_SCREEN=on',
       '',
@@ -254,6 +258,26 @@ const shell = existsSync(busybox) ? busybox : existsSync(gitSh) ? gitSh : null;
 const screen = WINDOWS && settings.OPENDUET_LOCAL_SCREEN !== 'off';
 const slash = (value: string) => value.replaceAll('\\', '/');
 
+// Claude Code is kept in this folder: Anthropic's own binary, downloaded by the
+// app's Install button into data/claude/bin, signed in with the person's own
+// Claude account, and its sign-in kept in data/claude/config. Nothing goes into
+// the Windows user profile, and it does not update itself out of here.
+const claudeHome = join(DATA, 'claude');
+mkdirSync(join(claudeHome, 'config'), { recursive: true });
+const posixBin = join(ROOT, 'bin', 'posix', 'usr', 'bin');
+const bash = join(posixBin, 'bash.exe');
+const pythonDir = existsSync(python) ? dirname(python) : null;
+// Commands Claude Code runs find the bundled Python (with its Office libraries) and tools first.
+const pathName = Object.keys(process.env).find((name) => name.toUpperCase() === 'PATH') ?? 'PATH';
+const toolPath = [
+  ...(pythonDir ? [pythonDir, join(pythonDir, WINDOWS ? 'Scripts' : 'bin')] : []),
+  ...(WINDOWS && existsSync(posixBin) ? [posixBin] : []),
+  join(ROOT, 'bin'),
+  process.env[pathName] ?? '',
+]
+  .filter(Boolean)
+  .join(WINDOWS ? ';' : ':');
+
 const serviceEnv: Record<string, string> = {
   ...(process.env as Record<string, string>),
   NODE_ENV: 'production',
@@ -283,6 +307,14 @@ const serviceEnv: Record<string, string> = {
   ...(screen
     ? { OPENDUET_LOCAL_DESKTOP: join(ROOT, 'deploy', 'local', 'openduet-desktop.py') }
     : {}),
+  [pathName]: toolPath,
+  OPENDUET_CLAUDE_INSTALL_DIR: join(claudeHome, 'bin'),
+  CLAUDE_CONFIG_DIR: join(claudeHome, 'config'),
+  DISABLE_AUTOUPDATER: '1',
+  ...(WINDOWS && existsSync(bash) ? { CLAUDE_CODE_GIT_BASH_PATH: bash } : {}),
+  // Outlook classic, read only, each read asked in the chat first. Set to off in settings.env.
+  OPENDUET_OUTLOOK: WINDOWS ? 'on' : 'off',
+  OPENDUET_OUTLOOK_PYTHON: python,
   ...settings,
 };
 delete serviceEnv.OPENDUET_LOCAL_SCREEN;

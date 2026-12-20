@@ -240,6 +240,7 @@ import type { RoomSurface } from './rooms/surface.ts';
 import { attachRuns, RunService } from './runs/service.ts';
 import { ClaudeCodeRuntimeAdapter } from './runtime/claude-code/adapter.ts';
 import { claudeBridge } from './runtime/claude-code/bridge.ts';
+import { configuredClaude } from './runtime/claude-code/cli.ts';
 import { outlookServer } from './runtime/claude-code/outlook.ts';
 import { claudeFileRecorder } from './runtime/claude-code/record.ts';
 import { withDeploymentContext } from './runtime/context.ts';
@@ -1725,7 +1726,7 @@ export async function bootstrap(
         env.OPENDUET_RUNTIME_ADAPTER === 'claude-code' && !options.runtime
           ? new ClaudeCodeRuntimeAdapter({
               workRoot: env.OPENDUET_WORK_DIR,
-              command: env.OPENDUET_CLAUDE_PATH,
+              command: configuredClaude(env),
               model: env.OPENDUET_CLAUDE_MODEL,
               permissionMode: env.OPENDUET_CLAUDE_PERMISSION_MODE,
               allowedTools: splitList(env.OPENDUET_CLAUDE_ALLOWED_TOOLS, /,/),
@@ -1743,6 +1744,17 @@ export async function bootstrap(
                           new URL('./runtime/claude-code/openduet-mcp.ts', import.meta.url),
                         ),
                       ],
+                    },
+                  }
+                : {}),
+              ...(env.OPENDUET_CLAUDE_BRIDGE !== 'off' && env.OPENDUET_CLAUDE_FENCE !== 'off'
+                ? {
+                    fence: {
+                      command: process.execPath,
+                      args: [
+                        fileURLToPath(new URL('./runtime/claude-code/fence.ts', import.meta.url)),
+                      ],
+                      roots: splitList(env.OPENDUET_CLAUDE_FENCE_ROOTS ?? '', /;/),
                     },
                   }
                 : {}),

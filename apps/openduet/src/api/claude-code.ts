@@ -25,9 +25,11 @@ import { type ClaudeBridge, claudeBridge, describeTool } from '../runtime/claude
 import {
   claudeEnv,
   claudeStatus,
+  configuredClaude,
   findClaude,
   type StatusOptions,
 } from '../runtime/claude-code/cli.ts';
+import { installClaudeInto } from '../runtime/claude-code/install.ts';
 import { ServiceError } from './errors.ts';
 
 /** Anthropic's installers, as its documentation gives them. */
@@ -54,8 +56,13 @@ export type ClaudeCodeDeps = {
   db: Database;
   env: Pick<
     Env,
-    'OPENDUET_RUNTIME_ADAPTER' | 'OPENDUET_CLAUDE_PATH' | 'OPENDUET_CLAUDE_USE_API_KEY'
+    | 'OPENDUET_RUNTIME_ADAPTER'
+    | 'OPENDUET_CLAUDE_PATH'
+    | 'OPENDUET_CLAUDE_INSTALL_DIR'
+    | 'OPENDUET_CLAUDE_USE_API_KEY'
   >;
+  /** Replaced in tests: the download into OPENDUET_CLAUDE_INSTALL_DIR. */
+  installInto?: typeof installClaudeInto;
   platform?: NodeJS.Platform;
   /** Replaced in tests: whether this request's account may set up Claude Code. */
   mayManage?: (c: Context) => Promise<boolean>;
@@ -81,7 +88,7 @@ export function mountClaudeCode(app: Hono, deps: ClaudeCodeDeps): void {
   const statusOf = deps.status ?? claudeStatus;
   const useApiKey = deps.env.OPENDUET_CLAUDE_USE_API_KEY === 'on';
   const options = (): StatusOptions => ({
-    configured: deps.env.OPENDUET_CLAUDE_PATH,
+    configured: configuredClaude(deps.env, platform),
     platform,
     useApiKey,
   });
@@ -122,6 +129,42 @@ export function mountClaudeCode(app: Hono, deps: ClaudeCodeDeps): void {
     await requireOwner(c);
     if (install?.running) return c.json({ started: false, reason: 'already_running' }, 409);
     if (findClaude(options())) return c.json({ started: false, reason: 'already_installed' }, 409);
+    const installDir = deps.env.OPENDUET_CLAUDE_INSTALL_DIR;
+    if (installDir) {
+      // Anthropic's binary, downloaded into OpenDuet's own folder and checked against its checksum.
+      const state: InstallState = {
+        running: true,
+        log: '',
+        exitCode: null,
+        startedAt: new Date().toISOString(),
+      };
+      install = state;
+      const timer = new AbortController();
+      const stopAt = setTimeout(() => timer.abort(), INSTALL_TIMEOUT_MS);
+      void (deps.installInto ?? installClaudeInto)({
+        dir: installDir,
+        platform,
+        signal: timer.signal,
+        log: (line) => {
+          state.log = `${state.log}${line}\n`.slice(-INSTALL_LOG);
+        },
+      })
+        .then(() => {
+          state.exitCode = 0;
+        })
+        .catch((error: unknown) => {
+          state.log =
+            `${state.log}${error instanceof Error ? error.message : String(error)}\n`.slice(
+              -INSTALL_LOG,
+            );
+          state.exitCode = 1;
+        })
+        .finally(() => {
+          clearTimeout(stopAt);
+          state.running = false;
+        });
+      return c.json({ started: true }, 202);
+    }
     const how = platform === 'win32' ? INSTALL_COMMANDS.win32 : INSTALL_COMMANDS.other;
     const env = claudeEnv({ platform });
     const state: InstallState = {
