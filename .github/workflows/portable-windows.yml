@@ -85,7 +85,11 @@ jobs:
             }
             Copy-Item "$git\msys-*.dll" $target
             Copy-Item "$git\cyg*.dll" $target -ErrorAction SilentlyContinue
-            & "$target\sh.exe" -c 'mkdir -p /tmp/x && echo sh from Git works'
+            Get-ChildItem $target | Select-Object -ExpandProperty Name | Out-String | Write-Host
+            & "$target\sh.exe" -c 'echo sh from Git works; mkdir -p /tmp/x; ls -la /; echo done'
+            Write-Host "sh exit code: $LASTEXITCODE"
+            & "$target\sh.exe" -c 'echo ok' 2>&1 | Write-Host
+            if ($LASTEXITCODE -ne 0) { exit 1 }
           }
 
       - name: Bundle a relocatable Python
