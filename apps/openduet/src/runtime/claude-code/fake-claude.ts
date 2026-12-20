@@ -10,6 +10,18 @@
 import { writeFileSync } from 'node:fs';
 
 const mode = process.env.FAKE_CLAUDE ?? 'reply';
+const argv = process.argv.slice(2);
+if (argv[0] === '--version') {
+  process.stdout.write('9.9.9 (Claude Code)\n');
+  process.exit(0);
+}
+if (argv[0] === 'auth' && argv[1] === 'status') {
+  const signedIn = mode !== 'signed-out';
+  process.stdout.write(
+    `${JSON.stringify({ loggedIn: signedIn, authMethod: signedIn ? 'claude.ai' : 'none' })}\n`,
+  );
+  process.exit(signedIn ? 0 : 1);
+}
 const prompt = await new Response(Bun.stdin.stream()).text();
 if (process.env.FAKE_CLAUDE_ECHO)
   writeFileSync(

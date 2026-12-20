@@ -2,12 +2,13 @@ import { describe, expect, test } from 'bun:test';
 import type { ChildProcess } from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import { PassThrough } from 'node:stream';
+import { fileURLToPath } from 'node:url';
 import { Hono } from 'hono';
 import type { Database } from '../db/client.ts';
 import { type ClaudeCodeDeps, INSTALL_COMMANDS, mountClaudeCode } from './claude-code.ts';
 import { ServiceError } from './errors.ts';
 
-const FAKE = new URL('../runtime/claude-code/fake-claude.ts', import.meta.url).pathname;
+const FAKE = fileURLToPath(new URL('../runtime/claude-code/fake-claude.ts', import.meta.url));
 
 function app(extra: Partial<ClaudeCodeDeps> = {}, allowed = true) {
   const hono = new Hono();

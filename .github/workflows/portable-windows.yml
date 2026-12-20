@@ -140,7 +140,7 @@ jobs:
         run: |
           if (Test-Path bin\busybox.exe) { $env:OPENDUET_LOCAL_SHELL = "$PWD\bin\busybox.exe" }
           else { $env:OPENDUET_LOCAL_SHELL = "$PWD\bin\posix\usr\bin\sh.exe" }
-          bun test apps/openduet/src/sandbox/adapters/local.test.ts
+          bun test apps/openduet/src/sandbox/adapters/local.test.ts apps/openduet/src/runtime/claude-code apps/openduet/src/api/claude-code.test.ts
 
       - name: Check the engine runs code without Docker
         timeout-minutes: 10

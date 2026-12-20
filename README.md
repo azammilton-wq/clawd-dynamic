@@ -123,7 +123,14 @@ covers setup and what the agent may do.
 
 In this mode:
 
-- The engine runs as a plain process from a bundled Python, and the code
+- Replies come from Claude Code on the same PC
+  (`OPENDUET_RUNTIME_ADAPTER=claude-code`), signed in with the person's own
+  Claude account. Settings, Models installs it with Anthropic's installer and
+  opens Claude Code's own `claude auth login` in a visible window. OpenDuet
+  never reads or stores the sign-in, and the service's own keys are never
+  passed to Claude Code. Each attempt runs `claude -p` in the chat's folder,
+  and its stream-json output becomes the chat's events.
+- With an API key instead (`OPENDUET_RUNTIME_ADAPTER=hermes`), the engine runs as a plain process from a bundled Python, and the code
   runner (`exec.run`, `exec.python`) works there (`OPENDUET_HOST_ACCESS=on`).
 - The agent's computer is the PC itself (`OPENDUET_SANDBOX_PROVIDER=local`).
   Commands run through a bundled sh (from Git for Windows), and the computer tools drive

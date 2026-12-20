@@ -10,8 +10,10 @@
  * settings are kept in `data/` beside the code (or OPENDUET_HOME), so the
  * folder can be copied to another PC and keep working.
  *
- * On the first run it writes `data/settings.env`. Put a model key there
- * (ANTHROPIC_API_KEY or another provider's) and start again.
+ * On the first run it writes `data/settings.env`. By default replies come from
+ * Claude Code on this PC, signed in with the person's own Claude account: the
+ * app offers to install it and opens its sign-in. To use an API key instead,
+ * switch the engine in settings.env and put the key there.
  */
 import { type ChildProcess, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -64,7 +66,18 @@ if (!existsSync(settingsFile))
     settingsFile,
     [
       '# OpenDuet settings. One NAME=value per line; lines starting with # are ignored.',
-      '# Put your model key here, then start OpenDuet again.',
+      '# Start OpenDuet again after changing anything here.',
+      '',
+      '# Replies come from Claude Code on this PC, signed in with your own Claude account.',
+      '# OpenDuet offers to install it and opens its sign-in (Settings, Models).',
+      'OPENDUET_RUNTIME_ADAPTER=claude-code',
+      '# A Claude Code model: sonnet, opus, or a full id. Empty lets Claude Code choose.',
+      'OPENDUET_CLAUDE_MODEL=',
+      '# Extra folders Claude Code may work in, separated by ; (each chat has its own folder).',
+      '# OPENDUET_CLAUDE_ADD_DIRS=C:\\Users\\you\\Documents',
+      '',
+      '# To use an API key instead of Claude Code, change the line above to',
+      '# OPENDUET_RUNTIME_ADAPTER=hermes and fill in a key below.',
       '',
       '# Anthropic (Claude) with an API key from console.anthropic.com:',
       'OPENDUET_DEFAULT_PROVIDER=anthropic',
@@ -327,7 +340,9 @@ for (let tries = 0; tries < 120 && !stopping; tries += 1) {
 }
 if (!stopping) {
   say(`ready at ${url}`);
-  if (!settings.ANTHROPIC_API_KEY && !settings.OPENAI_API_KEY && !settings.FIREWORKS_API_KEY)
+  if (serviceEnv.OPENDUET_RUNTIME_ADAPTER === 'claude-code')
+    say('replies come from Claude Code: the app shows how to install it and sign in, if needed');
+  else if (!settings.ANTHROPIC_API_KEY && !settings.OPENAI_API_KEY && !settings.FIREWORKS_API_KEY)
     say(`no model key yet: add one to ${settingsFile} and start again`);
   if (process.env.OPENDUET_NO_BROWSER !== '1') {
     const opener = WINDOWS
