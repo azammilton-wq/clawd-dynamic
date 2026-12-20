@@ -1,0 +1,265 @@
+/**
+ * Starts OpenDuet on this machine with nothing installed: no Docker, no
+ * services, no administrator rights.
+ *
+ *   bun deploy/local/start.ts
+ *
+ * Everything lives in one folder. Postgres comes from npm (embedded-postgres),
+ * the engine runs from the bundled Python, commands run through the bundled
+ * busybox on Windows, and this PC is the agent's computer. Data, keys and
+ * settings are kept in `data/` beside the code (or OPENDUET_HOME), so the
+ * folder can be copied to another PC and keep working.
+ *
+ * On the first run it writes `data/settings.env`. Put a model key there
+ * (ANTHROPIC_API_KEY or another provider's) and start again.
+ */
+import { type ChildProcess, spawn } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:net';
+import { join, resolve } from 'node:path';
+import { createStaticServer } from '../scripts/serve-static.ts';
+
+const ROOT = resolve(import.meta.dir, '..', '..');
+const DATA = resolve(process.env.OPENDUET_HOME ?? join(ROOT, 'data'));
+const WINDOWS = process.platform === 'win32';
+const WEB_PORT = Number(process.env.OPENDUET_WEB_PORT ?? 3101);
+const API_PORT = Number(process.env.OPENDUET_API_PORT ?? 8787);
+const BROKER_PORT = Number(process.env.OPENDUET_BROKER_PORT ?? 8788);
+const PG_PORT = Number(process.env.OPENDUET_PG_PORT ?? 54329);
+
+const say = (line: string) => process.stdout.write(`OpenDuet: ${line}\n`);
+
+if (/\s/.test(DATA)) {
+  say(
+    `the folder ${DATA} has a space in its path. Move OpenDuet to a folder without spaces, such as C:\\OpenDuet.`,
+  );
+  process.exit(1);
+}
+
+for (const dir of ['pg', 'spaces', 'artifacts', 'restrictions', 'work', 'computer'])
+  mkdirSync(join(DATA, dir), { recursive: true });
+
+/** Keys made once and kept: changing them would lock the data they sealed. */
+type Keys = Record<'master' | 'capability' | 'approval' | 'runtime' | 'pg', string>;
+const keysFile = join(DATA, 'keys.json');
+const keys: Keys = existsSync(keysFile)
+  ? JSON.parse(readFileSync(keysFile, 'utf8'))
+  : (() => {
+      const made = Object.fromEntries(
+        ['master', 'capability', 'approval', 'runtime', 'pg'].map((name) => [
+          name,
+          randomBytes(32).toString('hex'),
+        ]),
+      ) as Keys;
+      writeFileSync(keysFile, JSON.stringify(made, null, 2), { mode: 0o600 });
+      return made;
+    })();
+
+const settingsFile = join(DATA, 'settings.env');
+if (!existsSync(settingsFile))
+  writeFileSync(
+    settingsFile,
+    [
+      '# OpenDuet settings. One NAME=value per line; lines starting with # are ignored.',
+      '# Put your model key here, then start OpenDuet again.',
+      '',
+      '# Anthropic (Claude) with an API key from console.anthropic.com:',
+      'OPENDUET_DEFAULT_PROVIDER=anthropic',
+      'OPENDUET_DEFAULT_MODEL=claude-sonnet-5-5',
+      'ANTHROPIC_API_KEY=',
+      '',
+      '# Or any OpenAI-compatible provider:',
+      '# OPENDUET_DEFAULT_PROVIDER=openai-compatible',
+      '# OPENAI_COMPAT_BASE_URL=https://...',
+      '# OPENAI_API_KEY=',
+      '',
+      "# Let the agent use this PC's screen (Windows). Set to off to keep it to commands.",
+      'OPENDUET_LOCAL_SCREEN=on',
+      '',
+    ].join('\n'),
+  );
+
+function readSettings(): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const raw of readFileSync(settingsFile, 'utf8').split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    const at = line.indexOf('=');
+    if (at <= 0) continue;
+    const value = line
+      .slice(at + 1)
+      .trim()
+      .replace(/^(['"])(.*)\1$/, '$2');
+    if (value) out[line.slice(0, at).trim()] = value;
+  }
+  return out;
+}
+const settings = readSettings();
+
+async function portFree(port: number): Promise<boolean> {
+  return new Promise((done) => {
+    const probe = createServer()
+      .once('error', () => done(false))
+      .once('listening', () => probe.close(() => done(true)))
+      .listen(port, '127.0.0.1');
+  });
+}
+for (const [name, port] of [
+  ['web', WEB_PORT],
+  ['API', API_PORT],
+  ['broker', BROKER_PORT],
+  ...(process.env.DATABASE_URL ? [] : ([['database', PG_PORT]] as const)),
+] as const)
+  if (!(await portFree(port))) {
+    say(`port ${port} (${name}) is in use. Is OpenDuet already running? Close it and try again.`);
+    process.exit(1);
+  }
+
+// The database, from npm, unless DATABASE_URL names one already running.
+const externalDatabase = process.env.DATABASE_URL;
+let pg: { stop(): Promise<void> } | null = null;
+if (!externalDatabase) {
+  say('starting the database');
+  // It is the service's own dependency, so it is found from there.
+  const EmbeddedPostgres = (
+    await import(Bun.resolveSync('embedded-postgres', join(ROOT, 'apps', 'openduet')))
+  ).default as new (
+    options: Record<string, unknown>,
+  ) => {
+    initialise(): Promise<void>;
+    start(): Promise<void>;
+    stop(): Promise<void>;
+    createDatabase(name: string): Promise<void>;
+  };
+  const embedded = new EmbeddedPostgres({
+    databaseDir: join(DATA, 'pg'),
+    port: PG_PORT,
+    user: 'postgres',
+    password: keys.pg,
+    authMethod: 'scram-sha-256',
+    persistent: true,
+    createPostgresUser: false,
+    initdbFlags: ['--encoding=UTF8', '--locale=C'],
+    postgresFlags: ['-h', '127.0.0.1', '-c', 'max_connections=60'],
+    onLog: () => {},
+    onError: () => {},
+  });
+  if (!existsSync(join(DATA, 'pg', 'PG_VERSION'))) await embedded.initialise();
+  await embedded.start();
+  pg = embedded;
+  try {
+    await embedded.createDatabase('openduet');
+  } catch {
+    // Already there from an earlier run.
+  }
+}
+
+const python = (() => {
+  const bundled = WINDOWS
+    ? join(ROOT, 'python', 'python.exe')
+    : join(ROOT, 'python', 'bin', 'python3');
+  return (
+    process.env.OPENDUET_HERMES_PYTHON ??
+    (existsSync(bundled) ? bundled : WINDOWS ? 'python.exe' : 'python3')
+  );
+})();
+const busybox = join(ROOT, 'bin', 'busybox.exe');
+const screen = WINDOWS && settings.OPENDUET_LOCAL_SCREEN !== 'off';
+const slash = (value: string) => value.replaceAll('\\', '/');
+
+const serviceEnv: Record<string, string> = {
+  ...(process.env as Record<string, string>),
+  NODE_ENV: 'production',
+  PORT: String(API_PORT),
+  OPENDUET_API_BIND: '127.0.0.1',
+  OPENDUET_BROKER_BIND: `127.0.0.1:${BROKER_PORT}`,
+  DATABASE_URL: externalDatabase ?? `postgres://postgres:${keys.pg}@127.0.0.1:${PG_PORT}/openduet`,
+  OPENDUET_MASTER_KEY: keys.master,
+  OPENDUET_CAPABILITY_KEY: keys.capability,
+  OPENDUET_APPROVAL_KEY: keys.approval,
+  OPENDUET_RUNTIME_KEY: keys.runtime,
+  OPENDUET_SPACES_DIR: join(DATA, 'spaces'),
+  OPENDUET_ARTIFACTS_DIR: join(DATA, 'artifacts'),
+  OPENDUET_RESTRICTIONS_DIR: join(DATA, 'restrictions'),
+  OPENDUET_WORK_DIR: join(DATA, 'work'),
+  // The engine runs as a process on this PC; nothing is sealed in a container.
+  OPENDUET_RUNTIME_ADAPTER: 'hermes',
+  OPENDUET_RUNTIME_SUPERVISOR: 'process',
+  OPENDUET_HERMES_ROOT: join(ROOT, 'hermes-src'),
+  OPENDUET_HERMES_PYTHON: python,
+  OPENDUET_HOST_ACCESS: 'on',
+  // This PC is the agent's computer.
+  OPENDUET_SANDBOX_PROVIDER: 'local',
+  OPENDUET_SANDBOX_PROJECT: 'portable',
+  OPENDUET_LOCAL_COMPUTER_DIR: slash(join(DATA, 'computer')),
+  ...(WINDOWS && existsSync(busybox) ? { OPENDUET_LOCAL_SHELL: slash(busybox) } : {}),
+  ...(screen
+    ? { OPENDUET_LOCAL_DESKTOP: join(ROOT, 'deploy', 'local', 'openduet-desktop.py') }
+    : {}),
+  ...settings,
+};
+delete serviceEnv.OPENDUET_LOCAL_SCREEN;
+// No browser worker: the agent uses the PC's own browser through the screen.
+delete serviceEnv.OPENDUET_BROWSER_URL;
+
+const children: ChildProcess[] = [];
+let stopping = false;
+async function stop(code = 0) {
+  if (stopping) return;
+  stopping = true;
+  say('stopping');
+  for (const child of children) child.kill();
+  await pg?.stop().catch(() => {});
+  process.exit(code);
+}
+process.on('SIGINT', () => void stop());
+process.on('SIGTERM', () => void stop());
+
+say('starting the service');
+const service = spawn(
+  process.execPath,
+  ['run', join(ROOT, 'apps', 'openduet', 'src', 'index.ts')],
+  {
+    cwd: ROOT,
+    env: serviceEnv,
+    stdio: ['ignore', 'inherit', 'inherit'],
+    windowsHide: true,
+  },
+);
+children.push(service);
+service.once('exit', (code) => {
+  if (!stopping) {
+    say(`the service stopped (exit ${code}). See the lines above for why.`);
+    void stop(code ?? 1);
+  }
+});
+
+createStaticServer({
+  root: join(ROOT, 'apps', 'web', 'dist'),
+  port: WEB_PORT,
+  hostname: '127.0.0.1',
+  apiOrigin: `http://127.0.0.1:${API_PORT}`,
+  instanceName: settings.OPENDUET_INSTANCE_NAME,
+});
+
+// Open the page once the service answers.
+const url = `http://localhost:${WEB_PORT}`;
+for (let tries = 0; tries < 120 && !stopping; tries += 1) {
+  const ok = await fetch(`http://127.0.0.1:${API_PORT}/health`)
+    .then((response) => response.status < 500)
+    .catch(() => false);
+  if (ok) break;
+  await Bun.sleep(1000);
+}
+if (!stopping) {
+  say(`ready at ${url}`);
+  if (!settings.ANTHROPIC_API_KEY && !settings.OPENAI_API_KEY && !settings.FIREWORKS_API_KEY)
+    say(`no model key yet: add one to ${settingsFile} and start again`);
+  if (process.env.OPENDUET_NO_BROWSER !== '1') {
+    const opener = WINDOWS
+      ? spawn('cmd.exe', ['/c', 'start', '', url], { stdio: 'ignore', windowsHide: true })
+      : spawn(process.platform === 'darwin' ? 'open' : 'xdg-open', [url], { stdio: 'ignore' });
+    opener.once('error', () => {});
+  }
+}

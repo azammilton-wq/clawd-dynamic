@@ -112,6 +112,30 @@ Open the setup link printed by `init`. Configuration belongs in the app or local
 
 </details>
 
+## Run it without Docker (portable Windows folder)
+
+This fork also runs as one folder on a single Windows PC, with no Docker,
+no installer and no administrator rights. The
+[Portable Windows build](.github/workflows/portable-windows.yml) workflow
+produces `OpenDuet-portable-windows.zip`. Unzip it to a path without spaces
+and double-click `Start-OpenDuet.cmd`. [deploy/local/README.md](deploy/local/README.md)
+covers setup and what the agent may do.
+
+In this mode:
+
+- The engine runs as a plain process from a bundled Python, and the code
+  runner (`exec.run`, `exec.python`) works there (`OPENDUET_HOST_ACCESS=on`).
+- The agent's computer is the PC itself (`OPENDUET_SANDBOX_PROVIDER=local`).
+  Commands run through a bundled busybox shell, and the computer tools drive
+  the real screen with `deploy/local/openduet-desktop.py`.
+- There is no browser worker and no sealed sandbox. Commands can reach
+  anything your Windows user can, so use this mode only on your own PC.
+- PostgreSQL comes from npm (`embedded-postgres`) and keeps its data in the
+  folder.
+
+On Linux or macOS, the same launcher runs with `bun deploy/local/start.ts`.
+There it uses `/bin/sh` and has no screen.
+
 ## Put it to work
 
 Start with notes you already have, then add connected accounts and tools as the

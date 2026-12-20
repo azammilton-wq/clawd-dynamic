@@ -1,0 +1,103 @@
+# Builds OpenDuet as one portable folder for Windows: no Docker, no installer,
+# no administrator rights. Unzip it anywhere without spaces in the path and
+# double-click Start-OpenDuet.cmd. Nothing is published; the zip is a build
+# artifact of the run.
+name: Portable Windows build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths:
+      - 'deploy/local/**'
+      - '.github/workflows/portable-windows.yml'
+      - 'apps/**'
+      - 'packages/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portable-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  HERMES_TAG: v2026.9.7
+  HERMES_COMMIT: 2237be355906fbe6065ce1815711eee52b2d646e
+  # busybox-w32, the POSIX shell and tools commands run with on Windows.
+  BUSYBOX_URL: https://frippery.org/files/busybox/busybox64u.exe
+
+jobs:
+  bundle:
+    name: Build the portable folder
+    runs-on: windows-2025
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
+
+      - name: Install the JavaScript packages (with the Windows Postgres from npm)
+        run: bun install --frozen-lockfile
+
+      - name: Build the web app
+        run: bun run --cwd apps/web build
+
+      - name: Bundle Bun and busybox
+        run: |
+          New-Item -ItemType Directory -Force bin | Out-Null
+          Copy-Item (Get-Command bun).Source bin\bun.exe
+          Invoke-WebRequest -UseBasicParsing -Uri $env:BUSYBOX_URL -OutFile bin\busybox.exe
+          bin\busybox.exe sh -c "echo busybox works"
+
+      - name: Bundle a relocatable Python
+        run: |
+          uv python install 3.12
+          $py = (uv python find 3.12).Trim()
+          Copy-Item -Recurse (Split-Path $py -Parent) python
+          python\python.exe -c "import sys; print(sys.version)"
+
+      - name: Bundle the pinned Hermes engine and its packages
+        run: |
+          git clone --quiet --depth 1 --branch $env:HERMES_TAG https://github.com/NousResearch/hermes-agent.git hermes-src
+          $head = (git -C hermes-src rev-parse HEAD).Trim()
+          if ($head -ne $env:HERMES_COMMIT) { throw "Hermes is at $head, expected $env:HERMES_COMMIT" }
+          Push-Location hermes-src
+          uv export --frozen --no-hashes --extra messaging --extra anthropic --no-emit-project -o ..\hermes-requirements.txt
+          Pop-Location
+          uv pip install --python python\python.exe --break-system-packages -r hermes-requirements.txt pandas openpyxl
+          # Found relative to site-packages, so the folder can move.
+          Set-Content -Encoding ascii python\Lib\site-packages\hermes.pth '../../hermes-src'
+          python\python.exe -c "import gateway.run, hermes_cli, pandas, openpyxl; print('hermes imports')"
+
+      - name: Check the engine runs code without Docker
+        env:
+          OPENDUET_HERMES_ROOT: ${{ github.workspace }}\hermes-src
+          OPENDUET_HERMES_PYTHON: ${{ github.workspace }}\python\python.exe
+        run: bun run packages/runtime-hermes/scripts/e2e-exec.ts
+
+      - name: Check the local computer
+        run: bun test apps/openduet/src/sandbox/adapters/local.test.ts
+
+      - name: Assemble the zip
+        run: |
+          $out = 'OpenDuet-portable'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          foreach ($item in @('bin', 'python', 'hermes-src', 'node_modules', 'apps', 'packages', 'deploy', 'skills', 'package.json', 'bun.lock', 'tsconfig.json', 'tsconfig.base.json', 'bunfig.toml', 'LICENSE', 'NOTICE')) {
+            Copy-Item -Recurse $item "$out\$item"
+          }
+          Copy-Item deploy\local\Start-OpenDuet.cmd "$out\Start-OpenDuet.cmd"
+          Copy-Item deploy\local\README.md "$out\README.txt"
+          Remove-Item -Recurse -Force "$out\hermes-src\.git\objects\pack" -ErrorAction SilentlyContinue
+          Compress-Archive -Path "$out\*" -DestinationPath OpenDuet-portable-windows.zip -CompressionLevel Optimal
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: OpenDuet-portable-windows
+          path: OpenDuet-portable-windows.zip
+          retention-days: 14
