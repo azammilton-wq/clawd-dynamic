@@ -152,7 +152,16 @@ jobs:
         run: |
           if (Test-Path bin\busybox.exe) { $env:OPENDUET_LOCAL_SHELL = "$PWD\bin\busybox.exe" }
           else { $env:OPENDUET_LOCAL_SHELL = "$PWD\bin\posix\usr\bin\sh.exe" }
-          bun run packages/runtime-hermes/scripts/e2e-exec.ts
+          # The test fixture starts postgres.exe itself, which refuses an admin
+          # account. Start one through pg_ctl, as the launcher does, and hand it over.
+          $pgctl = Get-ChildItem -Recurse -Filter pg_ctl.exe node_modules | Select-Object -First 1
+          $initdb = Join-Path $pgctl.DirectoryName 'initdb.exe'
+          $pgdata = Join-Path $env:RUNNER_TEMP 'e2e-pg'
+          & $initdb -D $pgdata -U postgres -A trust -E UTF8 | Out-Null
+          & $pgctl.FullName start -D $pgdata -l (Join-Path $env:RUNNER_TEMP 'e2e-pg.log') -w -t 60 -o "-p 55432 -h 127.0.0.1"
+          $env:DATABASE_URL = 'postgres://postgres@127.0.0.1:55432/postgres'
+          try { bun run packages/runtime-hermes/scripts/e2e-exec.ts }
+          finally { & $pgctl.FullName stop -D $pgdata -m fast | Out-Null }
 
       - name: Assemble the zip
         run: |
