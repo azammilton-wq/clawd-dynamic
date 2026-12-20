@@ -245,14 +245,20 @@ export class LocalSandboxHost implements LocalSandboxProvider {
       'XDG_RUNTIME_DIR',
     ];
     const env: Record<string, string> = {};
+    // Windows names are case-blind (Path and PATH are one variable), so keep one
+    // spelling of each; two copies would let the shell read the one without its own folder.
+    const seen = new Set<string>();
     for (const name of keep) {
       const value = process.env[name];
-      if (value !== undefined) env[name] = value;
+      const key = this.platform === 'win32' ? name.toUpperCase() : name;
+      if (value === undefined || seen.has(key)) continue;
+      seen.add(key);
+      env[key] = value;
     }
     const bin = path.dirname(this.settings.shell[0] ?? '');
     if (this.settings.shell[0] && path.isAbsolute(this.settings.shell[0])) {
-      const name = env.Path !== undefined ? 'Path' : 'PATH';
-      env[name] = [bin, env[name]].filter(Boolean).join(path.delimiter);
+      const delimiter = this.platform === 'win32' ? ';' : ':';
+      env.PATH = [bin, env.PATH].filter(Boolean).join(delimiter);
     }
     return {
       ...env,

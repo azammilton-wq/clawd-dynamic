@@ -85,7 +85,8 @@ jobs:
             }
             Copy-Item "$git\msys-*.dll" $target
             Copy-Item "$git\cyg*.dll" $target -ErrorAction SilentlyContinue
-            Get-ChildItem $target | Select-Object -ExpandProperty Name | Out-String | Write-Host
+            # Git's mount table: drives show as /c/..., and no ACL rewrites on files.
+            Copy-Item 'C:\Program Files\Git\etc\fstab' 'bin\posix\etc\fstab' -ErrorAction SilentlyContinue
             & "$target\sh.exe" -c 'echo sh from Git works; mkdir -p /tmp/x; ls -la /; echo done'
             Write-Host "sh exit code: $LASTEXITCODE"
             & "$target\sh.exe" -c 'echo ok' 2>&1 | Write-Host

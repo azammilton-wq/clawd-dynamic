@@ -43,8 +43,11 @@ describe('the local computer', () => {
     );
     expect(out.exitCode).toBe(0);
     const [pwd, home] = text(out.output).trim().split('\n');
-    expect(pwd).toBe(`${root}/${handle.providerSandboxId}/work`);
-    expect(home).toBe(`${root}/${handle.providerSandboxId}/home`);
+    // Windows shells print their own spelling of the drive (/c/..., /cygdrive/c/...).
+    if (process.platform === 'win32') expect(pwd).toEndWith(`/${handle.providerSandboxId}/work`);
+    else expect(pwd).toBe(`${root}/${handle.providerSandboxId}/work`);
+    if (process.platform === 'win32') expect(home).toEndWith(`/${handle.providerSandboxId}/home`);
+    else expect(home).toBe(`${root}/${handle.providerSandboxId}/home`);
     expect(text(await host.getFile(handle, '/work/a.txt', 100, signal))).toBe('hi\n');
   });
 
@@ -85,7 +88,8 @@ describe('the local computer', () => {
     await host.putFiles(handle, files(), signal);
     const listed = await host.listFiles(handle, '/work', signal);
     expect(listed.map((each) => each.path)).toEqual(['d', 'd/x.py']);
-    expect(listed[1]?.mode).toBe(0o755);
+    // Windows keeps no execute bit.
+    if (process.platform !== 'win32') expect(listed[1]?.mode).toBe(0o755);
     async function* outside() {
       yield { path: '/etc/passwd', bytes: new Uint8Array(1), mode: 0o644 };
     }
