@@ -20512,7 +20512,8 @@
                           "daytona",
                           "modal",
                           "docker",
-                          "maritime"
+                          "maritime",
+                          "local"
                         ]
                       },
                       "image": {

@@ -21,6 +21,11 @@ import {
   isDesktopProvider,
 } from '../sandbox/adapters/docker.ts';
 import {
+  isLocalProvider,
+  LOCAL_DESKTOP,
+  type LocalSandboxProvider,
+} from '../sandbox/adapters/local.ts';
+import {
   isMaritimeProvider,
   MaritimeApiError,
   type MaritimeProvider,
@@ -145,6 +150,28 @@ export function maritimeDesktop(provider: MaritimeProvider): DesktopDriver {
   };
 }
 
+/**
+ * The desktop of this machine itself. The helper takes screenshots in the
+ * tools' own frame and maps positions back to the real screen, so nothing is
+ * scaled here. One screen for everyone; the screen as text is not offered.
+ */
+export function localDesktop(provider: LocalSandboxProvider): DesktopDriver {
+  return {
+    screen: LOCAL_DESKTOP,
+    opens: true,
+    screenText: false,
+    async computer(_handle, command, signal) {
+      if (command.kind === 'text')
+        throw new SandboxAdapterRefusal(
+          'this computer does not give its screen as text; read the screenshot instead',
+        );
+      if (command.kind === 'input')
+        throw new SandboxAdapterRefusal('a person uses this computer at its own keyboard');
+      return provider.desktopCommand(command, signal);
+    },
+  };
+}
+
 const drivers = new WeakMap<SandboxProvider, DesktopDriver | null>();
 
 /** The desktop of a provider's computers, or null when they have none. */
@@ -156,7 +183,9 @@ export function desktopOf(provider: SandboxProvider): DesktopDriver | null {
     ? provider
     : isMaritimeProvider(provider)
       ? maritimeDesktop(provider)
-      : null;
+      : isLocalProvider(provider)
+        ? localDesktop(provider)
+        : null;
   drivers.set(provider, driver);
   return driver;
 }
@@ -175,5 +204,6 @@ const NAMES: Record<string, string> = {
   daytona: 'Daytona',
   modal: 'Modal',
   maritime: 'Maritime',
+  local: 'This PC',
 };
 const adapterName = (adapter: string) => NAMES[adapter] ?? adapter;

@@ -20,7 +20,31 @@ export function dockerEndpoint(env: {
   return { url: env.OPENDUET_CELLS_URL, key: env.OPENDUET_CELLS_KEY };
 }
 
+import path from 'node:path';
 import { DOCKER_SANDBOX_DEFAULTS, type DockerSandboxSettings } from './adapters/docker.ts';
+import { type LocalSandboxSettings, localShell } from './adapters/local.ts';
+
+/**
+ * What `OPENDUET_SANDBOX_PROVIDER=local` uses: the folder computers are made
+ * in, the shell commands run through, and the desktop helper where there is one.
+ */
+export function localSandboxSettings(env: {
+  OPENDUET_WORK_DIR: string;
+  OPENDUET_HERMES_PYTHON: string;
+  OPENDUET_LOCAL_COMPUTER_DIR?: string | undefined;
+  OPENDUET_LOCAL_SHELL?: string | undefined;
+  OPENDUET_LOCAL_DESKTOP?: string | undefined;
+}): LocalSandboxSettings {
+  return {
+    root:
+      env.OPENDUET_LOCAL_COMPUTER_DIR ??
+      path.join(path.dirname(path.resolve(env.OPENDUET_WORK_DIR)), 'computer'),
+    shell: localShell(env.OPENDUET_LOCAL_SHELL),
+    ...(env.OPENDUET_LOCAL_DESKTOP
+      ? { desktop: { python: env.OPENDUET_HERMES_PYTHON, helper: env.OPENDUET_LOCAL_DESKTOP } }
+      : {}),
+  };
+}
 
 export type DockerSandboxEnv = {
   OPENDUET_RUNTIME_ADAPTER: string;
@@ -93,7 +117,7 @@ export function defaultSandboxConfig(
 ): SandboxConnectionConfig | null {
   // This machine as the agent's computer: no container, no egress guard, so
   // the network is whatever the machine has.
-  if (env.OPENDUET_SANDBOX_PROVIDER === 'local')
+  if (env.OPENDUET_SANDBOX_PROVIDER === 'local' && env.OPENDUET_SANDBOX_PROJECT)
     return {
       adapter: 'local',
       image: 'host',

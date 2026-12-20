@@ -26,6 +26,7 @@ import type { Sql } from 'postgres';
 import { z } from 'zod';
 import type { SecretAccess } from '../connectors/secrets.ts';
 import type { DockerSandboxSettings } from './adapters/docker.ts';
+import type { LocalSandboxSettings } from './adapters/local.ts';
 import { SANDBOX_ADAPTER_PLUGINS } from './adapters/registry.ts';
 import { checkSpec, SandboxRefusal, sandboxLabels } from './manifest.ts';
 import type { EgressPolicy, SandboxCapabilities, SandboxProvider, SandboxSpec } from './types.ts';
@@ -63,6 +64,8 @@ export type SandboxProviderOptions = {
   fetch?: (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
   /** The engine and limits the docker adapter uses; it holds no key. */
   docker?: DockerSandboxSettings;
+  /** Where the local adapter keeps its computers and which shell it runs; it holds no key. */
+  local?: LocalSandboxSettings;
   /**
    * The operator's caps on Maritime computers, counted in this database.
    * Absent, or with both caps null, Maritime is uncapped.

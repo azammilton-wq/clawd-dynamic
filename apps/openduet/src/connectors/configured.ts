@@ -29,6 +29,7 @@ import type { GatewaySpending } from '../gateway/types.ts';
 import { mcpServicesFromEnv } from '../pages/config.ts';
 import { multiplayerEnabled } from '../rooms/preview.ts';
 import type { DockerSandboxSettings } from '../sandbox/adapters/docker.ts';
+import type { LocalSandboxSettings } from '../sandbox/adapters/local.ts';
 import {
   createSandboxProvider,
   modalEnvironmentRefusal,
@@ -36,7 +37,7 @@ import {
   sandboxTeardownProviders,
   storedSandboxConnection,
 } from '../sandbox/connection.ts';
-import { dockerSandboxSettings } from '../sandbox/docker-default.ts';
+import { dockerSandboxSettings, localSandboxSettings } from '../sandbox/docker-default.ts';
 import { leftOnComputer, removeMovedFromComputers } from '../sandbox/move-out.ts';
 import { SandboxProcesses } from '../sandbox/processes.ts';
 import { SandboxSessions } from '../sandbox/sessions.ts';
@@ -347,6 +348,8 @@ export type SandboxRuntimeOptions = {
   fetch?: (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
   /** The engine the docker adapter runs sandboxes on, and their limits. */
   docker?: DockerSandboxSettings;
+  /** This machine as the agent's computer, when the operator turned that on. */
+  local?: LocalSandboxSettings;
   /** The operator's caps on Maritime computers; unset, Maritime is uncapped. */
   maritimeCaps?: { maxComputers: number | null; maxAwake: number | null };
 };
@@ -442,6 +445,7 @@ export class ConnectorFactory {
       modalRefusal: sandbox.modalRefusal,
       ...(sandbox.fetch ? { fetch: sandbox.fetch } : {}),
       ...(sandbox.docker ? { docker: sandbox.docker } : {}),
+      ...(sandbox.local ? { local: sandbox.local } : {}),
       ...(sandbox.maritimeCaps
         ? { maritimeCaps: { sql: this.options.sql, ...sandbox.maritimeCaps } }
         : {}),
@@ -643,6 +647,7 @@ export class ConnectorFactory {
         snapshotTtlSeconds: sandbox.snapshotTtlSeconds,
         ...(sandbox.fetch ? { fetch: sandbox.fetch } : {}),
         ...(sandbox.docker ? { docker: sandbox.docker } : {}),
+        ...(sandbox.local ? { local: sandbox.local } : {}),
         ...(sandbox.maritimeCaps
           ? { maritimeCaps: { sql: options.sql, ...sandbox.maritimeCaps } }
           : {}),
@@ -1240,6 +1245,10 @@ function sandboxOptions(sql: Sql, env: Env): NonNullable<ConnectorOptions['sandb
     },
     // The idle stop asks the process records which containers are in use.
     docker: { ...dockerWithEgress(sql, env), awake: () => sessions.awakeSandboxes('docker') },
+    // This machine as the computer, only when the operator said so.
+    ...(env.OPENDUET_SANDBOX_PROVIDER === 'local' && env.OPENDUET_HOST_ACCESS === 'on'
+      ? { local: localSandboxSettings(env) }
+      : {}),
   };
 }
 

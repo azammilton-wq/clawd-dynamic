@@ -14,6 +14,7 @@ import type { EgressPolicy, SandboxCapabilities } from '../types.ts';
 import { createDaytonaProvider, daytonaCapabilities, daytonaEgressRefusal } from './daytona.ts';
 import { dockerCapabilities, dockerSandboxHost } from './docker.ts';
 import { createE2bProvider, e2bCapabilities } from './e2b.ts';
+import { localCapabilities, localSandboxHost } from './local.ts';
 import { createMaritimeProvider, MARITIME_IDLE_SECONDS, maritimeCapabilities } from './maritime.ts';
 import { createModalProvider, modalCapabilities } from './modal.ts';
 import { createModalSdkTransport } from './modal-sdk.ts';
@@ -129,6 +130,16 @@ export const SANDBOX_ADAPTER_PLUGINS: Record<SandboxAdapter, SandboxAdapterPlugi
       // One host per engine socket: every docker connection shares its idle
       // clock and egress guard, and closing one connection stops neither.
       return { provider: dockerSandboxHost(options.docker), close: async () => {} };
+    },
+  },
+  local: {
+    capabilities: () => localCapabilities(true),
+    open(options) {
+      if (!options.local)
+        throw new Error(
+          'this service is not set up to use its own machine; set OPENDUET_SANDBOX_PROVIDER=local and OPENDUET_HOST_ACCESS=on',
+        );
+      return { provider: localSandboxHost(options.local), close: async () => {} };
     },
   },
 };

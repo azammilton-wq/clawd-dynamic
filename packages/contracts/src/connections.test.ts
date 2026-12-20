@@ -847,6 +847,7 @@ describe('a sandbox on this service Docker engine', () => {
     expect(SANDBOX_ADAPTER_DESKTOP).toEqual({
       docker: true,
       maritime: true,
+      local: true,
       e2b: false,
       daytona: false,
       modal: false,

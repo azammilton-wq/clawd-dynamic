@@ -134,15 +134,17 @@ export const icsConnectionConfig = z
   .strict();
 export type IcsConnectionConfig = z.infer<typeof icsConnectionConfig>;
 
-export const SANDBOX_ADAPTERS = ['e2b', 'daytona', 'modal', 'docker', 'maritime'] as const;
+export const SANDBOX_ADAPTERS = ['e2b', 'daytona', 'modal', 'docker', 'maritime', 'local'] as const;
 export const sandboxAdapter = z.enum(SANDBOX_ADAPTERS);
 export type SandboxAdapter = z.infer<typeof sandboxAdapter>;
 
 /**
  * The adapters that reach a provider account with a key. `docker` runs on the
- * Docker engine this service already supervises attempts on, so it has none.
+ * Docker engine this service already supervises attempts on, and `local` on
+ * this machine itself, so neither has one.
  */
-export const sandboxAdapterTakesKey = (adapter: SandboxAdapter): boolean => adapter !== 'docker';
+export const sandboxAdapterTakesKey = (adapter: SandboxAdapter): boolean =>
+  adapter !== 'docker' && adapter !== 'local';
 
 /**
  * Whether each adapter's computers have a desktop for the `computer.*` tools
@@ -152,6 +154,8 @@ export const sandboxAdapterTakesKey = (adapter: SandboxAdapter): boolean => adap
 export const SANDBOX_ADAPTER_DESKTOP: Readonly<Record<SandboxAdapter, boolean>> = {
   docker: true,
   maritime: true,
+  // This machine's own screen, where a desktop helper is configured (Windows).
+  local: true,
   e2b: false,
   daytona: false,
   modal: false,
@@ -233,6 +237,7 @@ export const SANDBOX_CREDENTIAL_FORMAT: Record<SandboxAdapter, string> = {
   maritime: 'an API key with the computers scope, on its own, which has no colon in it',
   modal: 'the token id and the token secret as one value, `token_id:token_secret`',
   docker: "nothing: it runs on this service's own Docker engine and takes no key",
+  local: 'nothing: it runs on the machine this service runs on and takes no key',
 };
 
 /** The one code a credential of the wrong shape is refused with. */

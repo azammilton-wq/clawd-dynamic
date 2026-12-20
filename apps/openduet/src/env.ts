@@ -1298,8 +1298,9 @@ const variables = z.object({
    */
   OPENDUET_LOCAL_SHELL: unsetWhenBlank(z.string().min(1).max(400).optional()),
   /**
-   * The desktop helper a `local` sandbox drives the screen with. On Windows the
-   * bundled `openduet-desktop.ps1`; elsewhere unset, and the computer has no screen.
+   * The desktop helper a `local` sandbox drives the screen with: the path of
+   * the bundled `openduet-desktop.py`, run with OPENDUET_HERMES_PYTHON. It
+   * works on Windows only; unset, the computer has no screen.
    */
   OPENDUET_LOCAL_DESKTOP: unsetWhenBlank(z.string().min(1).max(400).optional()),
   /** The image a docker sandbox starts from; it must already be on the engine. */
@@ -1464,7 +1465,7 @@ export const envSchema = variables.transform((value, context) => {
       message:
         'OPENDUET_SANDBOX_PROVIDER=local makes this machine the agent computer; set OPENDUET_HOST_ACCESS=on to say that is meant',
     });
-  if (value.OPENDUET_SANDBOX_PROVIDER === 'docker' && !value.OPENDUET_SANDBOX_PROJECT)
+  if (value.OPENDUET_SANDBOX_PROVIDER && !value.OPENDUET_SANDBOX_PROJECT)
     context.addIssue({
       code: 'custom',
       path: ['OPENDUET_SANDBOX_PROJECT'],
