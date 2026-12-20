@@ -10,6 +10,7 @@
  */
 import { useState } from 'react';
 import { Icon } from '../design/icons.tsx';
+import { Illustration } from '../design/illustration.tsx';
 import { LoadError } from '../design/LoadError.tsx';
 import {
   Badge,
@@ -666,6 +667,7 @@ export function AutomationsScreen() {
             className="col"
             style={{ alignItems: 'center', gap: 8, padding: '32px 24px', textAlign: 'center' }}
           >
+            <Illustration name="paper-plane" size={96} />
             <span
               style={{
                 fontFamily: 'var(--font-head)',

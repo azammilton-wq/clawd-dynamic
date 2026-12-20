@@ -20,6 +20,7 @@ import {
 } from 'react';
 import { amountWords } from '../companies/format.ts';
 import { Icon } from '../design/icons.tsx';
+import { Illustration } from '../design/illustration.tsx';
 import { LoadError } from '../design/LoadError.tsx';
 import {
   Button,
@@ -1475,12 +1476,16 @@ export function ChatScreen({
                     textAlign: 'center',
                   }}
                 >
-                  <AgentAvatar agent={agent} size={agent && !agent.is_default ? 64 : 56} />
+                  {agent && !agent.is_default ? (
+                    <AgentAvatar agent={agent} size={64} />
+                  ) : (
+                    <Illustration name="wave-hello" size={112} />
+                  )}
                   <span
                     style={{
-                      fontSize: 20,
+                      fontSize: 30,
                       fontFamily: 'var(--font-head)',
-                      fontWeight: 600,
+                      fontWeight: 500,
                       color: 'var(--heading)',
                     }}
                   >

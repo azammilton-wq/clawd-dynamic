@@ -12,6 +12,7 @@
 import type { AttachmentView } from '@openduet/contracts/attachments';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Icon, type IconName } from '../design/icons.tsx';
+import { Illustration } from '../design/illustration.tsx';
 import { Button, Status } from '../design/primitives.tsx';
 import type { Result } from '../experience/adapter.ts';
 import { call } from '../experience/call.ts';
@@ -242,7 +243,10 @@ export function NeedsYouSection({
           ))}
         </ul>
       ) : (
-        <p className="needs-you-empty voice">{emptyLine(waiting)}</p>
+        <div className="needs-you-empty-card">
+          <Illustration name="plant-sway" size={72} />
+          <p className="needs-you-empty voice">{emptyLine(waiting)}</p>
+        </div>
       )}
     </section>
   );

@@ -474,6 +474,15 @@ a.suggestion:hover {
   line-height: 22px;
   color: var(--secondary);
 }
+/* The quiet state: a plant on oat paper, as on the design canvas. */
+.needs-you-empty-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 20px;
+  border-radius: var(--radius-card);
+  background: var(--hover);
+}
 /* On a phone the buttons go under the words rather than squeezing them. */
 @media (max-width: 520px) {
   .needs-you-row {

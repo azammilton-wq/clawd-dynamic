@@ -71,8 +71,8 @@ jobs:
           uv export --frozen --no-hashes --extra messaging --extra anthropic --no-emit-project -o ..\hermes-requirements.txt
           Pop-Location
           uv pip install --python python\python.exe --break-system-packages -r hermes-requirements.txt pandas openpyxl
-          # Found relative to site-packages, so the folder can move.
-          Set-Content -Encoding ascii python\Lib\site-packages\hermes.pth '../../hermes-src'
+          # Found relative to site-packages (python\Lib\site-packages), so the folder can move.
+          Set-Content -Encoding ascii python\Lib\site-packages\hermes.pth '../../../hermes-src'
           python\python.exe -c "import gateway.run, hermes_cli, pandas, openpyxl; print('hermes imports')"
 
       - name: Check the engine runs code without Docker
