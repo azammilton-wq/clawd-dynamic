@@ -131,7 +131,15 @@ if (!externalDatabase) {
     initialise(): Promise<void>;
     start(): Promise<void>;
     stop(): Promise<void>;
-    createDatabase(name: string): Promise<void>;
+    getPgClient(
+      database?: string,
+      host?: string,
+    ): {
+      connect(): Promise<void>;
+      query(text: string, values?: unknown[]): Promise<{ rowCount: number | null }>;
+      escapeIdentifier(name: string): string;
+      end(): Promise<void>;
+    };
   };
   const pgDir = join(DATA, 'pg');
   const log: string[] = [];
@@ -199,10 +207,21 @@ if (!externalDatabase) {
       await pgCtl(['stop', '-D', pgDir, '-m', 'fast', '-w']);
     },
   };
+  // pg_ctl started the server, so embedded-postgres's own createDatabase (which
+  // insists on the process it started) does not apply. Talk to it directly.
+  const client = embedded.getPgClient('postgres', '127.0.0.1');
   try {
-    await embedded.createDatabase('openduet');
-  } catch {
-    // Already there from an earlier run.
+    await client.connect();
+    const found = await client.query('select 1 from pg_database where datname = $1', ['openduet']);
+    if (!found.rowCount) {
+      await client.query(`CREATE DATABASE ${client.escapeIdentifier('openduet')}`);
+    }
+  } catch (error) {
+    say(`the database could not be prepared: ${String(error)}`);
+    await pg.stop();
+    process.exit(1);
+  } finally {
+    await client.end().catch(() => {});
   }
 }
 
