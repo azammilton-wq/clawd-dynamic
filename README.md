@@ -126,7 +126,7 @@ In this mode:
 - The engine runs as a plain process from a bundled Python, and the code
   runner (`exec.run`, `exec.python`) works there (`OPENDUET_HOST_ACCESS=on`).
 - The agent's computer is the PC itself (`OPENDUET_SANDBOX_PROVIDER=local`).
-  Commands run through a bundled busybox shell, and the computer tools drive
+  Commands run through a bundled sh (from Git for Windows), and the computer tools drive
   the real screen with `deploy/local/openduet-desktop.py`.
 - There is no browser worker and no sealed sandbox. Commands can reach
   anything your Windows user can, so use this mode only on your own PC.

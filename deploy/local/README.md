@@ -8,7 +8,7 @@ What's inside
 -------------
 
 - bin\bun.exe runs the OpenDuet service and the web page.
-- bin\busybox.exe is the shell the agent's commands run in.
+- bin\posix holds the shell (sh) and basic tools the agent's commands run with. They come from Git for Windows.
 - python\ is a portable Python 3.12. It holds the Hermes engine's packages,
   plus pandas and openpyxl for spreadsheets.
 - hermes-src\ is the pinned Hermes engine.
