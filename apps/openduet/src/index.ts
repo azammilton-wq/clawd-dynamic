@@ -24,6 +24,7 @@ import { mountApprovals } from './api/approvals.ts';
 import { mountArtifacts } from './api/artifacts.ts';
 import { mountAttention } from './api/attention.ts';
 import { mountAuth } from './api/auth.ts';
+import { mountClaudeCode } from './api/claude-code.ts';
 import { mountComposio } from './api/composio.ts';
 import { connectorLiveness, mountConnections, mountDefaultConnections } from './api/connections.ts';
 import { ServiceError } from './api/errors.ts';
@@ -542,6 +543,7 @@ export function createApp(deps: AppDeps) {
     mountProviderSignIn(app, { db: deps.db, signIn });
     mountModelSettings(app, { db: deps.db, settings: modelSettings });
   }
+  if (deps.db) mountClaudeCode(app, { db: deps.db, env: deps.env });
   if (deps.spending)
     mountUsage(app, {
       spending: deps.spending,
