@@ -216,6 +216,9 @@ const python = (() => {
   );
 })();
 const busybox = join(ROOT, 'bin', 'busybox.exe');
+// A build that could not fetch busybox carries sh and the core tools from Git for Windows.
+const gitSh = join(ROOT, 'bin', 'posix', 'usr', 'bin', 'sh.exe');
+const shell = existsSync(busybox) ? busybox : existsSync(gitSh) ? gitSh : null;
 const screen = WINDOWS && settings.OPENDUET_LOCAL_SCREEN !== 'off';
 const slash = (value: string) => value.replaceAll('\\', '/');
 
@@ -244,7 +247,7 @@ const serviceEnv: Record<string, string> = {
   OPENDUET_SANDBOX_PROVIDER: 'local',
   OPENDUET_SANDBOX_PROJECT: 'portable',
   OPENDUET_LOCAL_COMPUTER_DIR: slash(join(DATA, 'computer')),
-  ...(WINDOWS && existsSync(busybox) ? { OPENDUET_LOCAL_SHELL: slash(busybox) } : {}),
+  ...(WINDOWS && shell ? { OPENDUET_LOCAL_SHELL: slash(shell) } : {}),
   ...(screen
     ? { OPENDUET_LOCAL_DESKTOP: join(ROOT, 'deploy', 'local', 'openduet-desktop.py') }
     : {}),

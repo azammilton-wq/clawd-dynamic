@@ -55,24 +55,38 @@ jobs:
           path: busybox-cache
           key: busybox-${{ env.BUSYBOX_URL }}
 
-      - name: Bundle Bun and busybox
+      - name: Bundle Bun and a POSIX shell
         run: |
           New-Item -ItemType Directory -Force bin, busybox-cache | Out-Null
           Copy-Item (Get-Command bun).Source bin\bun.exe
           if (-not (Test-Path busybox-cache\busybox.exe)) {
-            for ($try = 1; $try -le 6; $try++) {
+            for ($try = 1; $try -le 3; $try++) {
               try {
                 Invoke-WebRequest -UseBasicParsing -Uri $env:BUSYBOX_URL -OutFile busybox-cache\busybox.exe -UserAgent 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'
                 break
               } catch {
                 Write-Host "busybox download attempt $try failed: $($_.Exception.Message)"
-                if ($try -eq 6) { throw }
-                Start-Sleep -Seconds (20 * $try)
+                Remove-Item busybox-cache\busybox.exe -ErrorAction SilentlyContinue
+                Start-Sleep -Seconds (15 * $try)
               }
             }
           }
-          Copy-Item busybox-cache\busybox.exe bin\busybox.exe
-          bin\busybox.exe sh -c "echo busybox works"
+          if (Test-Path busybox-cache\busybox.exe) {
+            Copy-Item busybox-cache\busybox.exe bin\busybox.exe
+            bin\busybox.exe sh -c "echo busybox works"
+          } else {
+            # The busybox site refused us: take sh and the core tools from Git for Windows.
+            $git = 'C:\Program Files\Git\usr\bin'
+            $target = 'bin\posix\usr\bin'
+            New-Item -ItemType Directory -Force $target, 'bin\posix\tmp', 'bin\posix\etc' | Out-Null
+            $tools = 'sh bash mkdir chmod find head tail cat mv rm ls cp echo printf sleep env sort uniq wc grep sed gawk awk tr cut date tee touch xargs basename dirname pwd test true false timeout kill ps readlink realpath stat du df which tar gzip'
+            foreach ($tool in $tools.Split(' ')) {
+              if (Test-Path "$git\$tool.exe") { Copy-Item "$git\$tool.exe" $target }
+            }
+            Copy-Item "$git\msys-*.dll" $target
+            Copy-Item "$git\cyg*.dll" $target -ErrorAction SilentlyContinue
+            & "$target\sh.exe" -c 'mkdir -p /tmp/x && echo sh from Git works'
+          }
 
       - name: Bundle a relocatable Python
         run: |
