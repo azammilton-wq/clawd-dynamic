@@ -188,3 +188,30 @@ def test_the_filesystem_outside_the_workspace_is_the_containers_job_not_this_mod
     )
     assert outcome["record"]["exit_code"] == 0
     assert (tmp_path / "escaped.txt").exists()
+
+
+def test_without_a_mount_the_process_supervisor_workspace_is_the_terminal_directory(
+    monkeypatch, tmp_path
+):
+    """With no container (`OPENDUET_HOST_ACCESS=on`) there is no `/work`: the
+    engine is started in the job's own directory and told so in TERMINAL_CWD."""
+    monkeypatch.delenv(WORK_DIR_ENV, raising=False)
+    monkeypatch.setenv("TERMINAL_CWD", str(tmp_path))
+    if Path("/work").is_dir():
+        pytest.skip("this machine has a /work directory, as a cell does")
+    assert workspace_root() == tmp_path
+
+
+def test_a_bundled_shell_runs_the_command_when_one_is_named(workspace, monkeypatch, tmp_path):
+    """On a Windows PC the bundle names busybox-w32, so a command reads the same
+    as in a Linux cell; any shell named is started with `-c`."""
+    if os.name == "nt":
+        pytest.skip("the stand-in shell below is a POSIX script")
+    shell = tmp_path / "myshell"
+    shell.write_text('#!/bin/sh\necho "via-bundled-shell"\nexec /bin/sh "$@"\n', encoding="utf-8")
+    shell.chmod(0o755)
+    monkeypatch.setenv("OPENDUET_LOCAL_SHELL", str(shell))
+    outcome = run_in_cell("shell", {"command": "echo hello"})
+    assert outcome["record"]["exit_code"] == 0
+    assert "via-bundled-shell" in outcome["display"]
+    assert "hello" in outcome["display"]

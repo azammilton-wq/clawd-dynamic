@@ -49,6 +49,9 @@ from typing import Any, Dict, Optional, Tuple
 #: the job's directory; locally it is wherever the harness put it.
 WORK_DIR_ENV = "OPENDUET_WORK_DIR"
 DEFAULT_WORK_DIR = "/work"
+#: A POSIX shell to run commands with, where the machine has none of its own
+#: (busybox-w32 on a Windows PC running without Docker).
+SHELL_ENV = "OPENDUET_LOCAL_SHELL"
 
 #: Mirrors packages/contracts/src/execution.ts. Both sides are checked against
 #: these numbers, and the broker refuses a record that exceeds them.
@@ -81,7 +84,15 @@ def workspace_root() -> Path:
     workspace is a temporary directory rather than a mount.
     """
     override = os.environ.get(WORK_DIR_ENV)
-    return Path(override) if override else Path(DEFAULT_WORK_DIR)
+    if override:
+        return Path(override)
+    # Under the process supervisor (no container, `OPENDUET_HOST_ACCESS=on`)
+    # there is no `/work` mount: the engine is started in the job's own
+    # directory, `<workRoot>/<job>`, and told so in TERMINAL_CWD.
+    terminal = os.environ.get("TERMINAL_CWD")
+    if terminal and not Path(DEFAULT_WORK_DIR).is_dir():
+        return Path(terminal)
+    return Path(DEFAULT_WORK_DIR)
 
 
 def resolve_in_workspace(root: Path, relative: str) -> Path:
@@ -160,6 +171,13 @@ def _argv(language: str, command: str, root: Path, relative_cwd: str) -> Tuple[l
         with script.open("x", encoding="utf-8") as handle:
             handle.write(command)
         return [sys.executable, str(script)], relative
+    shell = os.environ.get(SHELL_ENV)
+    if shell:
+        # A bundled POSIX shell, so a command reads the same on every machine.
+        # busybox-w32 is one program for every applet and takes its name first.
+        if Path(shell).name.lower().startswith("busybox"):
+            return [shell, "sh", "-c", command], None
+        return [shell, "-c", command], None
     if os.name == "nt":
         return ["cmd.exe", "/d", "/c", command], None
     return ["/bin/sh", "-c", command], None

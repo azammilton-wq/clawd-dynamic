@@ -28,7 +28,7 @@ export type DockerSandboxEnv = {
   /** Set when the cell service holds the socket; the service then reaches the engine through it. */
   OPENDUET_CELLS_URL?: string;
   OPENDUET_CELLS_KEY?: string;
-  OPENDUET_SANDBOX_PROVIDER?: 'docker';
+  OPENDUET_SANDBOX_PROVIDER?: 'docker' | 'local';
   OPENDUET_SANDBOX_PROJECT?: string;
   OPENDUET_COMPOSE_PROJECT?: string;
   OPENDUET_SANDBOX_DOCKER_IMAGE?: string;
@@ -91,6 +91,16 @@ export function defaultSandboxConfig(
   env: DockerSandboxEnv,
   hostname?: string,
 ): SandboxConnectionConfig | null {
+  // This machine as the agent's computer: no container, no egress guard, so
+  // the network is whatever the machine has.
+  if (env.OPENDUET_SANDBOX_PROVIDER === 'local')
+    return {
+      adapter: 'local',
+      image: 'host',
+      egress: 'open',
+      persistence: 'pause',
+      lifetime_seconds: DEFAULT_SANDBOX_LIFETIME_SECONDS,
+    };
   if (env.OPENDUET_SANDBOX_PROVIDER !== 'docker' || !env.OPENDUET_SANDBOX_PROJECT) return null;
   const wanted = env.OPENDUET_SANDBOX_DOCKER_EGRESS ?? 'open';
   // Both kinds with a network leave only through the guard in the service's container.

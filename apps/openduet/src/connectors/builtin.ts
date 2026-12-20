@@ -15,8 +15,9 @@
  * every call still needs an approval and a budget reservation. Transcription
  * is its own row beside Speech, so a space that already has Speech gains it
  * when such a provider is added, and either can be revoked alone.
- * In-cell execution passes only where the cell is a container, because the
- * container is what bounds a command. A sandbox passes where the operator asked
+ * In-cell execution passes where the cell is a container, because the
+ * container is what bounds a command, and where the operator said this machine
+ * itself may be used (`OPENDUET_HOST_ACCESS=on`), for a single person's own PC. A sandbox passes where the operator asked
  * for one on this service's own Docker engine (`OPENDUET_SANDBOX_PROVIDER=docker`):
  * it needs no key, runs in a container of its own, and every command, file and
  * desktop action still goes through the broker. Mail, calendars, MCP servers and the
@@ -52,7 +53,11 @@ const EVALUATION_SPACE_PATH = 'evaluation/';
 const BUILTIN_LOCK = 31003104;
 
 export type BuiltinEnvironment = {
-  /** True when attempts run in a container rather than as a process of the service user. */
+  /**
+   * True when attempts run in a container, or when the operator allowed this
+   * machine's own access (`OPENDUET_HOST_ACCESS=on`); either way the code
+   * runner is offered.
+   */
   cellIsolated: boolean;
   /** True when a speech-capable provider is configured. */
   speechConfigured: boolean;
@@ -182,6 +187,7 @@ export function builtinEnvironment(
     OPENDUET_PREVIEW_MULTIPLAYER?: boolean | string;
     OPENDUET_FEATURE_MULTIPLAYER?: string;
     OPENDUET_FEATURE_COMPUTER?: string;
+    OPENDUET_HOST_ACCESS?: string;
   } & Partial<Omit<DockerSandboxEnv, 'OPENDUET_RUNTIME_ADAPTER'>>,
 ): BuiltinEnvironment {
   const capabilities = capabilitiesFromEnv({
@@ -199,6 +205,7 @@ export function builtinEnvironment(
           OPENDUET_DOCKER_SOCKET: env.OPENDUET_DOCKER_SOCKET ?? '/var/run/docker.sock',
         }),
     cellIsolated:
+      env.OPENDUET_HOST_ACCESS === 'on' ||
       env.OPENDUET_RUNTIME_ADAPTER === 'docker' ||
       (env.OPENDUET_RUNTIME_ADAPTER === 'hermes' && env.OPENDUET_RUNTIME_SUPERVISOR === 'docker'),
     speechConfigured: capabilities.speech !== null,

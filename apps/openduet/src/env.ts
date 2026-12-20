@@ -374,6 +374,14 @@ const variables = z.object({
   OPENDUET_RUNTIME_ADAPTER: z.enum(['hermes', 'stub', 'external', 'docker']).default('hermes'),
   OPENDUET_RUNTIME_SUPERVISOR: z.enum(['process', 'docker']).default('process'),
   /**
+   * `on` lets an installation without Docker use this machine itself: the
+   * code runner (`exec.run`, `exec.python`) runs commands as the service's own
+   * user under the process supervisor, and a `local` sandbox makes this machine
+   * the agent's computer. Nothing is sealed off: every command can read and
+   * change what the service's user can. Meant for a single person's own PC.
+   */
+  OPENDUET_HOST_ACCESS: featureSwitch,
+  /**
    * How many engines are kept loaded ahead of the next attempts, so a reply does
    * not wait for an engine to start: `true` is one, `false` or `0` none. Each
    * holds an idle engine's memory while nothing runs. The process supervisor
@@ -1276,7 +1284,24 @@ const variables = z.object({
    * OPENDUET_DOCKER_SOCKET; it needs OPENDUET_SANDBOX_PROJECT. Left unset, a space
    * has a sandbox only when a person installs a connection for one.
    */
-  OPENDUET_SANDBOX_PROVIDER: unsetWhenBlank(z.enum(['docker']).optional()),
+  OPENDUET_SANDBOX_PROVIDER: unsetWhenBlank(z.enum(['docker', 'local']).optional()),
+  /**
+   * Where a `local` sandbox keeps each computer's folders (`work`, `home`,
+   * `tmp`). An absolute path with no spaces, since commands are given it in
+   * their words. Defaults to `computer` beside OPENDUET_WORK_DIR.
+   */
+  OPENDUET_LOCAL_COMPUTER_DIR: unsetWhenBlank(z.string().min(1).max(400).optional()),
+  /**
+   * The POSIX shell a `local` sandbox runs commands with: `/bin/sh` where there
+   * is one, and on Windows a bundled busybox-w32 (`busybox.exe`), which is
+   * started as `busybox.exe sh`.
+   */
+  OPENDUET_LOCAL_SHELL: unsetWhenBlank(z.string().min(1).max(400).optional()),
+  /**
+   * The desktop helper a `local` sandbox drives the screen with. On Windows the
+   * bundled `openduet-desktop.ps1`; elsewhere unset, and the computer has no screen.
+   */
+  OPENDUET_LOCAL_DESKTOP: unsetWhenBlank(z.string().min(1).max(400).optional()),
   /** The image a docker sandbox starts from; it must already be on the engine. */
   OPENDUET_SANDBOX_DOCKER_IMAGE: unsetWhenBlank(
     z.string().min(1).max(200).default('openduet-sandbox:local'),
@@ -1432,7 +1457,14 @@ export const envSchema = variables.transform((value, context) => {
       ],
       message: 'set both MICROSOFT_OAUTH_CLIENT_ID and MICROSOFT_OAUTH_CLIENT_SECRET, or neither',
     });
-  if (value.OPENDUET_SANDBOX_PROVIDER && !value.OPENDUET_SANDBOX_PROJECT)
+  if (value.OPENDUET_SANDBOX_PROVIDER === 'local' && value.OPENDUET_HOST_ACCESS !== 'on')
+    context.addIssue({
+      code: 'custom',
+      path: ['OPENDUET_HOST_ACCESS'],
+      message:
+        'OPENDUET_SANDBOX_PROVIDER=local makes this machine the agent computer; set OPENDUET_HOST_ACCESS=on to say that is meant',
+    });
+  if (value.OPENDUET_SANDBOX_PROVIDER === 'docker' && !value.OPENDUET_SANDBOX_PROJECT)
     context.addIssue({
       code: 'custom',
       path: ['OPENDUET_SANDBOX_PROJECT'],

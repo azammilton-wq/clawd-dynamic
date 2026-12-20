@@ -87,6 +87,9 @@ export function platformEnvironment(source: NodeJS.ProcessEnv = process.env): No
     'TMP',
     'LANG',
     'LC_ALL',
+    // The POSIX shell commands run with where the machine has none of its
+    // own (busybox-w32 on Windows, `OPENDUET_HOST_ACCESS=on`); a path, not a secret.
+    'OPENDUET_LOCAL_SHELL',
   ]) {
     if (source[key]) result[key] = source[key];
   }
