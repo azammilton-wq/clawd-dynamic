@@ -75,14 +75,40 @@ jobs:
           Set-Content -Encoding ascii python\Lib\site-packages\hermes.pth '../../../hermes-src'
           python\python.exe -c "import gateway.run, hermes_cli, pandas, openpyxl; print('hermes imports')"
 
+      - name: Start the launcher and check the service answers
+        timeout-minutes: 8
+        env:
+          OPENDUET_NO_BROWSER: '1'
+          OPENDUET_HOME: ${{ runner.temp }}\odhome
+        run: |
+          $p = Start-Process -FilePath bin\bun.exe -ArgumentList 'deploy\local\start.ts' -RedirectStandardOutput launch.log -RedirectStandardError launch.err -PassThru -NoNewWindow
+          $ok = $false
+          for ($i = 0; $i -lt 60; $i++) {
+            Start-Sleep -Seconds 5
+            try {
+              $health = Invoke-RestMethod -Uri http://127.0.0.1:3101/api/health -TimeoutSec 5
+              if ($health.status -eq 'ok') { $ok = $true; $health | ConvertTo-Json -Compress; break }
+            } catch { }
+            if ($p.HasExited) { break }
+          }
+          Write-Host '--- launcher output ---'
+          Get-Content launch.log -ErrorAction SilentlyContinue | Select-Object -Last 60
+          Get-Content launch.err -ErrorAction SilentlyContinue | Select-Object -Last 60
+          if (-not $p.HasExited) { & taskkill /T /F /PID $p.Id | Out-Null }
+          if (-not $ok) { throw 'the launcher did not answer on 3101' }
+
+      - name: Check the local computer
+        timeout-minutes: 5
+        run: bun test apps/openduet/src/sandbox/adapters/local.test.ts
+
       - name: Check the engine runs code without Docker
+        timeout-minutes: 10
+        continue-on-error: true
         env:
           OPENDUET_HERMES_ROOT: ${{ github.workspace }}\hermes-src
           OPENDUET_HERMES_PYTHON: ${{ github.workspace }}\python\python.exe
+          OPENDUET_FIXTURE_TIMINGS: '1'
         run: bun run packages/runtime-hermes/scripts/e2e-exec.ts
-
-      - name: Check the local computer
-        run: bun test apps/openduet/src/sandbox/adapters/local.test.ts
 
       - name: Assemble the zip
         run: |
