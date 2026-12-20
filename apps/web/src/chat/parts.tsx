@@ -502,6 +502,8 @@ export function ResultCard({
     );
   };
   const isDraft = Boolean(draftBody);
+  // A mail Claude showed in the chat: it is read and copied, never sent from here.
+  const mailBlock = isDraft && !draft && !card.primary_action && /^Email\b/.test(card.meta);
   if (draft && (draft.status === 'awaiting_permission' || draft.status === 'sent'))
     return (
       <div className="draft-row">
@@ -603,6 +605,11 @@ export function ResultCard({
               ))}
             </div>
           ) : null}
+          {mailBlock ? (
+            <div className="card-actions" style={{ paddingTop: 4, justifyContent: 'flex-end' }}>
+              <CopyMail card={card} body={draftBody ?? ''} size={size} />
+            </div>
+          ) : null}
           {card.primary_action || card.secondary_actions.length ? (
             <div
               className="card-actions"
@@ -616,6 +623,37 @@ export function ResultCard({
       </div>
       {children}
     </div>
+  );
+}
+
+function CopyMail({ card, body, size }: { card: ResultCardData; body: string; size: 'sm' | 'xl' }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    const lines = [
+      `Subject: ${card.title}`,
+      ...card.facts
+        .filter((fact) => ['To', 'Cc'].includes(fact.label))
+        .map((fact) => `${fact.label}: ${fact.value}`),
+      '',
+      body,
+    ];
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2_000);
+    } catch {
+      setCopied(false);
+    }
+  };
+  return (
+    <Button
+      size={size}
+      variant="outline"
+      icon={copied ? 'check' : 'copy'}
+      onClick={() => void copy()}
+    >
+      {copied ? 'Copied' : 'Copy'}
+    </Button>
   );
 }
 

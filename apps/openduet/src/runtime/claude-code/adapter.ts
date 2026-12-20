@@ -1,4 +1,6 @@
 import { type ChildProcess, spawn } from 'node:child_process';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
+import path from 'node:path';
 import { createInterface } from 'node:readline';
 import {
   type AttemptBundle,
@@ -15,7 +17,9 @@ import {
 import { renderInput, renderInstructions } from '@openduet/runtime-hermes';
 import { PROCESS_WORKSPACE } from '../hermes.ts';
 import { jobWorkspace } from '../workspace-fs.ts';
+import type { ClaudeBridge } from './bridge.ts';
 import { claudeEnv, findClaude } from './cli.ts';
+import { type MadeFile, madeFiles, markFiles } from './files.ts';
 
 export const CLAUDE_CODE_RUNTIME_VERSION = 'claude-code/1';
 
@@ -37,6 +41,16 @@ export type ClaudeCodeRuntimeOptions = {
   /** OPENDUET_CLAUDE_USE_API_KEY=on. */
   useApiKey?: boolean;
   platform?: NodeJS.Platform;
+  /**
+   * OpenDuet's own MCP server for the run (mail blocks, choices, and the
+   * permission prompt), and where it reaches the service. Unset, Claude Code
+   * runs with its own tools only and a tool it was not given is refused.
+   */
+  bridge?: { bridge: ClaudeBridge; url: string; command: string; args: readonly string[] };
+  /** More MCP servers for every run, such as the Outlook reader, by name. */
+  mcpServers?: Record<string, McpServer>;
+  /** Records the files a run made, so each is shown as a file card. */
+  recordFiles?: (jobId: string, files: MadeFile[]) => Promise<void>;
   /** Replaced in tests with a stand-in command. */
   spawnClaude?: (
     command: string,
@@ -46,25 +60,77 @@ export type ClaudeCodeRuntimeOptions = {
   ) => ChildProcess;
 };
 
-/** Words for the model about where it runs; the rest of the prompt is OpenDuet's own. */
-const ENGINE_NOTE = [
-  '# How you run',
-  '',
-  "You run inside OpenDuet through Claude Code on the person's own computer, with Claude Code's tools (Bash, Read, Write, Edit, Glob, Grep, WebFetch, WebSearch).",
-  'OpenDuet tools that may be named below (job.wait, exec.run, memory or connector tools) are not available here: use your own tools for the work, and finish with your reply to the person.',
-  'Nobody is at a permission prompt. A step that would need one is refused; say what you could not do and why.',
-].join('\n');
+export type McpServer = { command: string; args: readonly string[]; env?: Record<string, string> };
 
-export function renderClaudePrompt(bundle: AttemptBundle): string {
+/** The OpenDuet tools Claude Code may use without asking. */
+export const OPENDUET_TOOLS = ['mcp__openduet__show_mail', 'mcp__openduet__ask_choice'];
+export const PERMISSION_PROMPT_TOOL = 'mcp__openduet__approve';
+
+/** Words for the model about where it runs; the rest of the prompt is OpenDuet's own. */
+export function engineNote(options: { bridge: boolean; servers: readonly string[] }): string {
+  return [
+    '# How you run',
+    '',
+    "You run inside OpenDuet through Claude Code on the person's own computer, with Claude Code's tools (Bash, Read, Write, Edit, Glob, Grep, WebFetch, WebSearch).",
+    'OpenDuet tools that may be named below (job.wait, exec.run, memory or connector tools) are not available here: use your own tools for the work, and finish with your reply to the person.',
+    "Your working folder is this chat's folder. Every file you create or change in it is shown to the person under your answer as a file they can open and download, so save what you make for them there (Excel, Word, PowerPoint, PDF, CSV, pictures) and do not paste a file's whole content into the answer.",
+    'Use Markdown tables for tabular answers; the chat draws them as tables.',
+    ...(options.bridge
+      ? [
+          'When your answer includes an email, a draft for the person or a mail you read, show it with mcp__openduet__show_mail: the chat draws it as a mail block. It is display only; nothing is ever sent.',
+          'When you cannot go on without the person choosing, use mcp__openduet__ask_choice with two to four options and wait for the answer.',
+          'A tool you were not given is put to the person to allow or deny. If they deny it, do not try another way around; say what you could not do.',
+        ]
+      : [
+          'Nobody is at a permission prompt. A step that would need one is refused; say what you could not do and why.',
+        ]),
+    ...(options.servers.includes('outlook')
+      ? [
+          "Outlook tools (mcp__outlook__*) read the person's Outlook on this computer. They only read: there is no way to send, reply, move, delete or change anything in Outlook, and you must not try through any other tool either. Attachments you save land in this chat's folder.",
+        ]
+      : []),
+  ].join('\n');
+}
+
+export function renderClaudePrompt(
+  bundle: AttemptBundle,
+  note: { bridge: boolean; servers: readonly string[] } = { bridge: false, servers: [] },
+): string {
   return [
     renderInstructions(bundle, { workspace: PROCESS_WORKSPACE }),
-    ENGINE_NOTE,
+    engineNote(note),
     '---',
     renderInput(bundle),
   ].join('\n\n');
 }
 
-export function claudeArgs(options: ClaudeCodeRuntimeOptions): string[] {
+/** The MCP servers a run gets, as Claude Code's --mcp-config reads them. */
+export function mcpConfig(
+  options: Pick<ClaudeCodeRuntimeOptions, 'bridge' | 'mcpServers'>,
+  token: string | null,
+  folder?: string,
+): {
+  mcpServers: Record<string, { command: string; args: string[]; env?: Record<string, string> }>;
+} {
+  const servers: Record<string, { command: string; args: string[]; env?: Record<string, string> }> =
+    {};
+  if (options.bridge && token)
+    servers.openduet = {
+      command: options.bridge.command,
+      args: [...options.bridge.args],
+      env: { OPENDUET_BRIDGE_URL: options.bridge.url, OPENDUET_BRIDGE_TOKEN: token },
+    };
+  for (const [name, server] of Object.entries(options.mcpServers ?? {}))
+    servers[name] = {
+      command: server.command,
+      args: [...server.args],
+      // Where a server that saves files (Outlook's attachments) puts them: this chat's folder.
+      env: { ...(server.env ?? {}), ...(folder ? { OPENDUET_CHAT_FOLDER: folder } : {}) },
+    };
+  return { mcpServers: servers };
+}
+
+export function claudeArgs(options: ClaudeCodeRuntimeOptions, mcpConfigPath?: string): string[] {
   const args = [
     '-p',
     '--output-format',
@@ -74,7 +140,12 @@ export function claudeArgs(options: ClaudeCodeRuntimeOptions): string[] {
     '--permission-mode',
     options.permissionMode,
   ];
-  if (options.allowedTools.length) args.push('--allowedTools', options.allowedTools.join(','));
+  const allowed = [...options.allowedTools, ...(options.bridge ? OPENDUET_TOOLS : [])];
+  if (allowed.length) args.push('--allowedTools', allowed.join(','));
+  if (mcpConfigPath) {
+    args.push('--mcp-config', mcpConfigPath, '--strict-mcp-config');
+    if (options.bridge) args.push('--permission-prompt-tool', PERMISSION_PROMPT_TOOL);
+  }
   if (options.model) args.push('--model', options.model);
   for (const dir of options.addDirs ?? []) args.push('--add-dir', dir);
   return args;
@@ -205,7 +276,30 @@ export class ClaudeCodeRuntimeAdapter implements RuntimeAdapter {
     signal.throwIfAborted();
     const cwd = await jobWorkspace(this.options.workRoot, bundle.attempt.job_id);
     const env = claudeEnv({ useApiKey: this.options.useApiKey, platform });
-    const args = claudeArgs(this.options);
+    const bridge = this.options.bridge;
+    const token = bridge ? bridge.bridge.open(bundle.attempt.job_id) : null;
+    const servers = Object.keys(this.options.mcpServers ?? {});
+    // The run's MCP servers, in a file beside the chat's own (its folder is hidden from cards).
+    let configPath: string | undefined;
+    if (bridge || servers.length) {
+      const dir = path.join(cwd, '.openduet');
+      await mkdir(dir, { recursive: true });
+      configPath = path.join(dir, `mcp-${bundle.attempt.id}.json`);
+      await writeFile(configPath, JSON.stringify(mcpConfig(this.options, token, cwd)), {
+        mode: 0o600,
+      });
+    }
+    const before = this.options.recordFiles ? await markFiles(cwd) : null;
+    const recordMade = async () => {
+      if (!before || !this.options.recordFiles) return;
+      try {
+        const made = await madeFiles(cwd, before);
+        if (made.length) await this.options.recordFiles(bundle.attempt.job_id, made);
+      } catch {
+        // A file that cannot be recorded stays in the folder; the answer still stands.
+      }
+    };
+    const args = claudeArgs(this.options, configPath);
     const child = this.options.spawnClaude
       ? this.options.spawnClaude(command, args, cwd, env)
       : spawn(command, args, {
@@ -231,7 +325,7 @@ export class ClaudeCodeRuntimeAdapter implements RuntimeAdapter {
       child.once('close', (code) => resolve(code));
     });
     child.stdin?.on('error', () => {});
-    child.stdin?.end(renderClaudePrompt(bundle));
+    child.stdin?.end(renderClaudePrompt(bundle, { bridge: Boolean(bridge), servers }));
 
     let turn = 0;
     let lastMessage: string | undefined;
@@ -319,6 +413,7 @@ export class ClaudeCodeRuntimeAdapter implements RuntimeAdapter {
       }
       const code = await exited;
       signal.throwIfAborted();
+      await recordMade();
       if (!result) return finish({ kind: 'failed', ...failureReason(stderr || `exit ${code}`) });
       const usage = usageOf(result, this.options.useApiKey === true);
       if (result.subtype === 'success' && !result.is_error)
@@ -341,6 +436,8 @@ export class ClaudeCodeRuntimeAdapter implements RuntimeAdapter {
     } finally {
       signal.removeEventListener('abort', stopChild);
       if (child.exitCode === null && child.signalCode === null) stopChild();
+      if (token) bridge?.bridge.close(token);
+      if (configPath) await rm(configPath, { force: true }).catch(() => {});
     }
   }
 }

@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 /**
  * The OpenDuet service. One process with separate modules: api, jobs, broker,
  * gateway, connectors, knowledge, events. In Compose its database role cannot
@@ -238,6 +239,9 @@ import { mountRooms } from './rooms/routes.ts';
 import type { RoomSurface } from './rooms/surface.ts';
 import { attachRuns, RunService } from './runs/service.ts';
 import { ClaudeCodeRuntimeAdapter } from './runtime/claude-code/adapter.ts';
+import { claudeBridge } from './runtime/claude-code/bridge.ts';
+import { outlookServer } from './runtime/claude-code/outlook.ts';
+import { claudeFileRecorder } from './runtime/claude-code/record.ts';
 import { withDeploymentContext } from './runtime/context.ts';
 import { DockerHermesRuntimeAdapter, DockerSocketApi, endpointName } from './runtime/docker.ts';
 import { assertDockerEngine } from './runtime/docker-engine.ts';
@@ -1727,6 +1731,25 @@ export async function bootstrap(
               allowedTools: splitList(env.OPENDUET_CLAUDE_ALLOWED_TOOLS, /,/),
               addDirs: splitList(env.OPENDUET_CLAUDE_ADD_DIRS ?? '', /[;,]/),
               useApiKey: env.OPENDUET_CLAUDE_USE_API_KEY === 'on',
+              ...(env.OPENDUET_CLAUDE_BRIDGE !== 'off'
+                ? {
+                    bridge: {
+                      bridge: claudeBridge,
+                      url: `http://127.0.0.1:${env.PORT}`,
+                      // Bun runs the TypeScript server as it is.
+                      command: process.execPath,
+                      args: [
+                        fileURLToPath(
+                          new URL('./runtime/claude-code/openduet-mcp.ts', import.meta.url),
+                        ),
+                      ],
+                    },
+                  }
+                : {}),
+              ...(env.OPENDUET_OUTLOOK === 'on'
+                ? { mcpServers: { outlook: outlookServer(env) } }
+                : {}),
+              ...(handle ? { recordFiles: claudeFileRecorder(handle.db) } : {}),
             })
           : undefined;
       const runtime =

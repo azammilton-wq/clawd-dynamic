@@ -462,6 +462,10 @@ export function mountAuth(
     // A body is counted as it arrives, so one sent without a length, or with a
     // false one, is dropped at the limit rather than read and parsed whole.
     if (publicRoute) return publicBody(c, next);
+    // A running Claude Code's questions carry its run's token, not a session;
+    // the route answers only for a token a live run holds (api/claude-code.ts).
+    if (c.req.path.startsWith('/claude-code/bridge/') && c.req.header('x-openduet-bridge'))
+      return publicBody(c, next);
     // The telephony provider's replies, keypresses and receipts carry no
     // session; each is believed only for its signature (see reach/routes.ts).
     if (c.req.method === 'POST' && REACH_WEBHOOK_PATH.test(c.req.path)) return publicBody(c, next);

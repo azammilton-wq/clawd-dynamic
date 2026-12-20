@@ -1335,6 +1335,21 @@ const variables = z.object({
    * sign-in the person made with `claude auth login`.
    */
   OPENDUET_CLAUDE_USE_API_KEY: featureSwitch,
+  /**
+   * OpenDuet's own MCP server for Claude Code: mail blocks and choices in the
+   * chat, and a tool Claude Code was not given put to the person as Allow /
+   * Always allow for this chat / Deny. On unless set to `off`.
+   */
+  OPENDUET_CLAUDE_BRIDGE: featureSwitch,
+  /**
+   * `on` gives Claude Code the read-only Outlook reader (Outlook classic on
+   * Windows, through its COM interface). Every Outlook read is asked first.
+   */
+  OPENDUET_OUTLOOK: featureSwitch,
+  /** The Python that runs the Outlook reader. Unset, OPENDUET_HERMES_PYTHON, then `python`. */
+  OPENDUET_OUTLOOK_PYTHON: unsetWhenBlank(z.string().min(1).max(400).optional()),
+  /** The Outlook reader's script. Unset, the one in tools/outlook-mcp of this checkout. */
+  OPENDUET_OUTLOOK_SCRIPT: unsetWhenBlank(z.string().min(1).max(400).optional()),
   /** The image a docker sandbox starts from; it must already be on the engine. */
   OPENDUET_SANDBOX_DOCKER_IMAGE: unsetWhenBlank(
     z.string().min(1).max(200).default('openduet-sandbox:local'),

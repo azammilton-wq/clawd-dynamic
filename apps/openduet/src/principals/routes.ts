@@ -52,6 +52,8 @@ export function mountPrincipals(
       (!c.get('owner') && mcpPublicPath(c.req.method, c.req.path))
     )
       return next();
+    // A running Claude Code's questions carry its run's token; api/claude-code.ts checks it.
+    if (c.req.path.startsWith('/claude-code/bridge/') && !c.get('owner')) return next();
     // A paired computer's companion has no session; each of its routes checks its token.
     if (c.req.path.startsWith('/device/')) return next();
     // The telephony provider's webhooks carry no session; reach/routes.ts checks their signature.

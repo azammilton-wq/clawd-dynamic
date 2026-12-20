@@ -84,6 +84,7 @@ import { ChatActions } from './ChatActions.tsx';
 import { Composer } from './Composer.tsx';
 import { ComputerPanel, useComputer } from './ComputerPanel.tsx';
 import { headState } from './head-state.ts';
+import { LiveAsks } from './LiveAsks.tsx';
 import { runningTurn, workerName } from './live-card.ts';
 import { Markdown } from './Markdown.tsx';
 import { ConnectionPages } from './PageCard.tsx';
@@ -1570,6 +1571,7 @@ export function ChatScreen({
                   </Fragment>
                 ),
               )}
+              <LiveAsks conversationId={conversationId} working={working} />
               <RunChatCards conversationId={conversationId} refresh={transcript.status} />
               <ConnectionPages conversationId={conversationId} refresh={transcript.status} />
               {transcript.gaps.map((gap) => (

@@ -40,6 +40,7 @@ import {
 } from '../jobs/provider-notes.ts';
 import { ownJob, requestPrincipal } from '../principals/authority.ts';
 import { AnswerStream, answerText } from './answer-filter.ts';
+import { displayCard } from './display-cards.ts';
 import type { ExperienceEffects } from './effects.ts';
 import {
   meantForPerson,
@@ -586,6 +587,15 @@ export class ExperienceEvents {
               text.said = false;
               text.split = true;
             }
+          }
+          // Claude Code's mail block, in the place it was shown.
+          if (source.type === 'tool_call_proposed') {
+            const card = displayCard(
+              String(payload.tool ?? ''),
+              String(payload.call_id ?? ''),
+              payload.arguments,
+            );
+            if (card) await emit(source, { type: 'card', card }, `card:${card.id}`);
           }
           for (const tool of await toolCalls(tx, source, jobs, spaceId, lookups.arguments)) {
             const before = await shown(tool.id, 'tool');

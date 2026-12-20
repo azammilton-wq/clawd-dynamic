@@ -15,10 +15,13 @@ import { type ChildProcess, spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { eq } from 'drizzle-orm';
 import type { Context, Hono } from 'hono';
 import type { Database } from '../db/client.ts';
+import { job } from '../db/schema.ts';
 import type { Env } from '../env.ts';
 import { isAdmin } from '../principals/admin.ts';
+import { type ClaudeBridge, claudeBridge, describeTool } from '../runtime/claude-code/bridge.ts';
 import {
   claudeEnv,
   claudeStatus,
@@ -60,6 +63,10 @@ export type ClaudeCodeDeps = {
   status?: (options: StatusOptions) => ReturnType<typeof claudeStatus>;
   startProcess?: (command: string, args: string[], env: Record<string, string>) => ChildProcess;
   openSignIn?: (claude: string, env: Record<string, string>) => Promise<SignInWindow>;
+  /** Questions a running Claude Code puts to the person. */
+  bridge?: ClaudeBridge;
+  /** Replaced in tests: whether this request's account may answer for this chat. */
+  mayAnswer?: (c: Context, jobId: string) => Promise<boolean>;
 };
 
 type InstallState = {
@@ -154,6 +161,77 @@ export function mountClaudeCode(app: Hono, deps: ClaudeCodeDeps): void {
     });
     return c.json({ started: true }, 202);
   });
+
+  const bridge = deps.bridge ?? claudeBridge;
+  {
+    // Claude Code's run, through OpenDuet's MCP server: its token is the only key.
+    const run = (c: Context) => {
+      const token = c.req.header('x-openduet-bridge') ?? '';
+      if (!bridge.jobOf(token)) throw new ServiceError('not_found', 'No such run.', 404);
+      return token;
+    };
+    app.post('/claude-code/bridge/asks', async (c) => {
+      const token = run(c);
+      const body = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
+      const ask =
+        body.kind === 'permission'
+          ? bridge.ask(token, {
+              kind: 'permission',
+              ...describeTool(
+                String(body.tool ?? 'a tool'),
+                body.input && typeof body.input === 'object'
+                  ? (body.input as Record<string, unknown>)
+                  : {},
+              ),
+            })
+          : bridge.ask(token, {
+              kind: 'choice',
+              what: String(body.what ?? '').slice(0, 1_000) || 'Claude has a question',
+              why: [],
+              options: (Array.isArray(body.options) ? body.options : [])
+                .slice(0, 4)
+                .map((option: { id?: unknown; label?: unknown }, index: number) => ({
+                  id: String(option?.id ?? index + 1).slice(0, 40),
+                  label: String(option?.label ?? '').slice(0, 300),
+                })),
+              free_text: body.free_text === true,
+            });
+      if (!ask) throw new ServiceError('not_found', 'No such run.', 404);
+      return c.json(ask, 201);
+    });
+    app.get('/claude-code/bridge/asks/:id', (c) => {
+      const ask = bridge.poll(run(c), c.req.param('id'));
+      if (!ask) throw new ServiceError('not_found', 'No such question.', 404);
+      return c.json(ask);
+    });
+
+    // The chat: the questions waiting on the person, and their answers.
+    const answerer = async (c: Context, jobId: string) => {
+      if (deps.mayAnswer) return deps.mayAnswer(c, jobId);
+      const owner = c.get('owner')?.id as string | undefined;
+      if (!owner) return false;
+      const [row] = await deps.db
+        .select({ principalId: job.principalId })
+        .from(job)
+        .where(eq(job.id, jobId));
+      if (!row) return false;
+      return row.principalId === owner || (await isAdmin(deps.db, owner));
+    };
+    app.get('/claude-code/asks', async (c) => {
+      const jobId = c.req.query('conversation') ?? '';
+      if (!(await answerer(c, jobId))) return c.json({ asks: [] });
+      return c.json({ asks: bridge.list(jobId) });
+    });
+    app.post('/claude-code/asks/:id', async (c) => {
+      const ask = bridge.get(c.req.param('id'));
+      if (!ask || !(await answerer(c, ask.job_id)))
+        throw new ServiceError('not_found', 'No such question.', 404);
+      const body = (await c.req.json().catch(() => ({}))) as { answer?: unknown };
+      if (!bridge.answer(ask.id, String(body.answer ?? '')))
+        throw new ServiceError('already_answered', 'This was already answered.', 409);
+      return c.json(ask);
+    });
+  }
 
   app.post('/claude-code/sign-in', async (c) => {
     await requireOwner(c);

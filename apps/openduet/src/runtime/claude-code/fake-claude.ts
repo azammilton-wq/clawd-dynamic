@@ -4,10 +4,14 @@
  *
  * FAKE_CLAUDE picks the run: `reply` (text, one tool call, a reply),
  * `signed-out` (the error Claude Code gives without a sign-in), `hang` (never
- * answers), `crash` (exits without a result). FAKE_CLAUDE_ECHO, when set, is a
- * file the prompt and environment are written to.
+ * answers), `crash` (exits without a result), `mcp` (starts the MCP servers
+ * --mcp-config names, asks the permission prompt about an Outlook search the
+ * way Claude Code would, shows a mail, and saves a file in its folder).
+ * FAKE_CLAUDE_ECHO, when set, is a file the prompt and environment are written to.
  */
-import { writeFileSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { createInterface } from 'node:readline';
 
 const mode = process.env.FAKE_CLAUDE ?? 'reply';
 const argv = process.argv.slice(2);
@@ -50,6 +54,67 @@ if (mode === 'signed-out') {
     num_turns: 1,
   });
   process.exit(1);
+}
+
+if (mode === 'mcp') {
+  const config = JSON.parse(readFileSync(argv[argv.indexOf('--mcp-config') + 1] ?? '', 'utf8')) as {
+    mcpServers: Record<string, { command: string; args: string[]; env?: Record<string, string> }>;
+  };
+  const server = config.mcpServers.openduet;
+  if (!server) throw new Error('no openduet server');
+  const child = spawn(server.command, server.args, {
+    env: { ...process.env, ...server.env },
+    stdio: ['pipe', 'pipe', 'inherit'],
+  });
+  const waiting = new Map<number, (value: { result?: { content: { text: string }[] } }) => void>();
+  createInterface({ input: child.stdout }).on('line', (line) => {
+    const message = JSON.parse(line) as { id: number };
+    waiting.get(message.id)?.(message as never);
+  });
+  let next = 1;
+  const rpc = (method: string, params: unknown) =>
+    new Promise<{ result?: { content: { text: string }[] } }>((resolve) => {
+      const id = next++;
+      waiting.set(id, resolve);
+      child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id, method, params })}\n`);
+    });
+  await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {} });
+  // Claude Code asks the permission prompt tool it was given about a tool it was not.
+  if (argv[argv.indexOf('--permission-prompt-tool') + 1] !== 'mcp__openduet__approve')
+    throw new Error('no permission prompt tool');
+  const asked = await rpc('tools/call', {
+    name: 'approve',
+    arguments: { tool_name: 'mcp__outlook__search_mail', input: { query: 'invoice' } },
+  });
+  const decision = JSON.parse(asked.result?.content[0]?.text ?? '{}') as { behavior?: string };
+  const mail = {
+    subject: 'Re: Invoice 4471',
+    from: 'Vendor <ap@vendor.test>',
+    to: 'me@rsgt.test',
+    body: 'Please find the invoice attached.',
+    kind: 'received',
+  };
+  await rpc('tools/call', { name: 'show_mail', arguments: mail });
+  say({
+    type: 'assistant',
+    message: {
+      id: 'm1',
+      content: [
+        { type: 'tool_use', id: 'toolu_mail', name: 'mcp__openduet__show_mail', input: mail },
+      ],
+    },
+  });
+  say({
+    type: 'user',
+    message: {
+      content: [{ type: 'tool_result', tool_use_id: 'toolu_mail', content: 'Shown.' }],
+    },
+  });
+  writeFileSync('invoices.csv', 'vendor,amount\nVendor,4471\n');
+  child.kill();
+  const answer = `Outlook search was ${decision.behavior === 'allow' ? 'allowed' : 'denied'}. Saved invoices.csv.`;
+  say({ type: 'result', subtype: 'success', is_error: false, result: answer, num_turns: 1 });
+  process.exit(0);
 }
 
 const delta = (text: string) =>
