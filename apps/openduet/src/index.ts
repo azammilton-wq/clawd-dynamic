@@ -241,6 +241,7 @@ import { attachRuns, RunService } from './runs/service.ts';
 import { ClaudeCodeRuntimeAdapter } from './runtime/claude-code/adapter.ts';
 import { claudeBridge } from './runtime/claude-code/bridge.ts';
 import { configuredClaude } from './runtime/claude-code/cli.ts';
+import { ClaudeModelSetting } from './runtime/claude-code/model.ts';
 import { outlookServer } from './runtime/claude-code/outlook.ts';
 import { claudeFileRecorder } from './runtime/claude-code/record.ts';
 import { withDeploymentContext } from './runtime/context.ts';
@@ -1727,7 +1728,8 @@ export async function bootstrap(
           ? new ClaudeCodeRuntimeAdapter({
               workRoot: env.OPENDUET_WORK_DIR,
               command: configuredClaude(env),
-              model: env.OPENDUET_CLAUDE_MODEL,
+              model: () =>
+                new ClaudeModelSetting(env.OPENDUET_WORK_DIR, env.OPENDUET_CLAUDE_MODEL).current(),
               permissionMode: env.OPENDUET_CLAUDE_PERMISSION_MODE,
               allowedTools: splitList(env.OPENDUET_CLAUDE_ALLOWED_TOOLS, /,/),
               addDirs: splitList(env.OPENDUET_CLAUDE_ADD_DIRS ?? '', /[;,]/),

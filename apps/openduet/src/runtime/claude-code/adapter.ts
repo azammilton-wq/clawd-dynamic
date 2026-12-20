@@ -33,8 +33,8 @@ export type ClaudeCodeRuntimeOptions = {
   workRoot: string;
   /** OPENDUET_CLAUDE_PATH. */
   command?: string;
-  /** OPENDUET_CLAUDE_MODEL. Unset, Claude Code uses its own default. */
-  model?: string;
+  /** The model, or how to read the one picked in Settings before each run. Unset, Claude Code's default. */
+  model?: string | (() => string | undefined);
   permissionMode: string;
   allowedTools: readonly string[];
   addDirs?: readonly string[];
@@ -182,7 +182,8 @@ export function claudeArgs(
     if (options.bridge) args.push('--permission-prompt-tool', PERMISSION_PROMPT_TOOL);
   }
   if (settingsPath) args.push('--settings', settingsPath);
-  if (options.model) args.push('--model', options.model);
+  const model = typeof options.model === 'function' ? options.model() : options.model;
+  if (model) args.push('--model', model);
   for (const dir of options.addDirs ?? []) args.push('--add-dir', dir);
   return args;
 }

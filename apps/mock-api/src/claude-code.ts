@@ -30,6 +30,13 @@ export function mountClaudeCodeMock(app: Hono) {
     log: string;
   } | null = null;
   let signInOpenedAt: string | null = null;
+  let model = '';
+  const MODELS = [
+    { value: '', label: "Claude Code's default" },
+    { value: 'opus', label: 'Opus: the most capable' },
+    { value: 'sonnet', label: 'Sonnet: fast, for everyday work' },
+    { value: 'haiku', label: 'Haiku: the quickest' },
+  ];
   const timers: ReturnType<typeof setTimeout>[] = [];
   const later = (ms: number, run: () => void) => timers.push(setTimeout(run, ms));
 
@@ -46,8 +53,15 @@ export function mountClaudeCodeMock(app: Hono) {
       problem: null,
       install,
       sign_in_opened_at: signInOpenedAt,
+      model: { picked: model, current: model || null, options: MODELS },
     }),
   );
+
+  app.put('/claude-code/model', async (c) => {
+    const body = (await c.req.json().catch(() => ({}))) as { model?: string };
+    model = body.model ?? '';
+    return c.json({ picked: model, current: model || null });
+  });
 
   app.post('/claude-code/install', (c) => {
     if (install?.running) return c.json({ started: false, reason: 'already_running' }, 409);

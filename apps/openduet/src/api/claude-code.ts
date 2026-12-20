@@ -30,6 +30,11 @@ import {
   type StatusOptions,
 } from '../runtime/claude-code/cli.ts';
 import { installClaudeInto } from '../runtime/claude-code/install.ts';
+import {
+  CLAUDE_MODELS,
+  ClaudeModelSetting,
+  validClaudeModel,
+} from '../runtime/claude-code/model.ts';
 import { ServiceError } from './errors.ts';
 
 /** Anthropic's installers, as its documentation gives them. */
@@ -60,6 +65,8 @@ export type ClaudeCodeDeps = {
     | 'OPENDUET_CLAUDE_PATH'
     | 'OPENDUET_CLAUDE_INSTALL_DIR'
     | 'OPENDUET_CLAUDE_USE_API_KEY'
+    | 'OPENDUET_CLAUDE_MODEL'
+    | 'OPENDUET_WORK_DIR'
   >;
   /** Replaced in tests: the download into OPENDUET_CLAUDE_INSTALL_DIR. */
   installInto?: typeof installClaudeInto;
@@ -92,6 +99,7 @@ export function mountClaudeCode(app: Hono, deps: ClaudeCodeDeps): void {
     platform,
     useApiKey,
   });
+  const models = new ClaudeModelSetting(deps.env.OPENDUET_WORK_DIR, deps.env.OPENDUET_CLAUDE_MODEL);
   let install: InstallState | null = null;
   let signInOpenedAt: string | null = null;
 
@@ -122,7 +130,26 @@ export function mountClaudeCode(app: Hono, deps: ClaudeCodeDeps): void {
         log: install.log,
       },
       sign_in_opened_at: signInOpenedAt,
+      model: {
+        picked: models.picked(),
+        current: models.current() ?? null,
+        options: CLAUDE_MODELS,
+      },
     });
+  });
+
+  app.put('/claude-code/model', async (c) => {
+    await requireOwner(c);
+    const body = (await c.req.json().catch(() => ({}))) as { model?: unknown };
+    const model = typeof body.model === 'string' ? body.model.trim() : '';
+    if (!validClaudeModel(model))
+      throw new ServiceError(
+        'invalid_model',
+        'Pick opus, sonnet, haiku, or a full Claude model id.',
+        400,
+      );
+    models.set(model);
+    return c.json({ picked: model, current: models.current() ?? null });
   });
 
   app.post('/claude-code/install', async (c) => {

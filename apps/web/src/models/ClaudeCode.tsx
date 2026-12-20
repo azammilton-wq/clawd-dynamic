@@ -7,7 +7,7 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../design/icons.tsx';
 import { Illustration } from '../design/illustration.tsx';
-import { Button } from '../design/primitives.tsx';
+import { Button, Select } from '../design/primitives.tsx';
 import { call } from '../experience/call.ts';
 import { assistantName } from '../experience/instance.ts';
 import { navigate } from '../router.ts';
@@ -25,6 +25,12 @@ export type ClaudeCodeStatus = {
   problem: string | null;
   install: { running: boolean; exit_code: number | null; started_at: string; log: string } | null;
   sign_in_opened_at: string | null;
+  /** The model Claude Code answers with: picked in Settings, or its default. */
+  model?: {
+    picked: string | null;
+    current: string | null;
+    options: readonly { value: string; label: string }[];
+  };
 };
 
 export const claudeCode = {
@@ -32,6 +38,11 @@ export const claudeCode = {
   install: () => call<{ started: boolean }>('/claude-code/install', { method: 'POST' }),
   signIn: () =>
     call<{ opened: boolean; command: string }>('/claude-code/sign-in', { method: 'POST' }),
+  setModel: (model: string) =>
+    call<{ picked: string; current: string | null }>('/claude-code/model', {
+      method: 'PUT',
+      body: { model },
+    }),
 };
 
 export type ClaudeCodeStage = 'missing' | 'installing' | 'signed-out' | 'ready';
@@ -254,8 +265,64 @@ export function ClaudeCodeCard({ onEngine }: { onEngine?: (engine: boolean) => v
           </Button>
         </div>
       ) : null}
+      {stage === 'ready' && status.model ? (
+        <ModelPicker model={status.model} onChanged={reload} />
+      ) : null}
       {status.problem ? <p className="claude-card-problem">{status.problem}</p> : null}
     </section>
+  );
+}
+
+/** Which Claude model answers. The next reply uses the new choice. */
+function ModelPicker({
+  model,
+  onChanged,
+}: {
+  model: NonNullable<ClaudeCodeStatus['model']>;
+  onChanged: () => void;
+}) {
+  const [value, setValue] = useState(model.picked ?? model.current ?? '');
+  const [saving, setSaving] = useState(false);
+  // A model set in settings.env, or a full id, is offered as it is.
+  const options = model.options.some((option) => option.value === value)
+    ? model.options
+    : [...model.options, { value, label: value }];
+  const change = async (next: string) => {
+    const before = value;
+    setValue(next);
+    setSaving(true);
+    const result = await claudeCode.setModel(next);
+    setSaving(false);
+    if (result.error) {
+      setValue(before);
+      toast({ kind: 'err', title: 'The model was not changed', sub: result.error });
+      return;
+    }
+    toast({
+      kind: 'ok',
+      title: next ? `Replies now use ${next}` : "Replies now use Claude Code's default model",
+    });
+    onChanged();
+  };
+  return (
+    <div className="claude-model">
+      <div className="col grow" style={{ gap: 2 }}>
+        <strong>Model</strong>
+        <span className="claude-step-note">
+          Used from the next reply. What each model allows depends on your Claude plan.
+        </span>
+      </div>
+      <Select
+        label="Claude model"
+        icon="sparkles"
+        width={260}
+        value={value}
+        options={options}
+        onChange={(next) => {
+          if (!saving) void change(next);
+        }}
+      />
+    </div>
   );
 }
 

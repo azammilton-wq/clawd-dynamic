@@ -450,3 +450,14 @@
 .claude-api-models[open] > summary {
   margin-bottom: 10px;
 }
+
+/* Which Claude model answers. */
+.claude-model {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}

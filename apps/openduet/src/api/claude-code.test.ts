@@ -1,13 +1,18 @@
 import { describe, expect, test } from 'bun:test';
 import type { ChildProcess } from 'node:child_process';
 import { EventEmitter } from 'node:events';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { Hono } from 'hono';
 import type { Database } from '../db/client.ts';
+import { ClaudeModelSetting } from '../runtime/claude-code/model.ts';
 import { type ClaudeCodeDeps, INSTALL_COMMANDS, mountClaudeCode } from './claude-code.ts';
 import { ServiceError } from './errors.ts';
 
+const WORK = mkdtempSync(join(tmpdir(), 'claude-model-'));
 const FAKE = fileURLToPath(new URL('../runtime/claude-code/fake-claude.ts', import.meta.url));
 
 function app(extra: Partial<ClaudeCodeDeps> = {}, allowed = true) {
@@ -23,6 +28,7 @@ function app(extra: Partial<ClaudeCodeDeps> = {}, allowed = true) {
       OPENDUET_RUNTIME_ADAPTER: 'claude-code',
       OPENDUET_CLAUDE_PATH: FAKE,
       OPENDUET_CLAUDE_USE_API_KEY: undefined,
+      OPENDUET_WORK_DIR: WORK,
     },
     mayManage: async () => allowed,
     status: async () => ({
@@ -87,6 +93,7 @@ describe('setting up Claude Code from the app', () => {
         OPENDUET_RUNTIME_ADAPTER: 'claude-code',
         OPENDUET_CLAUDE_PATH: '/nowhere/claude',
         OPENDUET_CLAUDE_USE_API_KEY: undefined,
+        OPENDUET_WORK_DIR: WORK,
       },
       platform: 'win32',
       startProcess: (command, args) => {
@@ -112,4 +119,48 @@ describe('setting up Claude Code from the app', () => {
     expect(response.status).toBe(409);
     expect(await response.json()).toMatchObject({ reason: 'already_installed' });
   });
+});
+
+test('the model picked in Settings is kept and used for the next reply', async () => {
+  const hono = new Hono();
+  hono.onError((error, c) =>
+    error instanceof ServiceError
+      ? c.json({ error: { code: error.code } }, error.status)
+      : c.json({ error: String(error) }, 500),
+  );
+  const work = mkdtempSync(join(tmpdir(), 'claude-model-'));
+  mountClaudeCode(hono, {
+    db: {} as Database,
+    env: {
+      OPENDUET_RUNTIME_ADAPTER: 'claude-code',
+      OPENDUET_CLAUDE_PATH: FAKE,
+      OPENDUET_CLAUDE_USE_API_KEY: undefined,
+      OPENDUET_CLAUDE_MODEL: 'sonnet',
+      OPENDUET_WORK_DIR: work,
+    },
+    mayManage: async () => true,
+    status: async () => ({
+      installed: true,
+      path: FAKE,
+      version: '9',
+      signedIn: true,
+      method: 'claude.ai',
+      problem: null,
+    }),
+  });
+  const read = async () =>
+    ((await (await hono.request('/claude-code')).json()) as { model: unknown }).model;
+  expect(await read()).toMatchObject({ picked: null, current: 'sonnet' });
+  const put = (model: string) =>
+    hono.request('/claude-code/model', {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ model }),
+    });
+  expect((await put('opus')).status).toBe(200);
+  expect(await read()).toMatchObject({ picked: 'opus', current: 'opus' });
+  expect((await put('')).status).toBe(200);
+  expect(await read()).toMatchObject({ picked: '', current: null });
+  expect((await put('gpt-5; rm -rf /')).status).toBe(400);
+  expect(new ClaudeModelSetting(work).current()).toBeUndefined();
 });
