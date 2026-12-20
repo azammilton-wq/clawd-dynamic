@@ -37,7 +37,9 @@ if (/\s/.test(DATA)) {
   process.exit(1);
 }
 
-for (const dir of ['pg', 'spaces', 'artifacts', 'restrictions', 'work', 'computer'])
+// `pg` is left for initdb to make: it sets that folder's rights itself, and
+// cannot change the rights of one made by an administrator.
+for (const dir of ['spaces', 'artifacts', 'restrictions', 'work', 'computer'])
   mkdirSync(join(DATA, dir), { recursive: true });
 
 /** Keys made once and kept: changing them would lock the data they sealed. */
