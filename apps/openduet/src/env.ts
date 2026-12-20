@@ -369,9 +369,13 @@ const variables = z.object({
   /**
    * `hermes` starts one pinned engine per attempt through the selected supervisor;
    * `docker` is the deployment's supervised container path; `external` expects an
-   * injected RuntimeAdapter; `stub` is an explicit scripted development choice.
+   * injected RuntimeAdapter; `stub` is an explicit scripted development choice;
+   * `claude-code` runs each attempt with the Claude Code command (`claude`)
+   * installed on this machine, signed in by the person themselves.
    */
-  OPENDUET_RUNTIME_ADAPTER: z.enum(['hermes', 'stub', 'external', 'docker']).default('hermes'),
+  OPENDUET_RUNTIME_ADAPTER: z
+    .enum(['hermes', 'stub', 'external', 'docker', 'claude-code'])
+    .default('hermes'),
   OPENDUET_RUNTIME_SUPERVISOR: z.enum(['process', 'docker']).default('process'),
   /**
    * `on` lets an installation without Docker use this machine itself: the
@@ -1303,6 +1307,34 @@ const variables = z.object({
    * works on Windows only; unset, the computer has no screen.
    */
   OPENDUET_LOCAL_DESKTOP: unsetWhenBlank(z.string().min(1).max(400).optional()),
+  /**
+   * The Claude Code command the `claude-code` runtime starts. Unset, it is
+   * looked for on PATH and where the official installer puts it
+   * (`~/.local/bin/claude`, `%USERPROFILE%\.local\bin\claude.exe`).
+   */
+  OPENDUET_CLAUDE_PATH: unsetWhenBlank(z.string().min(1).max(400).optional()),
+  /** A model for Claude Code (`sonnet`, `opus`, or a full id). Unset, Claude Code picks. */
+  OPENDUET_CLAUDE_MODEL: unsetWhenBlank(z.string().min(1).max(100).optional()),
+  /**
+   * How Claude Code may act without asking. `acceptEdits` lets it change files
+   * in the job's folder and use the tools in OPENDUET_CLAUDE_ALLOWED_TOOLS;
+   * anything else that would ask is refused, since nobody is at its prompt.
+   */
+  OPENDUET_CLAUDE_PERMISSION_MODE: z
+    .enum(['acceptEdits', 'auto', 'bypassPermissions', 'dontAsk', 'plan'])
+    .default('acceptEdits'),
+  /** Comma-separated Claude Code tools it may use without asking. */
+  OPENDUET_CLAUDE_ALLOWED_TOOLS: z
+    .string()
+    .default('Bash,Read,Write,Edit,MultiEdit,Glob,Grep,WebFetch,WebSearch,TodoWrite,NotebookEdit'),
+  /** Comma- or semicolon-separated folders, beyond the job's own, Claude Code may work in. */
+  OPENDUET_CLAUDE_ADD_DIRS: unsetWhenBlank(z.string().min(1).max(4000).optional()),
+  /**
+   * `on` hands Claude Code this service's ANTHROPIC_API_KEY, so it is billed to
+   * that key. Off (the default), the key is withheld and Claude Code uses the
+   * sign-in the person made with `claude auth login`.
+   */
+  OPENDUET_CLAUDE_USE_API_KEY: featureSwitch,
   /** The image a docker sandbox starts from; it must already be on the engine. */
   OPENDUET_SANDBOX_DOCKER_IMAGE: unsetWhenBlank(
     z.string().min(1).max(200).default('openduet-sandbox:local'),

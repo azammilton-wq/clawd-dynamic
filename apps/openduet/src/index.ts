@@ -236,6 +236,7 @@ import { mountCustomerFollowups } from './responsibilities/routes.ts';
 import { mountRooms } from './rooms/routes.ts';
 import type { RoomSurface } from './rooms/surface.ts';
 import { attachRuns, RunService } from './runs/service.ts';
+import { ClaudeCodeRuntimeAdapter } from './runtime/claude-code/adapter.ts';
 import { withDeploymentContext } from './runtime/context.ts';
 import { DockerHermesRuntimeAdapter, DockerSocketApi, endpointName } from './runtime/docker.ts';
 import { assertDockerEngine } from './runtime/docker-engine.ts';
@@ -1053,8 +1054,11 @@ export async function bootstrap(
   // A feature the operator turned off is not started at all, besides its routes being refused.
   const features = installationFeatures(env);
   // Compose selects the supervised Docker adapter before any dependencies start.
-  if (!options.runtime && !['hermes', 'docker', 'stub'].includes(env.OPENDUET_RUNTIME_ADAPTER)) {
-    throw new Error('OPENDUET_RUNTIME_ADAPTER must be hermes, docker or stub.');
+  if (
+    !options.runtime &&
+    !['hermes', 'docker', 'stub', 'claude-code'].includes(env.OPENDUET_RUNTIME_ADAPTER)
+  ) {
+    throw new Error('OPENDUET_RUNTIME_ADAPTER must be hermes, docker, stub or claude-code.');
   }
   if (!['process', 'docker'].includes(env.OPENDUET_RUNTIME_SUPERVISOR))
     throw new Error('OPENDUET_RUNTIME_SUPERVISOR must be process or docker.');
@@ -1710,10 +1714,24 @@ export async function bootstrap(
           brokerCatalogState({ brokerUrl: env.OPENDUET_BROKER_URL }),
         );
       }
+      // Claude Code, installed and signed in by the person, carries each attempt.
+      const claudeRuntime =
+        env.OPENDUET_RUNTIME_ADAPTER === 'claude-code' && !options.runtime
+          ? new ClaudeCodeRuntimeAdapter({
+              workRoot: env.OPENDUET_WORK_DIR,
+              command: env.OPENDUET_CLAUDE_PATH,
+              model: env.OPENDUET_CLAUDE_MODEL,
+              permissionMode: env.OPENDUET_CLAUDE_PERMISSION_MODE,
+              allowedTools: splitList(env.OPENDUET_CLAUDE_ALLOWED_TOOLS, /,/),
+              addDirs: splitList(env.OPENDUET_CLAUDE_ADD_DIRS ?? '', /[;,]/),
+              useApiKey: env.OPENDUET_CLAUDE_USE_API_KEY === 'on',
+            })
+          : undefined;
       const runtime =
         options.runtime ??
         supervisedRuntime ??
         hermesRuntime ??
+        claudeRuntime ??
         (env.OPENDUET_RUNTIME_ADAPTER === 'stub' ? new StubRuntimeAdapter() : undefined);
       const probed = runtime;
       if (probed && env.OPENDUET_RUNTIME_ADAPTER !== 'stub')
@@ -2421,4 +2439,12 @@ if (import.meta.main) {
   process.once('SIGTERM', () => {
     void stop();
   });
+}
+
+/** A setting's list, split and trimmed, without empty entries. */
+function splitList(value: string, separator: RegExp): string[] {
+  return value
+    .split(separator)
+    .map((entry) => entry.trim())
+    .filter(Boolean);
 }
