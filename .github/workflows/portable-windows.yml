@@ -48,11 +48,30 @@ jobs:
       - name: Build the web app
         run: bun run --cwd apps/web build
 
+      - name: Keep busybox between builds
+        id: busybox-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: busybox-cache
+          key: busybox-${{ env.BUSYBOX_URL }}
+
       - name: Bundle Bun and busybox
         run: |
-          New-Item -ItemType Directory -Force bin | Out-Null
+          New-Item -ItemType Directory -Force bin, busybox-cache | Out-Null
           Copy-Item (Get-Command bun).Source bin\bun.exe
-          Invoke-WebRequest -UseBasicParsing -Uri $env:BUSYBOX_URL -OutFile bin\busybox.exe
+          if (-not (Test-Path busybox-cache\busybox.exe)) {
+            for ($try = 1; $try -le 6; $try++) {
+              try {
+                Invoke-WebRequest -UseBasicParsing -Uri $env:BUSYBOX_URL -OutFile busybox-cache\busybox.exe -UserAgent 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'
+                break
+              } catch {
+                Write-Host "busybox download attempt $try failed: $($_.Exception.Message)"
+                if ($try -eq 6) { throw }
+                Start-Sleep -Seconds (20 * $try)
+              }
+            }
+          }
+          Copy-Item busybox-cache\busybox.exe bin\busybox.exe
           bin\busybox.exe sh -c "echo busybox works"
 
       - name: Bundle a relocatable Python
