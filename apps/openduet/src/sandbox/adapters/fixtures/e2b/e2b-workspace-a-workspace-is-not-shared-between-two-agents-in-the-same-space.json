@@ -1,0 +1,753 @@
+{
+  "fixture": "e2b",
+  "source": "authored-from-documented-api",
+  "note": "Authored from the documented E2B API before an account was available, not recorded from E2B. Re-record with OPENDUET_SANDBOX_LIVE=e2b, E2B_API_KEY and OPENDUET_SANDBOX_RECORD=1.",
+  "api": {
+    "control": "E2B REST API, spec/openapi.yml, e2b-dev/E2B at 3e5a48b",
+    "envd": "envd process and filesystem Connect services and /files, spec/envd, e2b-dev/E2B at 3e5a48b",
+    "sdk": "e2b 2.50.0 (JavaScript SDK), read for request shapes"
+  },
+  "exchanges": [
+    {
+      "request": {
+        "atMs": 24,
+        "method": "POST",
+        "url": "https://api.e2b.app/sandboxes",
+        "path": "/sandboxes",
+        "bodySha256": "89caa39b5570447da8b2383b758e22dcb21a3d5e37edf423d0ca34e28559a6af",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "templateID": "base",
+          "timeout": 600,
+          "autoPause": false,
+          "secure": true,
+          "allow_internet_access": false,
+          "network": {
+            "allowPublicTraffic": false
+          },
+          "metadata": {
+            "openduet.owner": "v1",
+            "openduet.project": "workspaces",
+            "openduet.space": "sp_WORKSPACES",
+            "openduet.session": "sbx_WS0001"
+          },
+          "envVars": {}
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "chunks": [
+          {
+            "atMs": 0,
+            "base64": "eyJ0ZW1wbGF0ZUlEIjoiYmFzZSIsInNhbmRib3hJRCI6ImZha2Utc2J4LTAwMDEiLCJjbGllbnRJRCI6IjAwMDAwMDAwIiwiZW52ZFZlcnNpb24iOiIwLjYuNCIsImVudmRBY2Nlc3NUb2tlbiI6InJlZGFjdGVkIiwidHJhZmZpY0FjY2Vzc1Rva2VuIjoicmVkYWN0ZWQiLCJkb21haW4iOiJlMmIuYXBwIn0="
+          }
+        ],
+        "end": "complete",
+        "atMs": 24,
+        "body": {
+          "templateID": "base",
+          "sandboxID": "fake-sbx-0001",
+          "clientID": "00000000",
+          "envdVersion": "0.6.4",
+          "envdAccessToken": "redacted",
+          "trafficAccessToken": "redacted",
+          "domain": "e2b.app"
+        }
+      }
+    },
+    {
+      "request": {
+        "atMs": 25,
+        "method": "POST",
+        "url": "https://sandbox.e2b.app/process.Process/Start",
+        "path": "/process.Process/Start",
+        "bodySha256": "d946b171129feedee467aaa5519be4a36f5c398ac3c81c304ac30ddbdc570156",
+        "headers": {
+          "content-type": "application/connect+json",
+          "connect-protocol-version": "1",
+          "connect-timeout-ms": "60000",
+          "keepalive-ping-interval": "50",
+          "e2b-sandbox-id": "fake-sbx-0001",
+          "e2b-sandbox-port": "49983"
+        },
+        "body": [
+          {
+            "process": {
+              "cmd": "/bin/sh",
+              "args": ["-c", "mkdir -p /work && chown user /work"],
+              "cwd": "/"
+            },
+            "stdin": false
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/connect+json"
+        },
+        "chunks": [
+          {
+            "atMs": 0,
+            "base64": "AAAAACB7ImV2ZW50Ijp7InN0YXJ0Ijp7InBpZCI6MTAwMX19fQ=="
+          },
+          {
+            "atMs": 0,
+            "base64": "AAAAADp7ImV2ZW50Ijp7ImVuZCI6eyJleGl0ZWQiOnRydWUsInN0YXR1cyI6ImV4aXQgc3RhdHVzIDAifX19"
+          },
+          {
+            "atMs": 0,
+            "base64": "AgAAAAJ7fQ=="
+          }
+        ],
+        "end": "complete",
+        "atMs": 25,
+        "body": [
+          {
+            "event": {
+              "start": {
+                "pid": 1001
+              }
+            }
+          },
+          {
+            "event": {
+              "end": {
+                "exited": true,
+                "status": "exit status 0"
+              }
+            }
+          },
+          {
+            "end": {}
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "atMs": 28,
+        "method": "POST",
+        "url": "https://sandbox.e2b.app/process.Process/Start",
+        "path": "/process.Process/Start",
+        "bodySha256": "88fe8e358048be0079d8124d6332474c32b7e885ab5f3e982ece1dc42f3fdb7e",
+        "headers": {
+          "content-type": "application/connect+json",
+          "connect-protocol-version": "1",
+          "connect-timeout-ms": "50000",
+          "keepalive-ping-interval": "50",
+          "e2b-sandbox-id": "fake-sbx-0001",
+          "e2b-sandbox-port": "49983"
+        },
+        "body": [
+          {
+            "process": {
+              "cmd": "setsid",
+              "args": [
+                "/bin/sh",
+                "-c",
+                "r=/var/tmp/.openduet-exec\n[ -d \"$r\" ] && [ -w \"$r\" ] && [ -x \"$r\" ] || { rm -f \"$r\" 2>/dev/null; mkdir -p -m 0700 \"$r\" 2>/dev/null; chmod 0700 \"$r\" 2>/dev/null; }\n[ -d \"$r\" ] && [ -w \"$r\" ] && [ -x \"$r\" ] || { echo openduet_exec_root_unusable >&2; exit 112; }\nfind \"$r\" -mindepth 1 -maxdepth 1 -type d -mtime +6 -exec rm -rf -- {} + 2>/dev/null\nd=\"$r/act_01J0WORKSPACEWRITE0001\"\nmkdir \"$d\" 2>/dev/null || { [ -e \"$d\" ] && { echo openduet_exec_reentered >&2; exit 111; }; echo openduet_exec_root_unusable >&2; exit 112; }\n{ { ( 'sh' '-c' 'printf '\\''%s'\\'' '\\''agent-a'\\'' > /work/owner.txt' ) 2>&1; printf '%s\\n' \"$?\" > \"$d/status\"; } | setsid -w sh -c 'head -c \"$1\"; exec cat > /dev/null' openduet-keep 4194305; } > \"$d/out\"\nec=\nread ec < \"$d/status\" 2>/dev/null\nrm -f \"$d/status\"\n[ -n \"$ec\" ] || exit 113\nprintf '%s' \"$ec\" > \"$d/exit.tmp\" && mv -f \"$d/exit.tmp\" \"$d/exit\"\n[ \"$ec\" = 111 ] && exit 113\n[ \"$ec\" = 112 ] && exit 113\nexit \"$ec\""
+              ],
+              "cwd": "/work"
+            },
+            "stdin": false
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/connect+json"
+        },
+        "chunks": [
+          {
+            "atMs": 0,
+            "base64": "AAAAACB7ImV2ZW50Ijp7InN0YXJ0Ijp7InBpZCI6MTAwMn19fQ=="
+          },
+          {
+            "atMs": 1,
+            "base64": "AAAAADp7ImV2ZW50Ijp7ImVuZCI6eyJleGl0ZWQiOnRydWUsInN0YXR1cyI6ImV4aXQgc3RhdHVzIDAifX19"
+          },
+          {
+            "atMs": 1,
+            "base64": "AgAAAAJ7fQ=="
+          }
+        ],
+        "end": "complete",
+        "atMs": 28,
+        "body": [
+          {
+            "event": {
+              "start": {
+                "pid": 1002
+              }
+            }
+          },
+          {
+            "event": {
+              "end": {
+                "exited": true,
+                "status": "exit status 0"
+              }
+            }
+          },
+          {
+            "end": {}
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "atMs": 30,
+        "method": "POST",
+        "url": "https://sandbox.e2b.app/filesystem.Filesystem/ListDir",
+        "path": "/filesystem.Filesystem/ListDir",
+        "bodySha256": "237103a5cada030d5973136a7cd68f78aaf1328eb7d42fdb3f52dfb6c45fe7d3",
+        "headers": {
+          "content-type": "application/json",
+          "connect-protocol-version": "1",
+          "e2b-sandbox-id": "fake-sbx-0001",
+          "e2b-sandbox-port": "49983"
+        },
+        "body": {
+          "path": "/var/tmp/.openduet-exec/act_01J0WORKSPACEWRITE0001",
+          "depth": 32
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "chunks": [
+          {
+            "atMs": 0,
+            "base64": "eyJlbnRyaWVzIjpbeyJuYW1lIjoiZXhpdCIsInR5cGUiOiJGSUxFX1RZUEVfRklMRSIsInBhdGgiOiIvdmFyL3RtcC8ub3BlbmR1ZXQtZXhlYy9hY3RfMDFKMFdPUktTUEFDRVdSSVRFMDAwMS9leGl0Iiwic2l6ZSI6IjEiLCJtb2RlIjo0MjAsIm93bmVyIjoidXNlciIsImdyb3VwIjoidXNlciJ9LHsibmFtZSI6Im91dCIsInR5cGUiOiJGSUxFX1RZUEVfRklMRSIsInBhdGgiOiIvdmFyL3RtcC8ub3BlbmR1ZXQtZXhlYy9hY3RfMDFKMFdPUktTUEFDRVdSSVRFMDAwMS9vdXQiLCJtb2RlIjo0MjAsIm93bmVyIjoidXNlciIsImdyb3VwIjoidXNlciJ9XX0="
+          }
+        ],
+        "end": "complete",
+        "atMs": 30,
+        "body": {
+          "entries": [
+            {
+              "name": "exit",
+              "type": "FILE_TYPE_FILE",
+              "path": "/var/tmp/.openduet-exec/act_01J0WORKSPACEWRITE0001/exit",
+              "size": "1",
+              "mode": 420,
+              "owner": "user",
+              "group": "user"
+            },
+            {
+              "name": "out",
+              "type": "FILE_TYPE_FILE",
+              "path": "/var/tmp/.openduet-exec/act_01J0WORKSPACEWRITE0001/out",
+              "mode": 420,
+              "owner": "user",
+              "group": "user"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "atMs": 43,
+        "method": "POST",
+        "url": "https://api.e2b.app/sandboxes/fake-sbx-0001/pause",
+        "path": "/sandboxes/fake-sbx-0001/pause",
+        "bodySha256": "5212da9af5fd68d26e7f6147e819b827cdcb84cf6891f8e681d07c5aa5571c3e",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "memory": true
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {},
+        "chunks": [],
+        "end": "complete",
+        "atMs": 43
+      }
+    },
+    {
+      "request": {
+        "atMs": 57,
+        "method": "POST",
+        "url": "https://api.e2b.app/sandboxes",
+        "path": "/sandboxes",
+        "bodySha256": "d87c4b26b9aa72f96d05a761decb169773920df76fe1fc84affe1fff2297f9b6",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "templateID": "base",
+          "timeout": 600,
+          "autoPause": false,
+          "secure": true,
+          "allow_internet_access": false,
+          "network": {
+            "allowPublicTraffic": false
+          },
+          "metadata": {
+            "openduet.owner": "v1",
+            "openduet.project": "workspaces",
+            "openduet.space": "sp_WORKSPACES",
+            "openduet.session": "sbx_WS0002"
+          },
+          "envVars": {}
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "chunks": [
+          {
+            "atMs": 0,
+            "base64": "eyJ0ZW1wbGF0ZUlEIjoiYmFzZSIsInNhbmRib3hJRCI6ImZha2Utc2J4LTAwMDIiLCJjbGllbnRJRCI6IjAwMDAwMDAwIiwiZW52ZFZlcnNpb24iOiIwLjYuNCIsImVudmRBY2Nlc3NUb2tlbiI6InJlZGFjdGVkIiwidHJhZmZpY0FjY2Vzc1Rva2VuIjoicmVkYWN0ZWQiLCJkb21haW4iOiJlMmIuYXBwIn0="
+          }
+        ],
+        "end": "complete",
+        "atMs": 57,
+        "body": {
+          "templateID": "base",
+          "sandboxID": "fake-sbx-0002",
+          "clientID": "00000000",
+          "envdVersion": "0.6.4",
+          "envdAccessToken": "redacted",
+          "trafficAccessToken": "redacted",
+          "domain": "e2b.app"
+        }
+      }
+    },
+    {
+      "request": {
+        "atMs": 58,
+        "method": "POST",
+        "url": "https://sandbox.e2b.app/process.Process/Start",
+        "path": "/process.Process/Start",
+        "bodySha256": "d946b171129feedee467aaa5519be4a36f5c398ac3c81c304ac30ddbdc570156",
+        "headers": {
+          "content-type": "application/connect+json",
+          "connect-protocol-version": "1",
+          "connect-timeout-ms": "60000",
+          "keepalive-ping-interval": "50",
+          "e2b-sandbox-id": "fake-sbx-0002",
+          "e2b-sandbox-port": "49983"
+        },
+        "body": [
+          {
+            "process": {
+              "cmd": "/bin/sh",
+              "args": ["-c", "mkdir -p /work && chown user /work"],
+              "cwd": "/"
+            },
+            "stdin": false
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/connect+json"
+        },
+        "chunks": [
+          {
+            "atMs": 0,
+            "base64": "AAAAACB7ImV2ZW50Ijp7InN0YXJ0Ijp7InBpZCI6MTAwMX19fQ=="
+          },
+          {
+            "atMs": 0,
+            "base64": "AAAAADp7ImV2ZW50Ijp7ImVuZCI6eyJleGl0ZWQiOnRydWUsInN0YXR1cyI6ImV4aXQgc3RhdHVzIDAifX19"
+          },
+          {
+            "atMs": 0,
+            "base64": "AgAAAAJ7fQ=="
+          }
+        ],
+        "end": "complete",
+        "atMs": 58,
+        "body": [
+          {
+            "event": {
+              "start": {
+                "pid": 1001
+              }
+            }
+          },
+          {
+            "event": {
+              "end": {
+                "exited": true,
+                "status": "exit status 0"
+              }
+            }
+          },
+          {
+            "end": {}
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "atMs": 60,
+        "method": "GET",
+        "url": "https://sandbox.e2b.app/files",
+        "path": "/files?path=%2Fwork%2Fowner.txt&username=user",
+        "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "headers": {
+          "e2b-sandbox-id": "fake-sbx-0002",
+          "e2b-sandbox-port": "49983"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "chunks": [
+          {
+            "atMs": 0,
+            "base64": "eyJjb2RlIjo0MDQsIm1lc3NhZ2UiOiJwYXRoICcvd29yay9vd25lci50eHQnIGRvZXMgbm90IGV4aXN0In0="
+          }
+        ],
+        "end": "complete",
+        "atMs": 60,
+        "body": {
+          "code": 404,
+          "message": "path '/work/owner.txt' does not exist"
+        }
+      }
+    },
+    {
+      "request": {
+        "atMs": 61,
+        "method": "POST",
+        "url": "https://sandbox.e2b.app/process.Process/Start",
+        "path": "/process.Process/Start",
+        "bodySha256": "0e139d1d98e5c23ade7a3288fa0feec6d9813c61525984105e65360f6b76397c",
+        "headers": {
+          "content-type": "application/connect+json",
+          "connect-protocol-version": "1",
+          "connect-timeout-ms": "50000",
+          "keepalive-ping-interval": "50",
+          "e2b-sandbox-id": "fake-sbx-0002",
+          "e2b-sandbox-port": "49983"
+        },
+        "body": [
+          {
+            "process": {
+              "cmd": "setsid",
+              "args": [
+                "/bin/sh",
+                "-c",
+                "r=/var/tmp/.openduet-exec\n[ -d \"$r\" ] && [ -w \"$r\" ] && [ -x \"$r\" ] || { rm -f \"$r\" 2>/dev/null; mkdir -p -m 0700 \"$r\" 2>/dev/null; chmod 0700 \"$r\" 2>/dev/null; }\n[ -d \"$r\" ] && [ -w \"$r\" ] && [ -x \"$r\" ] || { echo openduet_exec_root_unusable >&2; exit 112; }\nfind \"$r\" -mindepth 1 -maxdepth 1 -type d -mtime +6 -exec rm -rf -- {} + 2>/dev/null\nd=\"$r/act_01J0WORKSPACEWRITE0002\"\nmkdir \"$d\" 2>/dev/null || { [ -e \"$d\" ] && { echo openduet_exec_reentered >&2; exit 111; }; echo openduet_exec_root_unusable >&2; exit 112; }\n{ { ( 'sh' '-c' 'printf '\\''%s'\\'' '\\''agent-b'\\'' > /work/owner.txt' ) 2>&1; printf '%s\\n' \"$?\" > \"$d/status\"; } | setsid -w sh -c 'head -c \"$1\"; exec cat > /dev/null' openduet-keep 4194305; } > \"$d/out\"\nec=\nread ec < \"$d/status\" 2>/dev/null\nrm -f \"$d/status\"\n[ -n \"$ec\" ] || exit 113\nprintf '%s' \"$ec\" > \"$d/exit.tmp\" && mv -f \"$d/exit.tmp\" \"$d/exit\"\n[ \"$ec\" = 111 ] && exit 113\n[ \"$ec\" = 112 ] && exit 113\nexit \"$ec\""
+              ],
+              "cwd": "/work"
+            },
+            "stdin": false
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/connect+json"
+        },
+        "chunks": [
+          {
+            "atMs": 0,
+            "base64": "AAAAACB7ImV2ZW50Ijp7InN0YXJ0Ijp7InBpZCI6MTAwMn19fQ=="
+          },
+          {
+            "atMs": 2,
+            "base64": "AAAAADp7ImV2ZW50Ijp7ImVuZCI6eyJleGl0ZWQiOnRydWUsInN0YXR1cyI6ImV4aXQgc3RhdHVzIDAifX19"
+          },
+          {
+            "atMs": 2,
+            "base64": "AgAAAAJ7fQ=="
+          }
+        ],
+        "end": "complete",
+        "atMs": 62,
+        "body": [
+          {
+            "event": {
+              "start": {
+                "pid": 1002
+              }
+            }
+          },
+          {
+            "event": {
+              "end": {
+                "exited": true,
+                "status": "exit status 0"
+              }
+            }
+          },
+          {
+            "end": {}
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "atMs": 64,
+        "method": "POST",
+        "url": "https://sandbox.e2b.app/filesystem.Filesystem/ListDir",
+        "path": "/filesystem.Filesystem/ListDir",
+        "bodySha256": "8fb294ae87aebec796080999c3eeb900e7ab9133821a9c5bdba705bcf58ef10b",
+        "headers": {
+          "content-type": "application/json",
+          "connect-protocol-version": "1",
+          "e2b-sandbox-id": "fake-sbx-0002",
+          "e2b-sandbox-port": "49983"
+        },
+        "body": {
+          "path": "/var/tmp/.openduet-exec/act_01J0WORKSPACEWRITE0002",
+          "depth": 32
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "chunks": [
+          {
+            "atMs": 0,
+            "base64": "eyJlbnRyaWVzIjpbeyJuYW1lIjoiZXhpdCIsInR5cGUiOiJGSUxFX1RZUEVfRklMRSIsInBhdGgiOiIvdmFyL3RtcC8ub3BlbmR1ZXQtZXhlYy9hY3RfMDFKMFdPUktTUEFDRVdSSVRFMDAwMi9leGl0Iiwic2l6ZSI6IjEiLCJtb2RlIjo0MjAsIm93bmVyIjoidXNlciIsImdyb3VwIjoidXNlciJ9LHsibmFtZSI6Im91dCIsInR5cGUiOiJGSUxFX1RZUEVfRklMRSIsInBhdGgiOiIvdmFyL3RtcC8ub3BlbmR1ZXQtZXhlYy9hY3RfMDFKMFdPUktTUEFDRVdSSVRFMDAwMi9vdXQiLCJtb2RlIjo0MjAsIm93bmVyIjoidXNlciIsImdyb3VwIjoidXNlciJ9XX0="
+          }
+        ],
+        "end": "complete",
+        "atMs": 65,
+        "body": {
+          "entries": [
+            {
+              "name": "exit",
+              "type": "FILE_TYPE_FILE",
+              "path": "/var/tmp/.openduet-exec/act_01J0WORKSPACEWRITE0002/exit",
+              "size": "1",
+              "mode": 420,
+              "owner": "user",
+              "group": "user"
+            },
+            {
+              "name": "out",
+              "type": "FILE_TYPE_FILE",
+              "path": "/var/tmp/.openduet-exec/act_01J0WORKSPACEWRITE0002/out",
+              "mode": 420,
+              "owner": "user",
+              "group": "user"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "atMs": 80,
+        "method": "POST",
+        "url": "https://api.e2b.app/sandboxes/fake-sbx-0002/pause",
+        "path": "/sandboxes/fake-sbx-0002/pause",
+        "bodySha256": "5212da9af5fd68d26e7f6147e819b827cdcb84cf6891f8e681d07c5aa5571c3e",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "memory": true
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {},
+        "chunks": [],
+        "end": "complete",
+        "atMs": 80
+      }
+    },
+    {
+      "request": {
+        "atMs": 99,
+        "method": "POST",
+        "url": "https://api.e2b.app/sandboxes/fake-sbx-0001/connect",
+        "path": "/sandboxes/fake-sbx-0001/connect",
+        "bodySha256": "f9823ecdf4ee7a148da843a42244ff94bce015c195d259c7701e61b4ae13aace",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "timeout": 600
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "chunks": [
+          {
+            "atMs": 0,
+            "base64": "eyJ0ZW1wbGF0ZUlEIjoiYmFzZSIsInNhbmRib3hJRCI6ImZha2Utc2J4LTAwMDEiLCJjbGllbnRJRCI6IjAwMDAwMDAwIiwiZW52ZFZlcnNpb24iOiIwLjYuNCIsImVudmRBY2Nlc3NUb2tlbiI6InJlZGFjdGVkIiwidHJhZmZpY0FjY2Vzc1Rva2VuIjoicmVkYWN0ZWQiLCJkb21haW4iOiJlMmIuYXBwIn0="
+          }
+        ],
+        "end": "complete",
+        "atMs": 99,
+        "body": {
+          "templateID": "base",
+          "sandboxID": "fake-sbx-0001",
+          "clientID": "00000000",
+          "envdVersion": "0.6.4",
+          "envdAccessToken": "redacted",
+          "trafficAccessToken": "redacted",
+          "domain": "e2b.app"
+        }
+      }
+    },
+    {
+      "request": {
+        "atMs": 109,
+        "method": "GET",
+        "url": "https://sandbox.e2b.app/files",
+        "path": "/files?path=%2Fwork%2Fowner.txt&username=user",
+        "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "headers": {
+          "e2b-sandbox-id": "fake-sbx-0001",
+          "e2b-sandbox-port": "49983"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "chunks": [
+          {
+            "atMs": 0,
+            "base64": "YWdlbnQtYQ=="
+          }
+        ],
+        "end": "complete",
+        "atMs": 110,
+        "body": {
+          "bytes": 7
+        }
+      }
+    },
+    {
+      "request": {
+        "atMs": 127,
+        "method": "POST",
+        "url": "https://api.e2b.app/sandboxes/fake-sbx-0002/connect",
+        "path": "/sandboxes/fake-sbx-0002/connect",
+        "bodySha256": "f9823ecdf4ee7a148da843a42244ff94bce015c195d259c7701e61b4ae13aace",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "timeout": 600
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "chunks": [
+          {
+            "atMs": 0,
+            "base64": "eyJ0ZW1wbGF0ZUlEIjoiYmFzZSIsInNhbmRib3hJRCI6ImZha2Utc2J4LTAwMDIiLCJjbGllbnRJRCI6IjAwMDAwMDAwIiwiZW52ZFZlcnNpb24iOiIwLjYuNCIsImVudmRBY2Nlc3NUb2tlbiI6InJlZGFjdGVkIiwidHJhZmZpY0FjY2Vzc1Rva2VuIjoicmVkYWN0ZWQiLCJkb21haW4iOiJlMmIuYXBwIn0="
+          }
+        ],
+        "end": "complete",
+        "atMs": 127,
+        "body": {
+          "templateID": "base",
+          "sandboxID": "fake-sbx-0002",
+          "clientID": "00000000",
+          "envdVersion": "0.6.4",
+          "envdAccessToken": "redacted",
+          "trafficAccessToken": "redacted",
+          "domain": "e2b.app"
+        }
+      }
+    },
+    {
+      "request": {
+        "atMs": 130,
+        "method": "GET",
+        "url": "https://sandbox.e2b.app/files",
+        "path": "/files?path=%2Fwork%2Fowner.txt&username=user",
+        "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "headers": {
+          "e2b-sandbox-id": "fake-sbx-0002",
+          "e2b-sandbox-port": "49983"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "chunks": [
+          {
+            "atMs": 0,
+            "base64": "YWdlbnQtYg=="
+          }
+        ],
+        "end": "complete",
+        "atMs": 130,
+        "body": {
+          "bytes": 7
+        }
+      }
+    },
+    {
+      "request": {
+        "atMs": 137,
+        "method": "DELETE",
+        "url": "https://api.e2b.app/sandboxes/fake-sbx-0001",
+        "path": "/sandboxes/fake-sbx-0001",
+        "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "headers": {}
+      },
+      "response": {
+        "status": 204,
+        "headers": {},
+        "chunks": [],
+        "end": "complete",
+        "atMs": 138
+      }
+    },
+    {
+      "request": {
+        "atMs": 143,
+        "method": "DELETE",
+        "url": "https://api.e2b.app/sandboxes/fake-sbx-0002",
+        "path": "/sandboxes/fake-sbx-0002",
+        "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "headers": {}
+      },
+      "response": {
+        "status": 204,
+        "headers": {},
+        "chunks": [],
+        "end": "complete",
+        "atMs": 143
+      }
+    }
+  ]
+}
