@@ -5,6 +5,7 @@
  * section reads from the experience contract; a section whose call answers
  * not_available is not drawn.
  */
+
 import {
   createContext,
   type ReactNode,
@@ -50,6 +51,7 @@ import { zoneName } from '../experience/plain.ts';
 import { givenName } from '../experience/profile.ts';
 import type { CalendarEvent, Conversation, Home, Task } from '../experience/types.ts';
 import { FeedbackHost, openFeedback } from '../feedback/FeedbackPanel.tsx';
+import { ClaudeCodeNotice } from '../models/ClaudeCode.tsx';
 import { UsageNotice } from '../models/Usage.tsx';
 import { href, navigate, newChat, useRoute } from '../router.ts';
 import { useTheme } from '../theme.ts';
@@ -939,6 +941,7 @@ export function Shell({
             <main id="main" className="shell-content" tabIndex={-1}>
               {/* A guest's sign-in has no usage of its own to read. */}
               {guest ? null : <UsageNotice />}
+              {guest ? null : <ClaudeCodeNotice />}
               {children}
             </main>
             {panel}

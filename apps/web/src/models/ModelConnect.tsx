@@ -9,6 +9,7 @@
  * Beside the primary, a person may link a secondary model for cheaper work:
  * the same picker sets it, and a short list says which work runs on it.
  */
+
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Icon } from '../design/icons.tsx';
 import { Badge, Button, Field, Input, Segmented, Select, Toggle } from '../design/primitives.tsx';
@@ -25,6 +26,7 @@ import {
   type SignInStart,
   type SignInStatus,
 } from './api.ts';
+import { ClaudeCodeCard } from './ClaudeCode.tsx';
 import { UsageThisMonth } from './Usage.tsx';
 import './models.css';
 import { loadHandoff } from '../experience/handoff.ts';
@@ -1163,6 +1165,28 @@ const TARGETS = [
 
 /** Settings › Models: the primary and secondary models, usage, then connecting one. */
 export function ModelsTab({ loaded }: { loaded: Loaded<ModelSettings> }) {
+  const [claudeEngine, setClaudeEngine] = useState(false);
+  const models = <ApiModels loaded={loaded} />;
+  return (
+    <div className="col" style={{ gap: 14 }}>
+      <ClaudeCodeCard onEngine={setClaudeEngine} />
+      {claudeEngine ? (
+        <details className="claude-api-models">
+          <summary>Models with an API key</summary>
+          <p className="models-hint">
+            Not used while Claude Code answers. They apply if this installation goes back to its own
+            engine with an API key.
+          </p>
+          {models}
+        </details>
+      ) : (
+        models
+      )}
+    </div>
+  );
+}
+
+function ApiModels({ loaded }: { loaded: Loaded<ModelSettings> }) {
   const settings = loaded.data;
   const [target, setTarget] = useState<ModelTarget>('primary');
   return (

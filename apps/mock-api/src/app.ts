@@ -78,6 +78,7 @@ import type { z } from 'zod';
 import { fileHeaders, mimeForName } from '../../openduet/src/artifact/shown.ts';
 import { mountAppsMock } from './apps.ts';
 import { mountAttachmentsMock } from './attachments.ts';
+import { mountClaudeCodeMock } from './claude-code.ts';
 import { mountCompaniesMock } from './companies.ts';
 import { type ExperienceMock, mountExperienceMock } from './experience.ts';
 import { mountFeedbackMock } from './feedback.ts';
@@ -295,6 +296,7 @@ export function createMockApp(deps: AppDeps, onExperience?: (value: ExperienceMo
     private: deps.voice === 'private',
   });
   mountModelsMock(app);
+  mountClaudeCodeMock(app);
   mountPushMock(app, () => experience.profile);
   mountReachMock(app, deps.reach !== false);
 

@@ -302,3 +302,151 @@
   margin-top: 0;
   color: var(--sand-ink);
 }
+
+/* Claude Code: the engine, installed and signed in by the person. */
+.claude-card {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.claude-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.claude-card-top h2 {
+  font-family: var(--font-voice);
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--heading);
+}
+.claude-card-sub,
+.claude-step-note {
+  font-size: 13px;
+  color: var(--muted);
+  max-width: 560px;
+}
+.claude-card-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--accent-fg);
+  flex: none;
+}
+.claude-badge {
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.claude-badge[data-stage="ready"] {
+  color: var(--success, #3d7a4a);
+  border-color: currentColor;
+  background: transparent;
+}
+.claude-badge[data-stage="installing"] {
+  color: var(--primary);
+}
+.claude-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.claude-step {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.claude-step[data-off="true"] {
+  opacity: 0.55;
+}
+.claude-steps strong {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--heading);
+}
+.claude-step-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  flex: none;
+  border: 1px solid var(--line-strong, var(--line));
+  color: var(--muted);
+  background: var(--surface);
+  margin-top: 1px;
+}
+.claude-step[data-done="true"] .claude-step-dot {
+  background: var(--ink-button);
+  color: var(--ink-button-fg);
+  border-color: var(--ink-button);
+}
+.claude-step-wait {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--primary);
+}
+.claude-log {
+  margin: 0;
+  max-height: 160px;
+  overflow: auto;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+.claude-ready {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--soft);
+}
+.claude-ready strong {
+  font-family: var(--font-voice);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--heading);
+}
+.claude-card-problem {
+  font-size: 13px;
+  color: var(--danger);
+}
+.claude-notice-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 500;
+  color: var(--primary);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.claude-api-models > summary {
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--muted);
+  padding: 6px 0;
+}
+.claude-api-models[open] > summary {
+  margin-bottom: 10px;
+}
