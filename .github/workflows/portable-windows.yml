@@ -85,20 +85,21 @@ jobs:
         run: |
           # The whole MSYS layer, so bash finds every tool Claude Code's commands
           # use, and git itself with its HTTPS helpers. Manuals are left out.
-          $git = 'C:\Program Files\Git'
+          # Git's own folder, wherever the runner installed it: the one that holds usr\bin\bash.exe.
+          $git = (Get-Item (Get-Command git).Source).Directory.FullName
+          while ($git -and -not (Test-Path "$git\usr\bin\bash.exe")) { $git = Split-Path $git -Parent }
+          if (-not $git) { throw 'Git for Windows was not found' }
+          Write-Host "Git for Windows is in $git"
           $to = 'bin\posix'
           robocopy "$git\usr" "$to\usr" /E /NFL /NDL /NJH /NJS /XD doc man info | Out-Null
           robocopy "$git\etc" "$to\etc" /E /NFL /NDL /NJH /NJS | Out-Null
-          foreach ($part in @('bin', 'libexec', 'etc', 'share\git-core', 'lib')) {
-            if (Test-Path "$git\mingw64\$part") {
-              robocopy "$git\mingw64\$part" "$to\mingw64\$part" /E /NFL /NDL /NJH /NJS /XD doc man | Out-Null
-            }
-          }
+          robocopy "$git\mingw64" "$to\mingw64" /E /NFL /NDL /NJH /NJS /XD doc man info gtk-doc locale | Out-Null
+          Get-ChildItem -Recurse -Filter git.exe $to | ForEach-Object { Write-Host "found $($_.FullName)" }
           New-Item -ItemType Directory -Force "$to\tmp" | Out-Null
           $global:LASTEXITCODE = 0
-          & "$to\usr\bin\bash.exe" -lc 'echo bash works; command -v cygpath grep sed awk find xargs'
+          & ".\$to\usr\bin\bash.exe" -lc 'echo bash works; command -v cygpath grep sed awk find xargs'
           if ($LASTEXITCODE -ne 0) { throw 'the bundled bash does not run' }
-          & "$to\mingw64\bin\git.exe" --version
+          & ".\$to\mingw64\bin\git.exe" --version
           if ($LASTEXITCODE -ne 0) { throw 'the bundled git does not run' }
           "{0:N0} MB of Git tools" -f ((Get-ChildItem -Recurse -File $to | Measure-Object Length -Sum).Sum / 1MB)
 
