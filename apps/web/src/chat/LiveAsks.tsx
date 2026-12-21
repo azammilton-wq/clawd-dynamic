@@ -43,12 +43,19 @@ const ANSWERED: Record<string, string> = {
 export function LiveAsks({
   conversationId,
   working,
+  onWaiting,
 }: {
   conversationId: string | null;
   working: boolean;
+  /** Told whether the run is held on the person, so the header can say so. */
+  onWaiting?: (waiting: boolean) => void;
 }) {
   const [asks, setAsks] = useState<LiveAsk[]>([]);
   const [tick, setTick] = useState(0);
+  const waiting = asks.some((ask) => ask.state === 'open');
+  useEffect(() => {
+    onWaiting?.(waiting);
+  }, [waiting, onWaiting]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: each tick is the next look
   useEffect(() => {
     if (!conversationId) {

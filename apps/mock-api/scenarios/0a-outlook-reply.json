@@ -1,0 +1,32 @@
+{
+  "id": "outlook-reply",
+  "title": "A reply drafted from an Outlook thread",
+  "summary": "Claude Code reads one Outlook thread and drafts a reply, shown as a mail block with a Copy button. Nothing is sent: Outlook is read only.",
+  "match": ["draft a reply", "write a reply"],
+  "fallback": false,
+  "steps": [
+    {
+      "step": "tool", "delay_ms": 500, "name": "mcp__outlook__read_thread", "kind": "connector",
+      "title": "Read the Delta Hydraulics thread", "active_title": "Reading the Delta Hydraulics thread",
+      "meta": "3 mails, 2 to 16 Dec"
+    },
+    {
+      "step": "card",
+      "delay_ms": 600,
+      "id": "reply-delta",
+      "overline": "Email draft to Rahim Uddin <accounts@delta-hydraulics.example> · not sent",
+      "title": "Re: Invoice DH-7720, RTG hoist pump overhaul",
+      "fields": [
+        { "label": "Draft", "value": "Dear Mr. Rahim,\n\nThank you for invoice DH-7720 for the RTG hoist pump overhaul.\n\nBefore we process payment, please send the test report for the overhauled pump (pressure and flow at rated load), as agreed in the work order. Once we have it, the invoice will go for payment within the 30-day term.\n\nBest regards,\nMechanical Department" },
+        { "label": "To", "value": "Rahim Uddin <accounts@delta-hydraulics.example>" },
+        { "label": "Cc", "value": "Procurement" }
+      ]
+    },
+    {
+      "step": "text",
+      "delay_ms": 500,
+      "text": "The draft is above. It asks for the pump test report before payment, as the work order requires. Press Copy and paste it into Outlook; I can't send mail from here."
+    },
+    { "step": "complete", "delay_ms": 300, "answer": "The reply to Delta Hydraulics is drafted above, ready to copy into Outlook." }
+  ]
+}

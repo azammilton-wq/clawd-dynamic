@@ -216,6 +216,8 @@ jobs:
         timeout-minutes: 8
         env:
           OPENDUET_HOME: ${{ runner.temp }}\odexe
+          # The launcher check above leaves its database on the default port.
+          OPENDUET_PG_PORT: '54339'
         run: |
           $p = Start-Process -FilePath .\OpenDuet.exe -PassThru
           $ok = $false

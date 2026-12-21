@@ -103,8 +103,24 @@ export const scenarioStep = z.discriminatedUnion('step', [
     description: z.string().default(''),
     chips: z.array(z.string()).default([]),
     image: z.object({ src: z.string(), alt: z.string() }).nullable().default(null),
-    primary: cardAction,
+    /** Left out for a card with nothing to press, such as a mail Claude Code showed. */
+    primary: cardAction.optional(),
+    /** Labelled rows shown as they are, in place of About and When. */
+    fields: z.array(z.object({ label: z.string().min(1), value: z.string() })).default([]),
     example: z.boolean().default(false),
+  }),
+  /**
+   * Claude Code waits on the person in the chat: a tool it was not given (a
+   * permission: Allow once, Always allow for this chat, Deny) or a choice.
+   */
+  z.object({
+    step: z.literal('live_ask'),
+    delay_ms: z.number().int().nonnegative().default(300),
+    kind: z.enum(['permission', 'choice']).default('permission'),
+    what: z.string().min(1),
+    why: z.array(z.string()).default([]),
+    options: z.array(z.object({ id: z.string().min(1), label: z.string().min(1) })).default([]),
+    free_text: z.boolean().default(false),
   }),
   /** A message draft. Nothing is sent until a person presses send. */
   z.object({

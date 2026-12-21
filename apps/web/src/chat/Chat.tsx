@@ -825,7 +825,22 @@ export function ChatScreen({
   );
   const now = useNow(Boolean(last && WORKING.includes(last.status)) || holding);
   // Where the work stands, for the header, from the conversation and its stream.
-  const head = headState(conversation, state.lastEventAt, now, state.live);
+  // A run held on a Claude Code question is waiting on the person, not stalled.
+  // An ask opening or being answered counts as the run moving.
+  const [askOpen, setAskOpen] = useState(false);
+  const [askMoved, setAskMoved] = useState<number | null>(null);
+  const onAskWaiting = useCallback((waiting: boolean) => {
+    setAskOpen(waiting);
+    setAskMoved(Date.now());
+  }, []);
+  const lastMoved =
+    askMoved !== null && (state.lastEventAt === null || askMoved > state.lastEventAt)
+      ? askMoved
+      : state.lastEventAt;
+  const head =
+    askOpen && conversation && conversation.status !== 'done'
+      ? ({ tone: 'waiting', words: 'Waiting for you' } as const)
+      : headState(conversation, lastMoved, now, state.live);
 
   useEffect(() => {
     setAgentId(conversation?.agent_id ?? fallback?.id ?? null);
@@ -1571,7 +1586,11 @@ export function ChatScreen({
                   </Fragment>
                 ),
               )}
-              <LiveAsks conversationId={conversationId} working={working} />
+              <LiveAsks
+                conversationId={conversationId}
+                working={working}
+                onWaiting={onAskWaiting}
+              />
               <RunChatCards conversationId={conversationId} refresh={transcript.status} />
               <ConnectionPages conversationId={conversationId} refresh={transcript.status} />
               {transcript.gaps.map((gap) => (

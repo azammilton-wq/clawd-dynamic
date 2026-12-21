@@ -9,14 +9,13 @@ import type { Hono } from 'hono';
  */
 type Stage = 'missing' | 'signed-out' | 'ready';
 
+const INSTALL_DIR = 'C:\\OpenDuet\\data\\claude\\bin';
 const INSTALL_LINES = [
-  'Setting up Claude Code...',
-  'Downloading Claude Code for windows-x64',
-  'Verifying the download',
-  'Installing to C:\\Users\\you\\.local\\bin\\claude.exe',
-  '✔ Claude Code successfully installed!',
-  '  Version: 2.1.353',
-  '  Location: C:\\Users\\you\\.local\\bin\\claude.exe',
+  'Asking downloads.claude.ai for the latest version',
+  'Latest is 2.1.353; reading its manifest',
+  'Downloading claude.exe for win32-x64',
+  "Checksum matches Anthropic's manifest",
+  `Installed at ${INSTALL_DIR}\\claude.exe`,
 ];
 
 export function mountClaudeCodeMock(app: Hono) {
@@ -46,7 +45,7 @@ export function mountClaudeCodeMock(app: Hono) {
       platform: 'win32',
       billing: 'sign_in',
       installed,
-      path: installed ? 'C:\\Users\\you\\.local\\bin\\claude.exe' : null,
+      path: installed ? `${INSTALL_DIR}\\claude.exe` : null,
       version: installed ? '2.1.353' : null,
       signedIn,
       method: signedIn ? 'claude.ai' : null,
@@ -100,7 +99,7 @@ export function mountClaudeCodeMock(app: Hono) {
     });
     return c.json({
       opened: true,
-      command: '"C:\\Users\\you\\.local\\bin\\claude.exe" auth login',
+      command: `"${INSTALL_DIR}\\claude.exe" auth login`,
     });
   });
 

@@ -330,7 +330,8 @@ export class Runner {
       }
 
       case 'card': {
-        const { step: _kind, delay_ms: _delay, primary, ...card } = step;
+        const { step: _kind, delay_ms: _delay, primary: chosen, ...card } = step;
+        const primary = chosen ?? { label: 'Open' };
         const approves = primary.approves ? (run.refs.get(primary.approves) ?? null) : null;
         this.store.append({
           type: 'notice',
@@ -432,6 +433,10 @@ export class Runner {
 
       case 'complete':
         return this.complete(jobId, run, step);
+
+      // The job runner does not play Claude Code's in-chat asks; the chat does.
+      case 'live_ask':
+        return 'continue';
 
       case 'fail': {
         this.endAttempt(run, 'failed', { reason: step.reason });

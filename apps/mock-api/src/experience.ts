@@ -144,6 +144,21 @@ const required = <T>(map: Map<string, T>, id: string): T => {
 };
 
 /** Scenario records go through the same deterministic presentation functions as real rows. */
+type LiveAskBody = {
+  kind: 'permission' | 'choice';
+  what: string;
+  why: string[];
+  options: { id: string; label: string }[];
+  free_text: boolean;
+  state: 'open' | 'answered' | 'expired';
+  answer: string | null;
+};
+const PERMISSION_CHOICES = [
+  { id: 'allow_once', label: 'Allow once' },
+  { id: 'always', label: 'Always allow for this chat' },
+  { id: 'deny', label: 'Deny' },
+];
+
 export class ExperienceMock {
   assistantEnabled = true;
   readonly assistantSuggestions = new Map<string, C.AssistantSuggestion>();
@@ -248,6 +263,23 @@ export class ExperienceMock {
   /** Deleted agents, kept only to name the turns they answered. */
   readonly removedAgents = new Map<string, C.ExperienceAgent>();
   readonly chats = new Map<string, Chat>();
+  /** Claude Code's in-chat asks, by id, with the chat each one holds up. */
+  readonly liveAsks = new Map<string, { chat: Chat; ask: LiveAskBody }>();
+  /** The asks of one chat, oldest first, as GET /claude-code/asks lists them. */
+  listLiveAsks(conversationId: string) {
+    return [...this.liveAsks.entries()]
+      .filter(([, entry]) => entry.chat.view.id === conversationId)
+      .map(([id, entry]) => ({ id, ...entry.ask }));
+  }
+  /** An answer lets the waiting chat carry on. Null for an unknown or settled ask. */
+  answerLiveAsk(id: string, answer: string) {
+    const entry = this.liveAsks.get(id);
+    if (!entry || entry.ask.state !== 'open') return null;
+    entry.ask.state = 'answered';
+    entry.ask.answer = answer;
+    this.schedule(entry.chat);
+    return { id, ...entry.ask };
+  }
   /** Files uploaded for messages, sent or not yet. */
   readonly attachments = new Map<string, MockAttachment>();
   readonly permissions = new Map<string, C.PermissionCard>();
@@ -1013,6 +1045,28 @@ export class ExperienceMock {
       this.finish(chat, 'Your request is ready.');
       return;
     }
+    if (step.step === 'live_ask') {
+      // The run waits here until the person answers the card in the chat.
+      this.flush(chat);
+      this.liveAsks.set(newId('ask'), {
+        chat,
+        ask: {
+          kind: step.kind,
+          what: step.what,
+          why: step.why,
+          options:
+            step.kind === 'permission' && !step.options.length ? PERMISSION_CHOICES : step.options,
+          free_text: step.free_text,
+          state: 'open',
+          answer: null,
+        },
+      });
+      chat.view.progress = {
+        steps_done: chat.view.progress?.steps_done ?? 0,
+        current: 'Waiting for you',
+      };
+      return;
+    }
     if (step.step !== 'text' && step.step !== 'reason' && step.step !== 'react')
       chat.saying = false;
     if (step.step === 'tool') {
@@ -1109,10 +1163,13 @@ export class ExperienceMock {
         meta: [step.overline, step.rating ? `★ ${step.rating}` : '', ...step.facts]
           .filter(Boolean)
           .join(' · '),
-        facts: [
-          ...(step.description ? [{ label: 'About', value: step.description }] : []),
-          ...step.chips.map((chip) => ({ label: 'When', value: chip })),
-        ].slice(0, 20),
+        facts: (step.fields.length
+          ? step.fields
+          : [
+              ...(step.description ? [{ label: 'About', value: step.description }] : []),
+              ...step.chips.map((chip) => ({ label: 'When', value: chip })),
+            ]
+        ).slice(0, 20),
         primary_action: null,
         secondary_actions: [],
         source_connection: this.evidenceConnection()?.id ?? null,
@@ -1302,7 +1359,10 @@ export class ExperienceMock {
         ) ??
         (provider === 'web'
           ? { id: `${this.deps.spaceId}:web`, label: 'Web', provider: 'web' }
-          : undefined);
+          : // Files are built in too: a fresh install still gets the file it asked for.
+            provider === 'files'
+            ? { id: `${this.deps.spaceId}:files`, label: 'Files', provider: 'files' }
+            : undefined);
       const id = newId('act');
       // A page it opened, for the links its answer gets, as the service gives them.
       chat.visited.push({
@@ -2693,6 +2753,19 @@ export function mountExperienceMock(
   deps: AppDeps & { experienceSpeed?: number },
 ): ExperienceMock {
   const experience = new ExperienceMock(deps);
+  app.get('/claude-code/asks', (c) =>
+    c.json({ asks: experience.listLiveAsks(c.req.query('conversation') ?? '') }),
+  );
+  app.post('/claude-code/asks/:id', async (c) => {
+    const body = (await c.req.json().catch(() => ({}))) as { answer?: unknown };
+    const answered =
+      typeof body.answer === 'string'
+        ? experience.answerLiveAsk(c.req.param('id'), body.answer)
+        : null;
+    return answered
+      ? c.json(answered)
+      : c.json({ error: { code: 'not_found', message: 'That question has closed.' } }, 404);
+  });
   for (const [key, operation] of Object.entries(C.experienceOperations)) {
     const [method, path] = key.split(' ') as [string, string];
     app.on(method, path.replace(/\{([^}]+)\}/g, ':$1'), async (c) => {

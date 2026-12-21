@@ -1,0 +1,76 @@
+{
+  "id": "outlook-invoices",
+  "title": "Vendor invoices from Outlook into an Excel tracker",
+  "summary": "Claude Code asks before it reads Outlook, finds this month's vendor invoices, shows one as a mail block, asks which to include, and saves an Excel tracker that appears as a file card. Nothing in Outlook is changed or sent.",
+  "match": ["outlook", "invoice tracker"],
+  "fallback": false,
+  "steps": [
+    { "step": "text", "delay_ms": 500, "text": "I'll look through your Outlook for this month's vendor invoices." },
+    {
+      "step": "live_ask",
+      "delay_ms": 600,
+      "kind": "permission",
+      "what": "Claude wants to read your Outlook mail",
+      "why": ["To search your inbox for invoices received in December.", "Read only: nothing in Outlook can be sent, moved or deleted."]
+    },
+    {
+      "step": "tool", "delay_ms": 600, "name": "mcp__outlook__search_mail", "kind": "connector",
+      "title": "Searched your Outlook mail", "active_title": "Searching your Outlook mail",
+      "meta": "subject or body has \"invoice\", since 1 Dec: 4 mails"
+    },
+    {
+      "step": "tool", "delay_ms": 700, "name": "mcp__outlook__read_mail", "kind": "connector",
+      "title": "Read 4 invoice mails", "active_title": "Reading 4 invoice mails",
+      "meta": "Meridian Marine Spares, Delta Hydraulics, Chattogram Steel Works, Bengal Lifting Services"
+    },
+    {
+      "step": "tool", "delay_ms": 600, "name": "mcp__outlook__save_attachment", "kind": "file",
+      "title": "Saved 4 invoice PDFs into this chat's folder", "active_title": "Saving the invoice PDFs",
+      "meta": "attachments/"
+    },
+    {
+      "step": "card",
+      "delay_ms": 500,
+      "id": "mail-meridian",
+      "overline": "Email from Karim Hossain <billing@meridian-marine.example> · 14 Dec 2026",
+      "title": "Invoice MMS-1184: spreader twistlock pins and hydraulic seals",
+      "fields": [
+        { "label": "Draft", "value": "Dear Sir,\n\nPlease find attached invoice MMS-1184 for the spreader twistlock pins (24 pcs) and hydraulic seal kits (6 sets) delivered on 9 December against PO 4500-2231.\n\nAmount due: BDT 4,86,500. Payment terms: 30 days.\n\nBest regards,\nKarim Hossain\nAccounts, Meridian Marine Spares" },
+        { "label": "To", "value": "Mechanical Department" },
+        { "label": "Date", "value": "14 Dec 2026, 10:42" },
+        { "label": "Attachments", "value": "MMS-1184.pdf" }
+      ]
+    },
+    {
+      "step": "live_ask",
+      "delay_ms": 500,
+      "kind": "choice",
+      "what": "Which invoices should go in the tracker?",
+      "why": ["One of the four (Bengal Lifting Services) is marked as already paid."],
+      "options": [
+        { "id": "all", "label": "All four" },
+        { "id": "unpaid", "label": "Only the three unpaid" }
+      ]
+    },
+    {
+      "step": "tool", "delay_ms": 700, "name": "Bash", "kind": "sandbox",
+      "title": "Ran `python make_tracker.py`", "active_title": "Running `python make_tracker.py`",
+      "meta": "openpyxl: 3 rows, totals and due dates"
+    },
+    {
+      "step": "tool", "delay_ms": 500, "name": "files.write", "kind": "file",
+      "title": "Saved invoice-tracker-december.xlsx", "active_title": "Saving invoice-tracker-december.xlsx",
+      "result": { "path": "invoice-tracker-december.xlsx", "area": "artifacts", "content_hash": "mock" }
+    },
+    {
+      "step": "text",
+      "delay_ms": 600,
+      "text": "Three unpaid vendor invoices came in this month. The tracker is attached below.\n\n| Vendor | Invoice | For | Amount (BDT) | Due |\n|---|---|---|---:|---|\n| Meridian Marine Spares | MMS-1184 | Twistlock pins, seal kits | 4,86,500 | 13 Jan |\n| Delta Hydraulics | DH-7720 | RTG hoist pump overhaul | 7,12,000 | 18 Jan |\n| Chattogram Steel Works | CSW-0391 | Fabricated cable trays | 1,94,250 | 22 Jan |\n\nTotal due: **BDT 13,92,750**. The invoice PDFs are in this chat's attachments folder. Nothing in Outlook was changed."
+    },
+    {
+      "step": "complete",
+      "delay_ms": 300,
+      "answer": "Three unpaid vendor invoices came in this month, BDT 13,92,750 in total. The tracker is attached."
+    }
+  ]
+}
