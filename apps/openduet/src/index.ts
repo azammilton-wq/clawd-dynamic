@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 /**
  * The OpenDuet service. One process with separate modules: api, jobs, broker,
@@ -240,10 +241,11 @@ import type { RoomSurface } from './rooms/surface.ts';
 import { attachRuns, RunService } from './runs/service.ts';
 import { ClaudeCodeRuntimeAdapter } from './runtime/claude-code/adapter.ts';
 import { claudeBridge } from './runtime/claude-code/bridge.ts';
-import { configuredClaude } from './runtime/claude-code/cli.ts';
+import { configuredClaude, findClaude } from './runtime/claude-code/cli.ts';
 import { ClaudeModelSetting } from './runtime/claude-code/model.ts';
 import { outlookServer } from './runtime/claude-code/outlook.ts';
 import { claudeFileRecorder } from './runtime/claude-code/record.ts';
+import { noModelService, startSideCalls, withSideCalls } from './runtime/claude-code/side-calls.ts';
 import { withDeploymentContext } from './runtime/context.ts';
 import { DockerHermesRuntimeAdapter, DockerSocketApi, endpointName } from './runtime/docker.ts';
 import { assertDockerEngine } from './runtime/docker-engine.ts';
@@ -1058,7 +1060,22 @@ export async function bootstrap(
     fakeProvider?: GatewayOptions['fake'];
   } = {},
 ) {
-  const env = options.env ?? loadEnv();
+  const loaded = options.env ?? loadEnv();
+  // With Claude Code as the engine and no model service configured, the short
+  // side calls (memory, routine suggestions, a turn's first line) are answered
+  // by the person's own Claude Code, on loopback, with no tools.
+  const sideCalls =
+    loaded.OPENDUET_RUNTIME_ADAPTER === 'claude-code' &&
+    !options.runtime &&
+    loaded.OPENDUET_CLAUDE_SIDE_CALLS !== 'off' &&
+    noModelService(loaded)
+      ? await startSideCalls({
+          command: () => findClaude({ configured: configuredClaude(loaded) }),
+          workDir: path.join(loaded.OPENDUET_WORK_DIR, '.side-calls'),
+          useApiKey: loaded.OPENDUET_CLAUDE_USE_API_KEY === 'on',
+        })
+      : null;
+  const env = sideCalls ? withSideCalls(loaded, sideCalls) : loaded;
   // A feature the operator turned off is not started at all, besides its routes being refused.
   const features = installationFeatures(env);
   // Compose selects the supervised Docker adapter before any dependencies start.
@@ -1239,6 +1256,7 @@ export async function bootstrap(
       () => searchGateway?.close(),
       () => voiceCompanion?.close(),
       () => ackWriter?.close(),
+      () => sideCalls?.close(),
       () => deploymentMemory?.close(),
       () => effectBoundary?.close(),
       // After the registry: each server's container is removed by its connector first.

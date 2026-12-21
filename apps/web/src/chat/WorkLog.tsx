@@ -635,6 +635,7 @@ export function ThinkingBlock({ text, live }: { text: string; live: boolean }) {
   const body = useRef<HTMLDivElement>(null);
   const open = choice ?? live;
   // While it streams, the newest words stay in view.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: each new piece of text scrolls it again
   useEffect(() => {
     if (live && open && body.current) body.current.scrollTop = body.current.scrollHeight;
   }, [text, live, open]);
@@ -864,8 +865,7 @@ export function WorkLog({
   // messages the shimmering line says the work goes on.
   const newest = items.at(-1);
   const writing =
-    (turn.streaming && newest?.type === 'message') ||
-    (newest?.type === 'thinking' && newest.live);
+    (turn.streaming && newest?.type === 'message') || (newest?.type === 'thinking' && newest.live);
   return (
     <div className="worklog" data-state={finished ? (open ? 'open' : 'closed') : 'live'}>
       {finished ? (

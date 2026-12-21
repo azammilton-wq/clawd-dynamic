@@ -120,9 +120,7 @@ test('reasoning pieces join into one Thinking panel that streams while it thinks
     { type: 'reasoning', text: 'The person said hey. Greet them back.' },
   ]);
   expect(turn.streamed).toBe('');
-  expect(turn.flow).toEqual([
-    { type: 'thinking', text: 'The person said hey. Greet them back.' },
-  ]);
+  expect(turn.flow).toEqual([{ type: 'thinking', text: 'The person said hey. Greet them back.' }]);
   const html = renderToStaticMarkup(
     <WorkLog
       turn={turn}

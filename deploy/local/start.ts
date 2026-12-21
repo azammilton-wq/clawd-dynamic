@@ -340,6 +340,12 @@ const serviceEnv: Record<string, string> = {
   // This PC is the agent's computer.
   OPENDUET_SANDBOX_PROVIDER: 'local',
   OPENDUET_SANDBOX_PROJECT: 'portable',
+  // Voice, calls, texts and the company map need services this folder has no
+  // keys for, so they stay hidden. Set them on in settings.env to try them.
+  OPENDUET_FEATURE_VOICE: 'off',
+  OPENDUET_FEATURE_PHONE: 'off',
+  OPENDUET_FEATURE_SMS: 'off',
+  OPENDUET_FEATURE_COMPANIES: 'off',
   OPENDUET_LOCAL_COMPUTER_DIR: slash(join(DATA, 'computer')),
   ...(WINDOWS && shell ? { OPENDUET_LOCAL_SHELL: slash(shell) } : {}),
   ...(screen

@@ -83,6 +83,19 @@ The agent's computer is this PC. There is no container around it.
 Everything runs on 127.0.0.1, so other machines on the network can't reach
 it.
 
+Memory and thinking
+-------------------
+
+- OpenDuet learns from your chats as you work: who you work with, your
+  rules and preferences. It reads each finished chat with your own Claude
+  Code on the quickest model (Haiku), with no tools, so it uses a little of
+  your Claude plan. See and edit what it saved under More, Memory. To stop
+  it, set OPENDUET_CLAUDE_SIDE_CALLS=off in data\settings.env.
+- While Claude thinks, a Thinking row shows its reasoning summary as it is
+  written. It folds to Thought when Claude moves on; click it to read again.
+- Voice, calls, texts and the company map are hidden: they need services
+  this folder has no keys for.
+
 Moving or backing up
 --------------------
 

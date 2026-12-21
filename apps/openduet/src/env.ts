@@ -1359,6 +1359,8 @@ const variables = z.object({
    * Always allow for this chat / Deny. On unless set to `off`.
    */
   OPENDUET_CLAUDE_BRIDGE: featureSwitch,
+  /** Short side calls (memory, routine suggestions) through Claude Code when no model service is set. */
+  OPENDUET_CLAUDE_SIDE_CALLS: featureSwitch,
   /**
    * `on` gives Claude Code the read-only Outlook reader (Outlook classic on
    * Windows, through its COM interface). Every Outlook read is asked first.

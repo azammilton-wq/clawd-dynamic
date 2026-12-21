@@ -68,6 +68,10 @@ const NOT_THE_SERVICE = [
   /(^|\/)workers\/browser\/entry\.ts$/,
   // A script run inside an MCP container, quoted as a string.
   /(^|\/)connectors\/mcp-stdio-docker\.ts$/,
+  // Claude Code's MCP server answers it on stdout, in MCP's own protocol.
+  /(^|\/)runtime\/claude-code\/openduet-mcp\.ts$/,
+  // The stand-in for Claude Code in tests prints its stream-json, as Claude Code does.
+  /(^|\/)runtime\/claude-code\/fake-claude\.ts$/,
 ];
 
 /**

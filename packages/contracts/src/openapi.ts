@@ -41,6 +41,7 @@ import {
   triggerResponse,
 } from './api.ts';
 import { appsPaths } from './apps-openapi.ts';
+import { claudeCodePaths } from './claude-code-openapi.ts';
 import {
   personFileDeleted,
   personFileList,
@@ -4915,6 +4916,7 @@ export function buildOpenApiDocument() {
         },
         ...devicePaths(),
         ...appsPaths(),
+        ...claudeCodePaths(),
         ...pagesPaths(),
         ...customerFollowupPaths(),
         ...processPreviewPaths(),
