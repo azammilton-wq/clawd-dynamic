@@ -8,7 +8,7 @@
  * and no motion at all for a person who asked for less. Every string from
  * outside is drawn as plain text.
  */
-import { Fragment, type ReactNode, useEffect, useId, useState } from 'react';
+import { Fragment, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { Icon, type IconName } from '../design/icons.tsx';
 import { Button, Dialog } from '../design/primitives.tsx';
 import { adapter } from '../experience/adapter.ts';
@@ -624,6 +624,46 @@ export function AgentLine({ face, text }: { face: ReactNode; text: string }) {
   );
 }
 
+/**
+ * What the model thought as it worked. While it thinks, the summary streams
+ * into a short panel that keeps its newest lines in view; once it moves on, the
+ * panel folds behind one line the person can open again.
+ */
+export function ThinkingBlock({ text, live }: { text: string; live: boolean }) {
+  const [choice, setChoice] = useState<boolean | null>(null);
+  const id = useId();
+  const body = useRef<HTMLDivElement>(null);
+  const open = choice ?? live;
+  // While it streams, the newest words stay in view.
+  useEffect(() => {
+    if (live && open && body.current) body.current.scrollTop = body.current.scrollHeight;
+  }, [text, live, open]);
+  return (
+    <div className="log-thinking" data-live={live ? 'true' : undefined}>
+      <button
+        type="button"
+        className="log-line"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setChoice(!open)}
+      >
+        <span className="log-icon" aria-hidden="true">
+          <Icon name="lightbulb" size={14} />
+        </span>
+        <span className="log-title">
+          <Live on={live}>{live ? 'Thinking' : 'Thought'}</Live>
+        </span>
+        <Icon name="chevronRight" size={14} className="log-thinking-chevron" />
+      </button>
+      {open ? (
+        <div id={id} ref={body} className="log-thinking-text">
+          <Markdown text={text} streaming={live} />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 /** A message the agent wrote as it worked, in its own voice. */
 function Message({ text, streaming }: { text: string; streaming: boolean }) {
   return (
@@ -673,6 +713,8 @@ export function LogEntries({
             return <EditCard key={item.key} tool={item.tool} diff={item.diff} />;
           case 'sources':
             return <SourcesLine key={item.key} cards={item.cards} />;
+          case 'thinking':
+            return <ThinkingBlock key={item.key} text={item.text} live={item.live && live} />;
           case 'note':
             return (
               <div key={item.key} className="log-line log-note" data-static="true">
@@ -820,7 +862,10 @@ export function WorkLog({
   const paused = turn.status === 'paused';
   // While a message is being written its words are the sign of life; between
   // messages the shimmering line says the work goes on.
-  const writing = turn.streaming && items.at(-1)?.type === 'message';
+  const newest = items.at(-1);
+  const writing =
+    (turn.streaming && newest?.type === 'message') ||
+    (newest?.type === 'thinking' && newest.live);
   return (
     <div className="worklog" data-state={finished ? (open ? 'open' : 'closed') : 'live'}>
       {finished ? (

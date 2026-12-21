@@ -2,7 +2,7 @@
  * A turn as a work log: each message the agent writes between tool calls is
  * its own message, in order; the work between two messages is one row whose
  * words say what it was; a finished turn folds behind how long it worked and
- * keeps its final answer below; reasoning is never drawn.
+ * keeps its final answer below; reasoning is a Thinking row where it fell.
  */
 import { expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -83,16 +83,23 @@ function worked(): TranscriptTurn {
   return only(transcript.turns[0]);
 }
 
-test('each message between tool calls is its own entry, in order, and reasoning is not one', () => {
+test('each message between tool calls is its own entry, in order, and reasoning sits where it fell', () => {
   const items = logItems(worked());
   expect(items.map((item) => (item.type === 'message' ? item.text : item.type))).toEqual([
+    'thinking',
     'I’ll check the eval state.',
     'work',
     '57 cells are complete.',
+    'thinking',
     'work',
     '60 cells are complete.',
     'work',
     'All 70 cells are done.',
+  ]);
+  // Only the newest thinking of a running turn is live.
+  expect(items.filter((item) => item.type === 'thinking').map((item) => item.live)).toEqual([
+    false,
+    false,
   ]);
 });
 

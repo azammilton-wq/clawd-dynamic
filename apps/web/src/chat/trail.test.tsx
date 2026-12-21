@@ -2,7 +2,7 @@
  * Tool entries in a turn's work. The step under way is named by the running
  * entry the stream sends; a job that keeps going after it first settles (a
  * chase: the send, then the reply and the follow-up) keeps every message it
- * said, in order; reasoning stays in the data and is never drawn.
+ * said, in order; reasoning streams into a Thinking panel, never into the answer.
  */
 import { expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -110,7 +110,7 @@ const finished = (elapsed_ms = 3000) =>
   event({ type: 'done', summary: 'Hey!', elapsed_ms, apps: [], source_count: 0 });
 const count = (html: string, text: string) => html.split(text).length - 1;
 
-test('reasoning pieces become one step in the data, never part of the answer, never drawn', () => {
+test('reasoning pieces join into one Thinking panel that streams while it thinks, never part of the answer', () => {
   let transcript = fromTurns([TURN], 'pause', 'working');
   for (const item of [reasoning('The person said hey. '), reasoning('Greet them back.')])
     transcript = applyEvent(transcript, item);
@@ -120,7 +120,9 @@ test('reasoning pieces become one step in the data, never part of the answer, ne
     { type: 'reasoning', text: 'The person said hey. Greet them back.' },
   ]);
   expect(turn.streamed).toBe('');
-  expect(turn.flow).toEqual([]);
+  expect(turn.flow).toEqual([
+    { type: 'thinking', text: 'The person said hey. Greet them back.' },
+  ]);
   const html = renderToStaticMarkup(
     <WorkLog
       turn={turn}
@@ -130,8 +132,31 @@ test('reasoning pieces become one step in the data, never part of the answer, ne
       renderBlock={() => null}
     />,
   );
+  expect(count(html, 'Greet them back.')).toBe(1);
+  expect(html).toContain('Thinking');
+  expect(html).toContain('aria-expanded="true"');
+  // The Thinking line is the sign of life, so the Working line waits.
+  expect(html).not.toContain('Working');
+});
+
+test('thinking the model moved on from folds behind one Thought line', () => {
+  let transcript = fromTurns([TURN], 'pause', 'working');
+  for (const item of [reasoning('Greet them back.'), event({ type: 'text_delta', text: 'Hey' })])
+    transcript = applyEvent(transcript, item);
+  const turn = transcript.turns[0];
+  if (!turn) throw new Error('no turn');
+  const html = renderToStaticMarkup(
+    <WorkLog
+      turn={turn}
+      now={Date.parse(AT)}
+      items={layoutTurn(turn).log}
+      finished={false}
+      renderBlock={() => null}
+    />,
+  );
+  expect(html).toContain('Thought');
   expect(html).not.toContain('Greet them back.');
-  expect(html).toContain('Working');
+  expect(html).toContain('aria-expanded="false"');
 });
 
 test('a finished turn says once how long it worked', () => {

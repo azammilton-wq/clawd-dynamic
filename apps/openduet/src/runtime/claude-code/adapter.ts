@@ -171,6 +171,22 @@ export function fenceSettings(
   };
 }
 
+/**
+ * The settings one run reads: Claude Code's thinking summary always, so the chat
+ * can show what it is thinking as it streams, and the folder fence when there is one.
+ */
+export function runSettings(
+  fence: {
+    fence: NonNullable<ClaudeCodeRuntimeOptions['fence']>;
+    roots: readonly string[];
+  } | null,
+): { showThinkingSummaries: true; hooks?: Record<string, unknown> } {
+  return {
+    showThinkingSummaries: true,
+    ...(fence ? fenceSettings(fence.fence, fence.roots) : {}),
+  };
+}
+
 export function claudeArgs(
   options: ClaudeCodeRuntimeOptions,
   mcpConfigPath?: string,
@@ -337,14 +353,20 @@ export class ClaudeCodeRuntimeAdapter implements RuntimeAdapter {
       });
     }
     // The fence needs someone to ask, so it comes with the bridge.
-    let settingsPath: string | undefined;
-    if (this.options.fence && bridge) {
-      const dir = path.join(cwd, '.openduet');
-      await mkdir(dir, { recursive: true });
-      settingsPath = path.join(dir, `settings-${bundle.attempt.id}.json`);
-      const roots = [cwd, ...(this.options.addDirs ?? []), ...this.options.fence.roots];
-      await writeFile(settingsPath, JSON.stringify(fenceSettings(this.options.fence, roots)));
-    }
+    const fenced = this.options.fence && bridge ? this.options.fence : null;
+    const dir = path.join(cwd, '.openduet');
+    await mkdir(dir, { recursive: true });
+    const settingsPath: string | undefined = path.join(dir, `settings-${bundle.attempt.id}.json`);
+    await writeFile(
+      settingsPath,
+      JSON.stringify(
+        runSettings(
+          fenced
+            ? { fence: fenced, roots: [cwd, ...(this.options.addDirs ?? []), ...fenced.roots] }
+            : null,
+        ),
+      ),
+    );
     if (this.options.sentFiles)
       await copyUploads(cwd, await this.options.sentFiles(bundle.attempt.job_id).catch(() => []));
     const before = this.options.recordFiles ? await markFiles(cwd) : null;

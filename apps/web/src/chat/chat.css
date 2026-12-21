@@ -2490,3 +2490,39 @@ ol.answer-list {
   color: var(--text);
   font: inherit;
 }
+
+/* What the model thought: a quiet row that opens onto its summary, streaming while it thinks. */
+.log-thinking {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.log-thinking-chevron {
+  flex-shrink: 0;
+  transition: transform 200ms ease;
+}
+.log-thinking > .log-line[aria-expanded="true"] > .log-thinking-chevron {
+  transform: rotate(90deg);
+}
+.log-thinking-text {
+  margin: 2px 0 4px 7px;
+  padding: 2px 0 2px 15px;
+  border-left: 2px solid var(--line);
+  max-height: 220px;
+  overflow-y: auto;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+  overscroll-behavior: contain;
+}
+.log-thinking-text p {
+  margin: 0 0 6px;
+}
+.log-thinking[data-live="true"] .log-thinking-text {
+  max-height: 140px;
+}
+.log-thinking-text :is(p, li, ul, ol, h1, h2, h3, h4, code) {
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}

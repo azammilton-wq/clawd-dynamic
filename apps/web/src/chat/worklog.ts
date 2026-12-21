@@ -26,6 +26,8 @@ export type LogItem =
   | { type: 'work'; key: string; work: Work[] }
   | { type: 'edit'; key: string; tool: ToolEntry; diff: DiffSummary }
   | { type: 'note'; key: string; text: string }
+  /** What the model thought, as its summary came in. `live` while it is still thinking. */
+  | { type: 'thinking'; key: string; text: string; live: boolean }
   /** Pages the work found or read, drawn as one quiet row that opens onto their links. */
   | { type: 'sources'; key: string; cards: ResultCard[] }
   | { type: 'block'; key: string; block: TurnBlock }
@@ -337,6 +339,18 @@ export function logItems(turn: TranscriptTurn): LogItem[] {
           items.push({ type: 'note', key: `note-${index}`, text: step.text });
         } else if (step.type === 'action' && !toldElsewhere(turn, step, hasTools))
           add({ type: 'group', step }, `group-${index}`);
+        return;
+      }
+      case 'thinking': {
+        const text = entry.text.trim();
+        if (!text) return;
+        close();
+        items.push({
+          type: 'thinking',
+          key: `thinking-${index}`,
+          text,
+          live: !FINISHED.includes(turn.status) && index === turn.flow.length - 1,
+        });
         return;
       }
       case 'steer': {

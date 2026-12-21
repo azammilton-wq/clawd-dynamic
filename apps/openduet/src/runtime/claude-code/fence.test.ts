@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { fenceSettings } from './adapter.ts';
+import { fenceSettings, runSettings } from './adapter.ts';
 import { fenceDecision, namedPaths } from './fence.ts';
 
 const ROOTS = [
@@ -74,5 +74,15 @@ describe("the chat's folder as a fence", () => {
         ],
       },
     ]);
+  });
+
+  test('every run asks Claude Code for its thinking summary, fenced or not', () => {
+    expect(runSettings(null)).toEqual({ showThinkingSummaries: true });
+    const fenced = runSettings({
+      fence: { command: 'bun', args: ['fence.ts'], roots: [] },
+      roots: ['/w'],
+    });
+    expect(fenced.showThinkingSummaries).toBe(true);
+    expect(fenced.hooks?.PreToolUse).toBeDefined();
   });
 });

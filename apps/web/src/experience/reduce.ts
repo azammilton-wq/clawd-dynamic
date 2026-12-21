@@ -59,6 +59,8 @@ export type FlowEntry =
   | { type: 'text'; text: string }
   | { type: 'tool'; id: string }
   | { type: 'step'; step: Exclude<TrailStep, { type: 'reasoning' }> }
+  /** What the model thought as it worked, as its summary streams in; pieces in a row join. */
+  | { type: 'thinking'; text: string }
   | { type: 'block'; id: string }
   /**
    * Words the person sent while this turn ran. `sending` until the service
@@ -483,12 +485,17 @@ function applyItem(base: Transcript, event: ExperienceEvent): Transcript {
     case 'reasoning':
       return patchTurn(base, event.turn_id, (turn) => {
         const last = turn.trail.at(-1);
+        const lastFlow = turn.flow.at(-1);
         return {
           ...turn,
           trail:
             last?.type === 'reasoning'
               ? [...turn.trail.slice(0, -1), { type: 'reasoning', text: last.text + item.text }]
               : [...turn.trail, item],
+          flow:
+            lastFlow?.type === 'thinking'
+              ? [...turn.flow.slice(0, -1), { type: 'thinking', text: lastFlow.text + item.text }]
+              : [...turn.flow, { type: 'thinking', text: item.text }],
         };
       });
     case 'text_delta':
