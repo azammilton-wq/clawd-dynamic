@@ -274,8 +274,12 @@ const pythonDir = existsSync(python) ? dirname(python) : null;
 const nodeDir = join(ROOT, 'node');
 const node = existsSync(join(nodeDir, WINDOWS ? 'node.exe' : join('bin', 'node'))) ? nodeDir : null;
 const nodeModules = node ? join(node, ...(WINDOWS ? [] : ['lib']), 'node_modules') : null;
-// Git for Windows' git, beside its bash.
-const gitBin = join(ROOT, 'bin', 'posix', 'mingw64', 'bin');
+// Git for Windows' git, beside its bash, in whichever toolchain folder its build uses.
+const gitBin =
+  ['mingw64', 'clang64', 'ucrt64']
+    .map((chain) => join(ROOT, 'bin', 'posix', chain, 'bin'))
+    .find((dir) => existsSync(join(dir, 'git.exe'))) ??
+  join(ROOT, 'bin', 'posix', 'mingw64', 'bin');
 // Commands Claude Code runs find the bundled Python, Node and tools first.
 const pathName = Object.keys(process.env).find((name) => name.toUpperCase() === 'PATH') ?? 'PATH';
 const toolPath = [

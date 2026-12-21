@@ -93,13 +93,18 @@ jobs:
           $to = 'bin\posix'
           robocopy "$git\usr" "$to\usr" /E /NFL /NDL /NJH /NJS /XD doc man info | Out-Null
           robocopy "$git\etc" "$to\etc" /E /NFL /NDL /NJH /NJS | Out-Null
-          robocopy "$git\mingw64" "$to\mingw64" /E /NFL /NDL /NJH /NJS /XD doc man info gtk-doc locale | Out-Null
-          Get-ChildItem -Recurse -Filter git.exe $to | ForEach-Object { Write-Host "found $($_.FullName)" }
+          # git.exe lives in the toolchain folder (mingw64, clang64 or ucrt64, by Git's build).
+          Get-ChildItem -Recurse -Depth 3 -Filter git.exe $git | ForEach-Object { Write-Host "found $($_.FullName)" }
+          $gitExe = Get-ChildItem -Recurse -Depth 3 -Filter git.exe $git | Where-Object { $_.Directory.Name -eq 'bin' -and $_.Directory.Parent.Name -notin @('usr', '') -and $_.Directory.Parent.FullName -ne $git } | Select-Object -First 1
+          if (-not $gitExe) { throw "no git.exe in a toolchain folder under $git" }
+          $chain = $gitExe.Directory.Parent.Name
+          Write-Host "git's toolchain folder is $chain"
+          robocopy $gitExe.Directory.Parent.FullName "$to\$chain" /E /NFL /NDL /NJH /NJS /XD doc man info gtk-doc locale | Out-Null
           New-Item -ItemType Directory -Force "$to\tmp" | Out-Null
           $global:LASTEXITCODE = 0
           & ".\$to\usr\bin\bash.exe" -lc 'echo bash works; command -v cygpath grep sed awk find xargs'
           if ($LASTEXITCODE -ne 0) { throw 'the bundled bash does not run' }
-          & ".\$to\mingw64\bin\git.exe" --version
+          & ".\$to\$chain\bin\git.exe" --version
           if ($LASTEXITCODE -ne 0) { throw 'the bundled git does not run' }
           "{0:N0} MB of Git tools" -f ((Get-ChildItem -Recurse -File $to | Measure-Object Length -Sum).Sum / 1MB)
 
