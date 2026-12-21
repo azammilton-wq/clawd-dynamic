@@ -19,6 +19,7 @@ import { type ChildProcess, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
+import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { createStaticServer } from '../scripts/serve-static.ts';
 
@@ -44,21 +45,23 @@ if (/\s/.test(DATA)) {
 for (const dir of ['spaces', 'artifacts', 'restrictions', 'work', 'computer'])
   mkdirSync(join(DATA, dir), { recursive: true });
 
-/** Keys made once and kept: changing them would lock the data they sealed. */
-type Keys = Record<'master' | 'capability' | 'approval' | 'runtime' | 'pg', string>;
+/**
+ * Keys made once and kept: changing them would lock the data they sealed. A
+ * key added in a later version is made the first time that version starts.
+ * `desktop` lets this launcher sign its person in without a password.
+ */
+const KEY_NAMES = ['master', 'capability', 'approval', 'runtime', 'pg', 'desktop'] as const;
+type Keys = Record<(typeof KEY_NAMES)[number], string>;
 const keysFile = join(DATA, 'keys.json');
-const keys: Keys = existsSync(keysFile)
-  ? JSON.parse(readFileSync(keysFile, 'utf8'))
-  : (() => {
-      const made = Object.fromEntries(
-        ['master', 'capability', 'approval', 'runtime', 'pg'].map((name) => [
-          name,
-          randomBytes(32).toString('hex'),
-        ]),
-      ) as Keys;
-      writeFileSync(keysFile, JSON.stringify(made, null, 2), { mode: 0o600 });
-      return made;
-    })();
+const keys: Keys = (() => {
+  const kept: Partial<Keys> = existsSync(keysFile)
+    ? JSON.parse(readFileSync(keysFile, 'utf8'))
+    : {};
+  const missing = KEY_NAMES.filter((name) => !kept[name]);
+  for (const name of missing) kept[name] = randomBytes(32).toString('hex');
+  if (missing.length) writeFileSync(keysFile, JSON.stringify(kept, null, 2), { mode: 0o600 });
+  return kept as Keys;
+})();
 
 const settingsFile = join(DATA, 'settings.env');
 if (!existsSync(settingsFile))
@@ -267,16 +270,47 @@ mkdirSync(join(claudeHome, 'config'), { recursive: true });
 const posixBin = join(ROOT, 'bin', 'posix', 'usr', 'bin');
 const bash = join(posixBin, 'bash.exe');
 const pythonDir = existsSync(python) ? dirname(python) : null;
-// Commands Claude Code runs find the bundled Python (with its Office libraries) and tools first.
+// A portable Node.js, with docx, pptxgenjs, exceljs and pdf-lib installed in it.
+const nodeDir = join(ROOT, 'node');
+const node = existsSync(join(nodeDir, WINDOWS ? 'node.exe' : join('bin', 'node'))) ? nodeDir : null;
+const nodeModules = node ? join(node, ...(WINDOWS ? [] : ['lib']), 'node_modules') : null;
+// Git for Windows' git, beside its bash.
+const gitBin = join(ROOT, 'bin', 'posix', 'mingw64', 'bin');
+// Commands Claude Code runs find the bundled Python, Node and tools first.
 const pathName = Object.keys(process.env).find((name) => name.toUpperCase() === 'PATH') ?? 'PATH';
 const toolPath = [
   ...(pythonDir ? [pythonDir, join(pythonDir, WINDOWS ? 'Scripts' : 'bin')] : []),
+  ...(node ? [WINDOWS ? node : join(node, 'bin')] : []),
+  ...(WINDOWS && existsSync(gitBin) ? [gitBin] : []),
   ...(WINDOWS && existsSync(posixBin) ? [posixBin] : []),
   join(ROOT, 'bin'),
   process.env[pathName] ?? '',
 ]
   .filter(Boolean)
   .join(WINDOWS ? ';' : ':');
+// npm installs and caches inside this folder, never in the Windows profile.
+const nodeEnv: Record<string, string> = node
+  ? {
+      NODE_PATH: nodeModules ?? '',
+      npm_config_prefix: node,
+      npm_config_cache: join(DATA, 'node', 'cache'),
+      npm_config_update_notifier: 'false',
+    }
+  : {};
+// Folders outside a chat's own that Claude Code may use without asking: the
+// bundled runtimes and tools, and the temp folder.
+const fenceRoots = [pythonDir, node, join(ROOT, 'tools'), join(ROOT, 'bin'), tmpdir()].filter(
+  (dir): dir is string => Boolean(dir),
+);
+const toolsNote = [
+  'This computer has a full Python 3.12 on PATH (python) with openpyxl, xlsxwriter, python-docx, python-pptx, pandas, numpy, matplotlib, pypdf, pdfplumber, pymupdf, reportlab, pillow, extract-msg and pywin32; use it for Excel, Word, PowerPoint, PDF and charts.',
+  ...(node
+    ? [
+        'Node.js is on PATH too (node, npm), with docx, pptxgenjs, exceljs and pdf-lib installed globally (require works from any folder).',
+      ]
+    : []),
+  "pip install and npm install -g put new packages inside OpenDuet's own folder; no administrator rights are needed.",
+].join(' ');
 
 const serviceEnv: Record<string, string> = {
   ...(process.env as Record<string, string>),
@@ -315,6 +349,11 @@ const serviceEnv: Record<string, string> = {
   // Outlook classic, read only, each read asked in the chat first. Set to off in settings.env.
   OPENDUET_OUTLOOK: WINDOWS ? 'on' : 'off',
   OPENDUET_OUTLOOK_PYTHON: python,
+  ...nodeEnv,
+  OPENDUET_CLAUDE_FENCE_ROOTS: fenceRoots.join(';'),
+  OPENDUET_CLAUDE_TOOLS_NOTE: toolsNote,
+  // The launcher signs its one person in; see /desktop/ticket.
+  OPENDUET_DESKTOP_KEY: keys.desktop,
   ...settings,
 };
 delete serviceEnv.OPENDUET_LOCAL_SCREEN;
@@ -333,6 +372,16 @@ async function stop(code = 0) {
 }
 process.on('SIGINT', () => void stop());
 process.on('SIGTERM', () => void stop());
+// OpenDuet.exe asks for a clean stop on stdin when its window closes, so the
+// database is shut down properly; Windows has no SIGTERM to send.
+const fromShell = process.env.OPENDUET_SHELL === '1';
+if (fromShell) {
+  process.stdin.setEncoding('utf8');
+  process.stdin.on('data', (chunk: string) => {
+    if (chunk.includes('stop')) void stop();
+  });
+  process.stdin.on('end', () => void stop());
+}
 
 say('starting the service');
 const service = spawn(
@@ -370,16 +419,38 @@ for (let tries = 0; tries < 120 && !stopping; tries += 1) {
   if (ok) break;
   await Bun.sleep(1000);
 }
+/** A one-time ticket so the page opens signed in; plain address if that fails. */
+async function signedInUrl(): Promise<string> {
+  try {
+    const response = await fetch(`http://127.0.0.1:${API_PORT}/desktop/ticket`, {
+      method: 'POST',
+      headers: { 'x-openduet-desktop': keys.desktop },
+    });
+    if (!response.ok) return url;
+    const { ticket } = (await response.json()) as { ticket: string };
+    return `${url}/?signin=${encodeURIComponent(ticket)}`;
+  } catch {
+    return url;
+  }
+}
 if (!stopping) {
   say(`ready at ${url}`);
   if (serviceEnv.OPENDUET_RUNTIME_ADAPTER === 'claude-code')
     say('replies come from Claude Code: the app shows how to install it and sign in, if needed');
   else if (!settings.ANTHROPIC_API_KEY && !settings.OPENAI_API_KEY && !settings.FIREWORKS_API_KEY)
     say(`no model key yet: add one to ${settingsFile} and start again`);
-  if (process.env.OPENDUET_NO_BROWSER !== '1') {
+  if (fromShell) {
+    // OpenDuet.exe reads this line and opens its window there.
+    process.stdout.write(`OPENDUET_OPEN ${await signedInUrl()}\n`);
+  } else if (process.env.OPENDUET_NO_BROWSER !== '1') {
+    const target = await signedInUrl();
     const opener = WINDOWS
-      ? spawn('cmd.exe', ['/c', 'start', '', url], { stdio: 'ignore', windowsHide: true })
-      : spawn(process.platform === 'darwin' ? 'open' : 'xdg-open', [url], { stdio: 'ignore' });
+      ? spawn('cmd.exe', ['/c', 'start', '""', `"${target}"`], {
+          stdio: 'ignore',
+          windowsHide: true,
+          windowsVerbatimArguments: true,
+        })
+      : spawn(process.platform === 'darwin' ? 'open' : 'xdg-open', [target], { stdio: 'ignore' });
     opener.once('error', () => {});
   }
 }

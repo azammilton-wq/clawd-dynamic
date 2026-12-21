@@ -1,7 +1,8 @@
 # Builds OpenDuet as one portable folder for Windows: no Docker, no installer,
 # no administrator rights. Unzip it anywhere without spaces in the path and
-# double-click Start-OpenDuet.cmd. Nothing is published; the zip is a build
-# artifact of the run.
+# double-click OpenDuet.exe (or Start-OpenDuet.cmd). Nothing is published; the
+# zip is a build artifact of the run. Claude Code itself is not in the zip: the
+# app's Install button downloads Anthropic's own binary on the person's PC.
 name: Portable Windows build
 
 on:
@@ -10,6 +11,8 @@ on:
     branches: ['claude/**']
     paths:
       - 'deploy/local/**'
+      - 'deploy/desktop/**'
+      - 'tools/**'
       - '.github/workflows/portable-windows.yml'
       - 'apps/**'
       - 'packages/**'
@@ -26,12 +29,14 @@ env:
   HERMES_COMMIT: 2237be355906fbe6065ce1815711eee52b2d646e
   # busybox-w32, the POSIX shell and tools commands run with on Windows.
   BUSYBOX_URL: https://frippery.org/files/busybox/busybox64u.exe
+  # A portable Node.js for Claude Code's file making (docx, pptxgenjs, exceljs, pdf-lib).
+  NODE_VERSION: v26.15.1
 
 jobs:
   bundle:
     name: Build the portable folder
     runs-on: windows-2025
-    timeout-minutes: 45
+    timeout-minutes: 90
     defaults:
       run:
         shell: pwsh
@@ -74,31 +79,40 @@ jobs:
           if (Test-Path busybox-cache\busybox.exe) {
             Copy-Item busybox-cache\busybox.exe bin\busybox.exe
             bin\busybox.exe sh -c "echo busybox works"
-          } else {
-            # The busybox site refused us: take sh and the core tools from Git for Windows.
-            $git = 'C:\Program Files\Git\usr\bin'
-            $target = 'bin\posix\usr\bin'
-            New-Item -ItemType Directory -Force $target, 'bin\posix\tmp', 'bin\posix\etc' | Out-Null
-            $tools = 'sh bash mkdir chmod find head tail cat mv rm ls cp echo printf sleep env sort uniq wc grep sed gawk awk tr cut date tee touch xargs basename dirname pwd test true false timeout kill ps readlink realpath stat du df which tar gzip'
-            foreach ($tool in $tools.Split(' ')) {
-              if (Test-Path "$git\$tool.exe") { Copy-Item "$git\$tool.exe" $target }
-            }
-            Copy-Item "$git\msys-*.dll" $target
-            Copy-Item "$git\cyg*.dll" $target -ErrorAction SilentlyContinue
-            # Git's mount table: drives show as /c/..., and no ACL rewrites on files.
-            Copy-Item 'C:\Program Files\Git\etc\fstab' 'bin\posix\etc\fstab' -ErrorAction SilentlyContinue
-            & "$target\sh.exe" -c 'echo sh from Git works; mkdir -p /tmp/x; ls -la /; echo done'
-            Write-Host "sh exit code: $LASTEXITCODE"
-            & "$target\sh.exe" -c 'echo ok' 2>&1 | Write-Host
-            if ($LASTEXITCODE -ne 0) { exit 1 }
           }
 
-      - name: Bundle a relocatable Python
+      - name: Bundle Git for Windows' bash and git (Claude Code needs bash on Windows)
         run: |
+          # The whole MSYS layer, so bash finds every tool Claude Code's commands
+          # use, and git itself with its HTTPS helpers. Manuals are left out.
+          $git = 'C:\Program Files\Git'
+          $to = 'bin\posix'
+          robocopy "$git\usr" "$to\usr" /E /NFL /NDL /NJH /NJS /XD doc man info | Out-Null
+          robocopy "$git\etc" "$to\etc" /E /NFL /NDL /NJH /NJS | Out-Null
+          foreach ($part in @('bin', 'libexec', 'etc', 'share\git-core', 'lib')) {
+            if (Test-Path "$git\mingw64\$part") {
+              robocopy "$git\mingw64\$part" "$to\mingw64\$part" /E /NFL /NDL /NJH /NJS /XD doc man | Out-Null
+            }
+          }
+          New-Item -ItemType Directory -Force "$to\tmp" | Out-Null
+          $global:LASTEXITCODE = 0
+          & "$to\usr\bin\bash.exe" -lc 'echo bash works; command -v cygpath grep sed awk find xargs'
+          if ($LASTEXITCODE -ne 0) { throw 'the bundled bash does not run' }
+          & "$to\mingw64\bin\git.exe" --version
+          if ($LASTEXITCODE -ne 0) { throw 'the bundled git does not run' }
+          "{0:N0} MB of Git tools" -f ((Get-ChildItem -Recurse -File $to | Measure-Object Length -Sum).Sum / 1MB)
+
+      - name: Bundle a full relocatable Python
+        run: |
+          # The full CPython build (pip, venv, tkinter, the whole standard library), not the embeddable one.
           uv python install 3.12
           $py = (uv python find 3.12).Trim()
           Copy-Item -Recurse (Split-Path $py -Parent) python
-          python\python.exe -c "import sys; print(sys.version)"
+          # Claude Code may pip install more into this folder later; no marker forbids it.
+          Get-ChildItem -Recurse -Filter EXTERNALLY-MANAGED python | Remove-Item -Force
+          python\python.exe -m pip --version
+          if ($LASTEXITCODE -ne 0) { python\python.exe -m ensurepip --upgrade }
+          python\python.exe -c "import sys, tkinter, venv, sqlite3, ssl; print(sys.version)"
 
       - name: Bundle the pinned Hermes engine and its packages
         run: |
@@ -108,10 +122,60 @@ jobs:
           Push-Location hermes-src
           uv export --frozen --no-hashes --extra messaging --extra anthropic --no-emit-project -o ..\hermes-requirements.txt
           Pop-Location
-          uv pip install --python python\python.exe --break-system-packages -r hermes-requirements.txt pandas openpyxl
+          uv pip install --python python\python.exe --break-system-packages -r hermes-requirements.txt
           # Found relative to site-packages (python\Lib\site-packages), so the folder can move.
           Set-Content -Encoding ascii python\Lib\site-packages\hermes.pth '../../../hermes-src'
-          python\python.exe -c "import gateway.run, hermes_cli, pandas, openpyxl; print('hermes imports')"
+          python\python.exe -c "import gateway.run, hermes_cli; print('hermes imports')"
+
+      - name: Add the Office, PDF and Outlook libraries to Python
+        run: |
+          uv pip install --python python\python.exe --break-system-packages `
+            openpyxl xlsxwriter xlrd python-docx docxtpl python-pptx `
+            pandas numpy matplotlib `
+            pypdf pdfplumber pymupdf reportlab `
+            pillow lxml beautifulsoup4 markdown tabulate python-dateutil chardet requests `
+            extract-msg pywin32 pip
+          python\python.exe -c "import openpyxl, xlsxwriter, xlrd, docx, docxtpl, pptx, pandas, numpy, matplotlib, pypdf, pdfplumber, fitz, reportlab, PIL, lxml, bs4, extract_msg, win32com.client, pythoncom; print('office libraries import')"
+          # A real file from each, the way Claude Code would make them.
+          python\python.exe -c "import openpyxl, docx, pptx; wb = openpyxl.Workbook(); wb.active['A1'] = 1; wb.save('t.xlsx'); d = docx.Document(); d.add_paragraph('ok'); d.save('t.docx'); p = pptx.Presentation(); p.slides.add_slide(p.slide_layouts[0]); p.save('t.pptx'); print('files made')"
+          Remove-Item t.xlsx, t.docx, t.pptx
+          python\python.exe -m unittest discover -s tools\outlook-mcp -p "test_*.py" -v
+
+      - name: Bundle a portable Node.js with the Office packages
+        run: |
+          $zip = "node-$env:NODE_VERSION-win-x64.zip"
+          Invoke-WebRequest -UseBasicParsing "https://nodejs.org/dist/$env:NODE_VERSION/$zip" -OutFile $zip
+          $sums = (Invoke-WebRequest -UseBasicParsing "https://nodejs.org/dist/$env:NODE_VERSION/SHASUMS256.txt").Content
+          $want = ($sums -split "`n" | Where-Object { $_ -match " $([regex]::Escape($zip))$" }) -replace '\s.*$', ''
+          $have = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLower()
+          if (-not $want -or $want -ne $have) { throw "Node checksum mismatch: $have vs $want" }
+          Expand-Archive $zip -DestinationPath node-x
+          Move-Item "node-x\node-$env:NODE_VERSION-win-x64" node
+          Remove-Item -Recurse node-x, $zip
+          $env:npm_config_cache = Join-Path $env:RUNNER_TEMP 'npm-cache'
+          node\npm.cmd install --global --prefix node --no-fund --no-audit docx pptxgenjs exceljs pdf-lib
+          if ($LASTEXITCODE -ne 0) { throw 'npm install failed' }
+          $env:NODE_PATH = "$PWD\node\node_modules"
+          node\node.exe -e "require('docx'); require('pptxgenjs'); require('exceljs'); require('pdf-lib'); console.log('node packages load', process.version)"
+          if ($LASTEXITCODE -ne 0) { throw 'the Node packages do not load' }
+
+      - name: Keep the window's Rust build between runs
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~\.cargo\registry
+            ~\.cargo\git
+            deploy\desktop\target
+          key: openduet-exe-${{ hashFiles('deploy/desktop/Cargo.lock', 'deploy/desktop/src/**', 'deploy/desktop/ui/**', 'deploy/desktop/tauri.conf.json') }}
+          restore-keys: openduet-exe-
+
+      - name: Build OpenDuet.exe (the window)
+        run: |
+          rustup default stable
+          cargo build --release --locked --manifest-path deploy\desktop\Cargo.toml
+          if ($LASTEXITCODE -ne 0) { throw 'OpenDuet.exe did not build' }
+          Copy-Item deploy\desktop\target\release\openduet.exe OpenDuet.exe
+          "OpenDuet.exe is {0:N1} MB" -f ((Get-Item OpenDuet.exe).Length / 1MB)
 
       - name: Start the launcher and check the service answers
         timeout-minutes: 8
@@ -142,6 +206,37 @@ jobs:
           else { $env:OPENDUET_LOCAL_SHELL = "$PWD\bin\posix\usr\bin\sh.exe" }
           bun test apps/openduet/src/sandbox/adapters/local.test.ts apps/openduet/src/runtime/claude-code apps/openduet/src/api/claude-code.test.ts
 
+      - name: Open OpenDuet.exe, check it signs in, close it
+        timeout-minutes: 8
+        env:
+          OPENDUET_HOME: ${{ runner.temp }}\odexe
+        run: |
+          $p = Start-Process -FilePath .\OpenDuet.exe -PassThru
+          $ok = $false
+          for ($i = 0; $i -lt 60; $i++) {
+            Start-Sleep -Seconds 5
+            try {
+              $health = Invoke-RestMethod -Uri http://127.0.0.1:3101/api/health -TimeoutSec 5
+              if ($health.status -eq 'ok' -and (Select-String -Quiet 'OPENDUET_OPEN' "$env:OPENDUET_HOME\launcher.log")) { $ok = $true; break }
+            } catch { }
+            if ($p.HasExited) { break }
+          }
+          Write-Host '--- launcher.log ---'
+          Get-Content "$env:OPENDUET_HOME\launcher.log" -ErrorAction SilentlyContinue | Select-Object -Last 40
+          if (-not $ok) { if (-not $p.HasExited) { & taskkill /T /F /PID $p.Id | Out-Null }; throw 'OpenDuet.exe did not open the app' }
+          # The local account was made by the window's one-time sign-in, with no setup screen.
+          $setup = Invoke-RestMethod -Uri http://127.0.0.1:3101/api/setup
+          if ($setup.needed) { throw 'the window did not sign in: setup is still needed' }
+          # Closing the window stops the service and the database cleanly.
+          $null = $p.CloseMainWindow()
+          if (-not $p.WaitForExit(60000)) { & taskkill /T /F /PID $p.Id | Out-Null; throw 'OpenDuet.exe did not close' }
+          Start-Sleep -Seconds 2
+          if (Test-Path "$env:OPENDUET_HOME\pg\postmaster.pid") { throw 'the database was left running' }
+          $still = $true
+          try { $null = Invoke-RestMethod -Uri http://127.0.0.1:3101/api/health -TimeoutSec 3 } catch { $still = $false }
+          if ($still) { throw 'the service is still answering after the window closed' }
+          Write-Host 'stopped cleanly'
+
       - name: Check the engine runs code without Docker
         timeout-minutes: 10
         continue-on-error: true
@@ -167,13 +262,19 @@ jobs:
         run: |
           $out = 'OpenDuet-portable'
           New-Item -ItemType Directory -Force $out | Out-Null
-          foreach ($item in @('bin', 'python', 'hermes-src', 'node_modules', 'apps', 'packages', 'deploy', 'skills', 'package.json', 'bun.lock', 'tsconfig.json', 'tsconfig.base.json', 'bunfig.toml', 'LICENSE', 'NOTICE')) {
+          foreach ($item in @('bin', 'python', 'node', 'hermes-src', 'node_modules', 'apps', 'packages', 'deploy', 'skills', 'tools', 'package.json', 'bun.lock', 'tsconfig.json', 'tsconfig.base.json', 'bunfig.toml', 'LICENSE', 'NOTICE')) {
             Copy-Item -Recurse $item "$out\$item"
           }
+          Remove-Item -Recurse -Force "$out\deploy\desktop\target" -ErrorAction SilentlyContinue
+          Copy-Item OpenDuet.exe "$out\OpenDuet.exe"
           Copy-Item deploy\local\Start-OpenDuet.cmd "$out\Start-OpenDuet.cmd"
           Copy-Item deploy\local\README.md "$out\README.txt"
           Remove-Item -Recurse -Force "$out\hermes-src\.git\objects\pack" -ErrorAction SilentlyContinue
-          Compress-Archive -Path "$out\*" -DestinationPath OpenDuet-portable-windows.zip -CompressionLevel Optimal
+          Get-ChildItem -Recurse -Directory -Filter __pycache__ "$out\python" | Remove-Item -Recurse -Force
+          "{0:N0} MB unpacked" -f ((Get-ChildItem -Recurse -File $out | Measure-Object Length -Sum).Sum / 1MB)
+          7z a -tzip -mx=5 -bso0 -bsp0 OpenDuet-portable-windows.zip ".\$out\*"
+          if ($LASTEXITCODE -ne 0) { throw 'the zip was not made' }
+          "{0:N0} MB zipped" -f ((Get-Item OpenDuet-portable-windows.zip).Length / 1MB)
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:

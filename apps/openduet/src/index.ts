@@ -1730,6 +1730,9 @@ export async function bootstrap(
               command: configuredClaude(env),
               model: () =>
                 new ClaudeModelSetting(env.OPENDUET_WORK_DIR, env.OPENDUET_CLAUDE_MODEL).current(),
+              ...(env.OPENDUET_CLAUDE_TOOLS_NOTE
+                ? { toolsNote: env.OPENDUET_CLAUDE_TOOLS_NOTE }
+                : {}),
               permissionMode: env.OPENDUET_CLAUDE_PERMISSION_MODE,
               allowedTools: splitList(env.OPENDUET_CLAUDE_ALLOWED_TOOLS, /,/),
               addDirs: splitList(env.OPENDUET_CLAUDE_ADD_DIRS ?? '', /[;,]/),

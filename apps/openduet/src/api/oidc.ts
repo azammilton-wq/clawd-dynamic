@@ -42,7 +42,7 @@ import type { Database } from '../db/client.ts';
 import { oidcIdentity, oidcSpentState, owner, principal } from '../db/schema.ts';
 import type { Env } from '../env.ts';
 import { newId } from '../ids.ts';
-import { credentials, startSession } from './auth.ts';
+import { credentials, secureCookies, startSession } from './auth.ts';
 import { OIDC_PATHS, oidcConfigured, PASSWORD_SIGNIN_PATHS } from './oidc-paths.ts';
 
 export const OIDC_COOKIE = 'openduet_oidc';
@@ -320,7 +320,7 @@ export function mountOidc(app: Hono, deps: OidcDeps): void {
       }),
       {
         httpOnly: true,
-        secure: env.NODE_ENV === 'production',
+        secure: secureCookies(env),
         // The provider sends the browser back with a top-level GET, which carries a Lax cookie.
         sameSite: 'Lax',
         path: '/',

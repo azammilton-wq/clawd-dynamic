@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenDuet</title>
+<style>
+  :root { color-scheme: light dark; --bg:#faf9f5; --text:#3d3d3a; --heading:#141413; --muted:#696862; --line:#e8e6dc; --accent:#d97757; --soft:#f5f4ed; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#262624; --text:#d4d3cc; --heading:#faf9f5; --muted:#a3a29a; --line:#3d3d3a; --soft:#30302e; } }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--text); font: 15px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+         display: grid; place-items: center; }
+  main { width: min(440px, 86vw); text-align: center; }
+  img { width: 72px; height: auto; }
+  h1 { font: 500 28px/1.2 Georgia, "Times New Roman", serif; color: var(--heading); margin: 18px 0 6px; }
+  p { margin: 0; color: var(--muted); }
+  .bar { height: 3px; background: var(--line); border-radius: 3px; overflow: hidden; margin: 26px auto 14px; width: 220px; }
+  .bar::after { content: ""; display: block; height: 100%; width: 40%; background: var(--accent); border-radius: 3px;
+                animation: slide 1.4s ease-in-out infinite; }
+  @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+  #status { min-height: 1.5em; font-size: 13px; }
+  .failed .bar { display: none; }
+  pre { display: none; text-align: left; background: var(--soft); border: 1px solid var(--line); border-radius: 8px;
+        padding: 10px 12px; font: 12px/1.45 Consolas, monospace; white-space: pre-wrap; max-height: 40vh; overflow: auto; margin-top: 16px; }
+  .failed pre { display: block; }
+</style>
+</head>
+<body>
+<main id="box">
+  <img src="mark.svg" alt="">
+  <h1 id="title">Starting OpenDuet</h1>
+  <p>Everything runs on this PC. The first start takes a minute.</p>
+  <div class="bar"></div>
+  <p id="status">Getting ready</p>
+  <pre id="log"></pre>
+</main>
+<script>
+  // OpenDuet.exe calls these while the service starts.
+  window.odStatus = (text) => { document.getElementById('status').textContent = text; };
+  window.odFailed = (text, tail) => {
+    document.getElementById('box').classList.add('failed');
+    document.getElementById('title').textContent = "OpenDuet didn't start";
+    document.getElementById('status').textContent = text;
+    document.getElementById('log').textContent = tail || '';
+  };
+</script>
+</body>
+</html>

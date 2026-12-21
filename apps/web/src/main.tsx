@@ -7,6 +7,7 @@ import './design/base.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
+import { desktopSignIn } from './desktop-signin.ts';
 import { registerServiceWorker } from './experience/push.ts';
 import { installDiagnostics } from './feedback/diagnostics.ts';
 import { sampleMode } from './sample/mode.ts';
@@ -19,10 +20,13 @@ if (!root) throw new Error('index.html is missing #root');
 
 if (!sampleMode) registerServiceWorker();
 
-createRoot(root).render(
-  <StrictMode>
-    <SampleDay>
-      <App />
-    </SampleDay>
-  </StrictMode>,
+// The portable app's window signs in first, so the app starts signed in.
+void desktopSignIn().finally(() =>
+  createRoot(root).render(
+    <StrictMode>
+      <SampleDay>
+        <App />
+      </SampleDay>
+    </StrictMode>,
+  ),
 );

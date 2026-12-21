@@ -1319,6 +1319,16 @@ const variables = z.object({
    * checksum) and only that copy is used; nothing goes into the user profile.
    */
   OPENDUET_CLAUDE_INSTALL_DIR: unsetWhenBlank(z.string().min(1).max(400).optional()),
+  /**
+   * The portable launcher's key. Set, the launcher trades it for a one-time
+   * ticket that signs this PC's one person in, making the account on the first
+   * start, so the app needs no password. Leave unset on a shared server.
+   */
+  OPENDUET_DESKTOP_KEY: unsetWhenBlank(z.string().min(32).max(200).optional()),
+  /** The email the portable app's own account is made with. Nothing is sent to it. */
+  OPENDUET_DESKTOP_EMAIL: z.string().email().max(200).default('me@openduet.local'),
+  /** A line told to Claude Code about what this computer has for making files. */
+  OPENDUET_CLAUDE_TOOLS_NOTE: unsetWhenBlank(z.string().min(1).max(2000).optional()),
   /** A model for Claude Code (`sonnet`, `opus`, or a full id). Unset, Claude Code picks. */
   OPENDUET_CLAUDE_MODEL: unsetWhenBlank(z.string().min(1).max(100).optional()),
   /**

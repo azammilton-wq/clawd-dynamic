@@ -35,6 +35,8 @@ export type ClaudeCodeRuntimeOptions = {
   command?: string;
   /** The model, or how to read the one picked in Settings before each run. Unset, Claude Code's default. */
   model?: string | (() => string | undefined);
+  /** What this computer has for making files (bundled Python and Node packages), told to Claude. */
+  toolsNote?: string;
   permissionMode: string;
   allowedTools: readonly string[];
   addDirs?: readonly string[];
@@ -74,7 +76,11 @@ export const OPENDUET_TOOLS = ['mcp__openduet__show_mail', 'mcp__openduet__ask_c
 export const PERMISSION_PROMPT_TOOL = 'mcp__openduet__approve';
 
 /** Words for the model about where it runs; the rest of the prompt is OpenDuet's own. */
-export function engineNote(options: { bridge: boolean; servers: readonly string[] }): string {
+export function engineNote(options: {
+  bridge: boolean;
+  servers: readonly string[];
+  tools?: string;
+}): string {
   return [
     '# How you run',
     '',
@@ -83,6 +89,7 @@ export function engineNote(options: { bridge: boolean; servers: readonly string[
     'The files the person sent in this chat are in the uploads folder of your working folder, as they were sent: open and work on those. Where the prompt says to save an attachment with files.save_attachment, it is already in uploads.',
     "Your working folder is this chat's folder. Every file you create or change in it is shown to the person under your answer as a file they can open and download, so save what you make for them there (Excel, Word, PowerPoint, PDF, CSV, pictures) and do not paste a file's whole content into the answer.",
     'Use Markdown tables for tabular answers; the chat draws them as tables.',
+    ...(options.tools ? [options.tools] : []),
     ...(options.bridge
       ? [
           'When your answer includes an email, a draft for the person or a mail you read, show it with mcp__openduet__show_mail: the chat draws it as a mail block. It is display only; nothing is ever sent.',
@@ -102,7 +109,10 @@ export function engineNote(options: { bridge: boolean; servers: readonly string[
 
 export function renderClaudePrompt(
   bundle: AttemptBundle,
-  note: { bridge: boolean; servers: readonly string[] } = { bridge: false, servers: [] },
+  note: { bridge: boolean; servers: readonly string[]; tools?: string } = {
+    bridge: false,
+    servers: [],
+  },
 ): string {
   return [
     renderInstructions(bundle, { workspace: PROCESS_WORKSPACE }),
@@ -373,7 +383,13 @@ export class ClaudeCodeRuntimeAdapter implements RuntimeAdapter {
       child.once('close', (code) => resolve(code));
     });
     child.stdin?.on('error', () => {});
-    child.stdin?.end(renderClaudePrompt(bundle, { bridge: Boolean(bridge), servers }));
+    child.stdin?.end(
+      renderClaudePrompt(bundle, {
+        bridge: Boolean(bridge),
+        servers,
+        ...(this.options.toolsNote ? { tools: this.options.toolsNote } : {}),
+      }),
+    );
 
     let turn = 0;
     let lastMessage: string | undefined;

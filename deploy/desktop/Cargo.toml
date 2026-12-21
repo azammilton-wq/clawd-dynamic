@@ -1,0 +1,28 @@
+[package]
+name = "openduet"
+version = "0.1.0"
+edition = "2021"
+description = "OpenDuet's window: starts the portable service beside it and shows it."
+license = "Apache-2.0"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-single-instance = "2"
+open = "5"
+serde_json = "1"
+
+[features]
+# Without this Tauri would look for a dev server; the window's page is built in.
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

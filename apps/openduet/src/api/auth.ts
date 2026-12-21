@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { join } from 'node:path';
 import {
   ATTACHMENT_LIMITS,
@@ -151,6 +151,17 @@ const publicOwner = (row: typeof owner.$inferSelect): SessionOwner => ({
   created_at: row.createdAt.toISOString(),
 });
 
+/** How long a launcher's sign-in ticket stays good. */
+const DESKTOP_TICKET_MS = 2 * 60 * 1000;
+
+/**
+ * Cookies are marked Secure in production. The portable app (a desktop key is
+ * set) is only ever served on http://localhost, where some browsers drop a
+ * Secure cookie, so there they are not.
+ */
+export const secureCookies = (env: Env) =>
+  env.NODE_ENV === 'production' && !env.OPENDUET_DESKTOP_KEY;
+
 const tokenHash = (token: string) => createHash('sha256').update(token).digest('hex');
 
 function newSession(ownerId: string, principalId = ownerId, spaceId?: string, label?: string) {
@@ -174,7 +185,7 @@ const browserOf = (c: Context) => sessionLabel(c.req.header('User-Agent'));
 function sessionCookie(c: Context, token: string, env: Env) {
   setCookie(c, SESSION_COOKIE, token, {
     httpOnly: true,
-    secure: env.NODE_ENV === 'production',
+    secure: secureCookies(env),
     sameSite: 'Lax',
     path: '/',
     maxAge: SESSION_TTL_SECONDS,
@@ -375,7 +386,7 @@ export function mountAuth(
   const deviceCookie = (c: Context, email: string) =>
     setCookie(c, DEVICE_COOKIE, devices.issue(email), {
       httpOnly: true,
-      secure: env.NODE_ENV === 'production',
+      secure: secureCookies(env),
       sameSite: 'Strict',
       path: '/',
       maxAge: DEVICE_TTL_SECONDS,
@@ -447,6 +458,8 @@ export function mountAuth(
         [
           '/setup',
           '/login',
+          '/desktop/ticket',
+          '/desktop/signin',
           '/signin/magic-link',
           '/signin/magic-link/check',
           '/signin/magic-link/consume',
@@ -719,14 +732,37 @@ export function mountAuth(
         );
     }
     const passwordHash = await Bun.password.hash(input.password, { algorithm: 'argon2id' });
+    const made = await createFirstOwner(db, c, input.email, passwordHash);
+    if (!made) {
+      return c.json(
+        { error: { code: 'already_setup', message: 'The owner is already set up.' } },
+        409,
+      );
+    }
+    await setupThrottle.succeeded(source);
+    sessionCookie(c, made.token, env);
+    deviceCookie(c, made.owner.email);
+    return c.json({ owner: publicOwner(made.owner) }, 201);
+  });
+
+  /**
+   * The installation's first account with its Personal space, and a session
+   * for it, in one transaction. Null when another setup won the race.
+   */
+  async function createFirstOwner(
+    database: Database,
+    c: Context,
+    email: string,
+    passwordHash: string,
+  ) {
     const ownerId = newId(ID_PREFIXES.owner);
     const personalId = newId(ID_PREFIXES.space);
     const authenticated = newSession(ownerId, ownerId, undefined, browserOf(c));
-    const created = await db.transaction(async (tx) => {
+    const created = await database.transaction(async (tx) => {
       // ON CONFLICT also covers the singleton index, so concurrent setup has one winner.
       const [createdOwner] = await tx
         .insert(owner)
-        .values({ id: ownerId, email: input.email, passwordHash })
+        .values({ id: ownerId, email, passwordHash })
         .onConflictDoNothing()
         .returning();
       if (!createdOwner) return null;
@@ -742,18 +778,74 @@ export function mountAuth(
       await tx.insert(session).values(authenticated.row);
       return createdOwner;
     });
-    if (!created) {
-      return c.json(
-        { error: { code: 'already_setup', message: 'The owner is already set up.' } },
-        409,
-      );
-    }
-    await setupThrottle.succeeded(source);
+    if (!created) return null;
     c.set('createdSpaceId', personalId);
-    sessionCookie(c, authenticated.token, env);
-    deviceCookie(c, created.email);
-    return c.json({ owner: publicOwner(created) }, 201);
-  });
+    return { owner: created, token: authenticated.token };
+  }
+
+  /**
+   * The portable app signs its one person in without a password. The launcher
+   * holds OPENDUET_DESKTOP_KEY (kept in the data folder) and trades it here,
+   * server to server, for a ticket that works once within two minutes; the
+   * window it opens carries that ticket to /desktop/signin. On the first start
+   * that also makes the local account, so there is no setup screen.
+   */
+  const desktopKey = env.OPENDUET_DESKTOP_KEY;
+  if (desktopKey) {
+    const tickets = new Map<string, number>();
+    const keyHash = tokenHash(desktopKey);
+    app.post('/desktop/ticket', (c) => {
+      const offered = c.req.header('x-openduet-desktop') ?? '';
+      if (!timingSafeEqual(Buffer.from(tokenHash(offered)), Buffer.from(keyHash)))
+        return c.json({ error: { code: 'unauthorized', message: 'Not the launcher.' } }, 401);
+      const now = Date.now();
+      for (const [hash, expires] of tickets) if (expires <= now) tickets.delete(hash);
+      const ticket = randomBytes(32).toString('base64url');
+      tickets.set(tokenHash(ticket), now + DESKTOP_TICKET_MS);
+      return c.json({ ticket });
+    });
+    app.post('/desktop/signin', async (c) => {
+      if (!db)
+        return c.json(
+          { error: { code: 'database_unavailable', message: 'Configure Postgres.' } },
+          503,
+        );
+      const body = (await c.req.json().catch(() => null)) as { ticket?: unknown } | null;
+      const ticket = typeof body?.ticket === 'string' ? body.ticket : '';
+      const hash = tokenHash(ticket);
+      const expires = tickets.get(hash);
+      tickets.delete(hash);
+      if (!expires || expires <= Date.now())
+        return c.json(
+          {
+            error: {
+              code: 'invalid_ticket',
+              message: 'This sign-in has expired. Close OpenDuet and open it again.',
+            },
+          },
+          401,
+        );
+      const [installed] = await db.select().from(owner).limit(1);
+      if (!installed) {
+        // Nobody signs in with a password here: the hash is of a value nobody keeps.
+        const passwordHash = await Bun.password.hash(randomBytes(32).toString('hex'), {
+          algorithm: 'argon2id',
+        });
+        const made = await createFirstOwner(db, c, env.OPENDUET_DESKTOP_EMAIL, passwordHash);
+        if (made) {
+          sessionCookie(c, made.token, env);
+          return c.json({ owner: publicOwner(made.owner) }, 201);
+        }
+      }
+      const [account] = await db.select().from(owner).limit(1);
+      if (!account)
+        return c.json({ error: { code: 'unauthorized', message: 'Setup is required.' } }, 401);
+      const authenticated = newSession(account.id, account.id, undefined, browserOf(c));
+      await db.insert(session).values(authenticated.row);
+      sessionCookie(c, authenticated.token, env);
+      return c.json({ owner: publicOwner(account) });
+    });
+  }
 
   /**
    * Three limits stand in front of the password check, and each request pays
