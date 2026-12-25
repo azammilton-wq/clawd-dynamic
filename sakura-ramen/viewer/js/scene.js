@@ -7,13 +7,13 @@ import { GLOW, NOT_IN_PROXY } from './presets.js';
 
 // layer: 0 wood 1 stone 2 plaster 3 fabric 4 glaze 5 metal 6 brick 7 grunge 8 paper 9 organic
 const M = (layer, tex, bump, extra = {}) => ({ layer, tex, bump, ...extra });
-const WOOD = M(0, .9, .006), PINKSHEEN = [.5, .22, .28];
+const WOOD = M(0, .9, .014), PINKSHEEN = [.5, .22, .28];
 const MATS = {
   timber_dark: WOOD, timber_mid: WOOD, hinoki: M(0, .8, .002, { cc: .35, defs: ['DECALS'] }), sign_wood: M(0, .7, .005, { cc: .3 }), bamboo: M(0, 1.3, .003, { cc: .25 }), bark: M(9, 1.1, .035),
   stone_light: M(1, .8, .010, { wet: 1, defs: ['MIRROR', 'PAVING'] }), stone_warm: M(1, .8, .010, { wet: 1, defs: ['MIRROR', 'PAVING'] }), mortar: M(1, 1.2, .010, { wet: 1, defs: ['MIRROR', 'PAVING'] }), granite: M(1, 1.4, .004), rock: M(1, 1.1, .012), boulder: M(1, .8, .012), brick: M(6, 1, .03, { defs: ['BRICK'] }),
-  plaster: M(2, .7, .007, { defs: ['DECALS'] }), plaster_warm: M(2, .7, .006), kawara: M(4, 1.6, .003), kawara_cap: M(4, 1.6, .003), moss: M(9, 2.6, .022, { sheen: [.05, .08, .02] }), leaf: M(9, 3.2, .03, { sss: .5 }),
+  plaster: M(2, .7, .018, { defs: ['DECALS'] }), plaster_warm: M(2, .7, .006), kawara: M(4, 1.6, .010), kawara_cap: M(4, 1.6, .003), moss: M(9, 2.6, .022, { sheen: [.05, .08, .02] }), leaf: M(9, 3.2, .03, { sss: .5 }),
   noren: M(3, 3.2, .0014, { sheen: [.45, .16, .22], sss: .6, trans: .35, defs: ['CLOTH', 'NOREN'] }), noren_navy: M(3, 3.2, .0014, { sheen: [.16, .20, .40], sss: .6, trans: .35, defs: ['CLOTH', 'NOREN'] }), seat_red: M(3, 3.4, .001, { sheen: [.42, .12, .12], sss: .4 }),
-  steel: M(5, 1.2, .00008, { aniso: .85, rough: .30, metal: 1, defs: ['KITCHEN', 'LOCALCUBE'] }), iron: M(5, 1.5, .001, { rough: .5 }), chrome: M(5, 1, 0, { rough: .02, metal: 1, defs: ['MIRROR'] }), gold: M(5, 2, .0008, { metal: .9, rough: .33 }),
+  steel: M(5, 1.2, .00008, { aniso: .85, rough: .30, metal: 1, defs: ['KITCHEN', 'LOCALCUBE'] }), iron: M(5, 1.5, .001, { rough: .5 }), chrome: M(5, 1, 0, { rough: .02, metal: 1, defs: ['MIRROR'] }), gold: M(5, 2, .0008, { metal: .35, rough: .33 }),
   bowl_red: M(4, 1.5, .0002, { cc: 1, rough: .42 }), lacquer: M(4, 1.5, .0002, { cc: 1, rough: .4 }), glaze_blue: M(4, 1.2, .001, { cc: 1, rough: .4 }), celadon: M(4, 1.5, .0004, { cc: 1, rough: .4 }), sake_green: M(4, 1, .0002, { cc: 1, trans: .4 }), sake_white: M(4, 1, .0003, { cc: .8 }),
   broth: M(4, 3, .0004, { rough: .1, cc: 1 }), noodle: M(4, 4, .0003, { cc: .5, sss: .8 }), egg_white: M(4, 3, .0003, { cc: .5, sss: 1 }), yolk: M(4, 3, .0002, { cc: 1, sss: 1 }), chashu: M(9, 9, .0012, { cc: .5 }), nori: M(9, 9, .0010, {}), scallion: M(9, 9, .0004, { cc: .4, sss: .7 }),
   lantern_red: M(8, 2.2, .002, { trans: .6, defs: ['LANTERN'] }), lantern_pink: M(8, 2.2, .002, { trans: .6, defs: ['LANTERN'] }), shoji: M(8, 1.1, .0012, { trans: .5 }), shoji_pink: M(8, 1.1, .0012, { trans: .5 }), sign_lit: M(8, 1.1, .001),

@@ -10,10 +10,12 @@ const cv = $('canvas'), status = t => { $('#load').textContent = t; };
 let R, orbit, fly = null, view = 'Street', aper = .1, time = 0, last = 0, ema = 16, tune = 0;
 const pose = n => { const [p, t, w, a] = VIEWS[n], T = new THREE.Vector3(...t), d = new THREE.Vector3(...p).sub(T), need = w / 2 / (Math.tan(R.cam.fov * Math.PI / 360) * R.cam.aspect); if (d.length() < need) d.setLength(Math.min(need, 60)); return { p: T.clone().add(d), t: T, a }; };
 function go(n, jump) { const q = pose(n); orbit.maxDistance = Math.max(34, q.p.distanceTo(q.t)); view = n; if (jump || calm) { R.cam.position.copy(q.p); orbit.target.copy(q.t); aper = q.a; fly = null; R.reset = 1; R.expT = 9; R.shadowDirty = 3; } else fly = { p0: R.cam.position.clone(), t0: orbit.target.clone(), a0: aper, ...q, s: performance.now() }; mark(); }
+// Slide the picture aside so the open panel does not cover its subject
+function shift() { const w = innerWidth, h = innerHeight; if ($('#panel').hidden) R.cam.clearViewOffset(); else if (w > 760) R.cam.setViewOffset(w, h, 194, 0, w, h); else R.cam.setViewOffset(w, h, 0, h * .26, w, h); R.reset = 1; R.still = 0; }
 const mark = () => $$('#views button').forEach(b => b.setAttribute('aria-pressed', b.textContent === view));
 function setTime(i) { time = i; R.setPreset(i); $$('#time button').forEach((b, k) => b.setAttribute('aria-pressed', k === i)); document.documentElement.dataset.time = PRESETS[i].name; }
 function setFx(n, on) { R.setFx(n, on); const b = $(`#fx${n}`); if (b) { b.setAttribute('aria-checked', !!on); } const off = R.fx.slice(1).filter(x => !x).length; $('#count').textContent = off ? `${100 - off} of 100 on` : 'All 100 on'; }
-function size() { const w = innerWidth, h = innerHeight; R.size(w, h, test ? 1 : Math.min(devicePixelRatio, 1.75)); if (view) go(view, true); }
+function size() { const w = innerWidth, h = innerHeight; R.size(w, h, test ? 1 : Math.min(devicePixelRatio, 1.75)); shift(); if (view) go(view, true); }
 
 $('#views').innerHTML = NAV.map(v => `<button type="button" aria-pressed="false">${v}</button>`).join('');
 $('#time').innerHTML = PRESETS.map(p => `<button type="button" aria-pressed="false">${p.name}</button>`).join('');
@@ -29,7 +31,7 @@ async function start() {
   $$('.sw').forEach(b => b.onclick = () => flip(+b.dataset.n)); $$('.go').forEach(b => b.onclick = () => { const e = EFFECTS[b.dataset.n - 1]; if (time !== e[3]) setTime(e[3]); go(e[2]); $$('.row').forEach(r => r.classList.toggle('sel', r.contains(b))); });
   $('#all').onclick = () => EFFECTS.forEach((_, i) => setFx(i + 1, true)); $('#none').onclick = () => EFFECTS.forEach((_, i) => setFx(i + 1, false));
   $('#find').oninput = e => { const q = e.target.value.trim().toLowerCase(); $$('.row').forEach(r => r.hidden = !r.dataset.q.includes(q)); $$('#list section').forEach(s => s.hidden = ![...s.querySelectorAll('.row')].some(r => !r.hidden)); };
-  const open = o => { $('#panel').hidden = !o; $('#open').setAttribute('aria-expanded', o); if (o) $('#find').focus({ preventScroll: true }); else $('#open').focus(); }; $('#open').onclick = () => open($('#panel').hidden); $('#close').onclick = () => open(false); addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#panel').hidden) open(false); });
+  const open = o => { $('#panel').hidden = !o; document.body.classList.toggle('open', o); shift(); $('#open').setAttribute('aria-expanded', o); if (o) $('#find').focus({ preventScroll: true }); else $('#open').focus(); }; $('#open').onclick = () => open($('#panel').hidden); $('#close').onclick = () => open(false); addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#panel').hidden) open(false); });
   const frame = dt => { if (!test) orbit.update(); else R.cam.lookAt(orbit.target); R.render(dt, orbit.target, { focus: R.cam.position.distanceTo(orbit.target), aper }); };
   if (test) { window.shop = { R, go: n => go(n, true), setTime, setFx, frame, EFFECTS, VIEWS }; R.buildRays(); $('#load').remove(); document.documentElement.dataset.ready = 1; return; }
   let first = true; R.gl.setAnimationLoop(now => {

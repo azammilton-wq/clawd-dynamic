@@ -53,7 +53,7 @@ vec4 tri(vec3 p,vec3 n,float layer){
   vec3 w=pow(abs(n),vec3(6));w/=w.x+w.y+w.z;return texel(p.zy,layer)*w.x+texel(p.xz,layer)*w.y+texel(p.xy,layer)*w.z;}
 vec3 grainP(vec3 p){return uGrain==0?p.yxz:uGrain==2?p.xzy:p;} vec3 grainN(vec3 n){return uGrain==0?n.yxz:uGrain==2?n.xzy:n;}
 vec3 bumped(vec3 n,float h,float k){vec3 dx=dFdx(vP),dy=dFdy(vP);vec3 r1=cross(dy,n),r2=cross(n,dx);float d=dot(dx,r1);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(d)*n-k*g+n*1e-12);}
-float puddle(vec3 p){return smoothstep(.50,.60,fbm(vec3(p.xz*.62+4.3,1.7)));}
+float puddle(vec3 p){float n=fbm(vec3(p.xz*.62+4.3,1.7)),e=.10*(vn(vec3(p.xz*3.1,2.))-.5);float b=max(max(1.-length((p.xz-vec2(.7,2.75))/vec2(1.25,.62)),1.-length((p.xz-vec2(-2.2,3.1))/vec2(.95,.5))),1.-length((p.xz-vec2(2.5,3.3))/vec2(.8,.45)));return max(smoothstep(.44,.53,n),smoothstep(.02,.14,b+e*2.));}
 struct Mat{vec3 alb,N,Ng;float rough,metal,cc,wet,dirt,h,iri;};
 Mat surface(){
   Mat m; m.Ng=normalize(gl_FrontFacing?vN:-vN); m.N=m.Ng; m.alb=uAlb; m.rough=uRough; m.metal=ON(2)?uMetal:0.; m.cc=uCC*FX(6); m.wet=0.; m.dirt=0.;m.h=.5;m.iri=0.;
@@ -65,7 +65,7 @@ Mat surface(){
       vec4 t=texel(uv,6.); m.h=t.r; m.alb=mix(vec3(.34,.30,.27),uAlb*(.55+t.g),smoothstep(.25,.5,t.r)); if(!ON(1))m.alb=uAlb; m.rough=.9; if(ON(4))m.N=bumped(m.Ng,t.r,.035); m.dirt=t.a; m.alb*=ON(5)?mix(.45,1.,smoothstep(.1,.6,t.r)):1.; return m; } }
 #endif
   vec4 t=tri(p*ts,gn,float(uLayer)); m.h=t.r;
-  if(ON(1))m.alb*=mix(1.,.45+1.1*t.g,.85);
+  if(ON(1))m.alb*=mix(1.,.10+1.75*t.g,.9);
   if(ON(4))m.N=bumped(m.N,t.r,uBump);
   if(ON(71)){float d=tri(p*ts*9.,gn,float(uLayer)).r;m.N=bumped(m.N,d,uBump*.13);m.rough*=.88+.24*d;}
   if(ON(80)){float g=tri(p*.7+3.,gn,7.).a;m.dirt=smoothstep(.52,.85,g);m.rough=mix(m.rough,min(m.rough+.35,1.),m.dirt*.8);m.alb*=1.-.28*m.dirt;}
@@ -135,7 +135,7 @@ void direct(inout Lit o,Mat m,vec3 L,vec3 E){ // E is light arriving on a surfac
   if(ON(87)){vec3 th=normalize(gT+.0*N),tv=gB;float a=dot(th,H),b=dot(tv,H);float wv=step(.5,fract((floor(vP.x*420.)+floor(vP.y*420.))*.5));float s=mix(exp(-a*a*22.),exp(-b*b*22.),wv);o.s+=E*nl*m.alb*s*.10;}
 #endif
 #ifdef SKIN
-  if(ON(88)){vec3 r=vec3(1.,.36,.25)*.5;vec3 c=sat3((nlr+r)/((1.+r)*(1.+r)));o.d+=E*gDif/PI*c;float bk=pow(sat(dot(gV,-normalize(L+N*.35))),3.);o.d+=E*vec3(.95,.22,.13)*bk*.55;}else o.d+=E*dif*w;
+  if(ON(88)){vec3 r=vec3(1.,.36,.25)*.5;vec3 c=sat3((nlr+r)/((1.+r)*(1.+r)));o.d+=E*gDif/PI*c;float bk=pow(sat(dot(gV,-normalize(L+N*.35))),3.);o.d+=E*vec3(.95,.22,.13)*bk*1.3;}else o.d+=E*dif*w;
 #elif defined(FUR)
   if(ON(86)){vec3 T=normalize(vN*.55+vec3(0,-.8,-.3)+.12*(h13(floor(vL*620.))-.5));float tl=dot(T,L),th=dot(T,H);float kd2=sqrt(max(1.-tl*tl,0.))*sat(nlr*.6+.45);float s1=pow(sqrt(max(1.-sq(th+.10),0.)),70.),s2=pow(sqrt(max(1.-sq(th-.08),0.)),18.);o.d+=E*gDif/PI*kd2;o.s+=E*sat(nlr+.3)*(s1*.10+s2*.16*m.alb);}else o.d+=E*dif*w;
 #else

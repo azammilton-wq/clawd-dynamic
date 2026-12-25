@@ -100,16 +100,16 @@ void main(){vec2 q=uv-.5;float r2=dot(q,q);vec2 u=uv;if(ON(57))u=.5+q*(1.+.055*r
   if(ON(66)){float l=lum(b3)*ex/.20;ex*=clamp(pow(max(l,.02),-.30),.62,1.7);}
   vec3 gl=b1*.5+b2*.5;c=mix(c,gl,.055);
   vec3 hi=max(b1*ex-.85,0.);if(ON(58))c+=(max(b1*ex-.6,0.)*vec3(1.,.16,.03)*.16+max(b2*ex-.45,0.)*vec3(1.,.13,.03)*.16)/ex;
-  if(ON(59)){float d=smoothstep(.60,.80,fbm(vec3(uv*vec2(uRes.x/uRes.y,1.)*7.,2.)))*.7;vec2 g=uv*vec2(uRes.x/uRes.y,1.)*11.;vec2 id=floor(g);float s=smoothstep(.34,.10,length(fract(g)-.5-.3*(vec2(h12(id),h12(id+9.))-.5)))*step(.72,h12(id+3.));c+=(d*.35+s*.6)*max((b2+b3)*ex-1.1,0.)*.16/ex;}
+  if(ON(59)){float d=smoothstep(.60,.80,fbm(vec3(uv*vec2(uRes.x/uRes.y,1.)*7.,2.)))*.7;vec2 g=uv*vec2(uRes.x/uRes.y,1.)*11.;vec2 id=floor(g);float s=smoothstep(.34,.10,length(fract(g)-.5-.3*(vec2(h12(id),h12(id+9.))-.5)))*step(.72,h12(id+3.));c+=(d*.35+s*.6)*max((b2+b3)*ex-(uPreset==2?.55:1.5),0.)*.30/ex;}
   if(ON(55)){vec3 s=vec3(0);for(int i=-14;i<=14;i++){float f=float(i)/14.;s+=max(textureLod(uB0,u+vec2(f*.30,0),0.).rgb*ex-2.2,0.)*exp(-f*f*5.);}c+=min(s/29.,vec3(1.5))*vec3(.25,.50,1.)*.55/ex;}
   if(ON(54)){vec2 g=vec2(.5)-(u-.5);vec3 f=vec3(0);for(int i=0;i<4;i++){float k=float(i)*.42-.55;vec2 p=.5+(g-.5)*k*2.;f+=max(texture(uB1,p).rgb*ex-1.3,0.)*mix(vec3(1.,.6,.4),vec3(.4,.7,1.),float(i)/3.)*smoothstep(.7,.1,length(p-.5));}
-    if(uSunVis>0.){vec2 s=(uv-uSunUv)*vec2(uRes.x/uRes.y,1.);float l=length(s),a=atan(s.y,s.x);f+=uSunVis*(vec3(1.,.72,.45)*(.05/(l*l*18.+.05))*(.7+.3*sin(a*12.)));}c+=f*.10/ex;}
+    if(uSunVis>0.){vec2 s=(uv-uSunUv)*vec2(uRes.x/uRes.y,1.);float l=length(s),a=atan(s.y,s.x);f+=uSunVis*(vec3(1.,.72,.45)*(.05/(l*l*18.+.05))*(.7+.3*sin(a*12.)));}c+=f*(uPreset==2?.05:.10)/ex;}
   c*=ex;if(ON(69))c*=uWB;
   if(ON(67))c=ON(100)?aces(c*1.65):c/(1.+c)*1.25;else c=ON(100)?mat3(1.2,-.08,-.04,-.14,1.14,-.10,-.06,-.06,1.14)*c*1.05:c;
   c=sat3(c);
   if(ON(64)){vec3 li=vec3(.004,.001,.010),ga=vec3(1.03,1.,1.02),gn=vec3(1.03,1.01,1.);c=pow(sat3(c*gn+li*(1.-c)),1./ga);}
   c=enc(c);float l=lum(c);
-  if(ON(63))c=mix(c,c*mix(vec3(.86,.93,1.16),vec3(1.07,1.,.93),smoothstep(.15,.75,l)),.75);
+  if(ON(63))c=mix(c,c*mix(vec3(.86,.93,1.16),vec3(1.045,1.,.965),smoothstep(.15,.75,l)),.75);
   if(ON(68)){float k=lum(c);vec3 bl=mix(2.*c*k,1.-2.*(1.-c)*(1.-k),step(.5,k));c=mix(c,mix(vec3(k),bl,.75),.13);}
   if(ON(62))c=texture(uLut,sat3(c)*32./33.+.5/33.).rgb;
   if(ON(56))c*=1.-.34*smoothstep(.18,.78,length(q*vec2(1.05,.95)));
