@@ -1,0 +1,209 @@
+# Sakura ramen shop. Z-up, metres, street front faces -Y.
+# Building: x -3.5..3.5, y -0.5..3.7. Cherry tree on the right at x = 5.
+units("m")
+pi2 = 2 * pi
+
+# ---------- ground ----------
+_plan = rect2d(12.2, 9.0, at=(1.05, 0), r=0.5)
+plinth = extrude2d(_plan, -0.55, -0.08) | mat("plinth_wood", color=(0.20, 0.12, 0.08), roughness=0.55) | group("site")
+ground = extrude2d(rect2d(12.0, 8.8, at=(1.05, 0), r=0.42), -0.085, 0.0) | mat("mortar", color=(0.36, 0.35, 0.36), roughness=0.95) | group("site")
+_paver = box(0.72, 0.42, 0.05, z0=0) | bevel(top_rim, 0.015)
+paver_a = inst(_paver | mat("stone_light", color=(0.60, 0.58, 0.57), roughness=0.9), at=[(-4.35 + i * 0.76 + (j % 2) * 0.38, -4.02 + j * 0.46, 0) for j in range(6) for i in range(15 - j % 2) if (i * 7 + j * 5) % 3 != 0], group="site", name="paver_a")
+paver_b = inst(_paver | mat("stone_warm", color=(0.50, 0.47, 0.46), roughness=0.9), at=[(-4.35 + i * 0.76 + (j % 2) * 0.38, -4.02 + j * 0.46, 0) for j in range(6) for i in range(15 - j % 2) if (i * 7 + j * 5) % 3 == 0], group="site", name="paver_b")
+moss = extrude2d(fillet2d([(3.95, -1.15, 0.35), (6.75, -1.15, 0.7), (6.75, 4.05, 0.4), (3.95, 4.05, 0.3)], segs=8), 0, 0.13) | bevel(top_rim, 0.05, segs=2) | mat("moss", color=(0.30, 0.42, 0.18), roughness=1.0) | group("site")
+_rock = icosphere(0.2, subdiv=2) | deform("noise", amount=0.05, scale=4.0, seed=4) | scale(1.2, 0.9, 0.75)
+edge_rocks = inst(_rock | flat() | mat("rock", color=(0.42, 0.42, 0.43), roughness=0.95), at=[(4.0 + i * 0.4, -1.2 + 0.06 * sin(i * 2.3), 0.07) for i in range(7)] + [(3.93, -0.8 + i * 0.42, 0.06) for i in range(11)], rot=[(0, 0, i * 67) for i in range(18)], group="site", name="edge_rocks")
+
+# ---------- ground floor ----------
+floor = box(7.3, 4.5, 0.16, at=(0, 1.6, 0.08)) | bevel(top_rim, 0.02) | mat("granite", color=(0.44, 0.44, 0.46), roughness=0.85) | group("shop/lower")
+step = box(2.3, 0.45, 0.09, at=(2.3, -0.86, 0.045)) | bevel(top_rim, 0.02) | mat("granite", color=(0.44, 0.44, 0.46), roughness=0.85) | group("shop/lower")
+wall_back = box(7.0, 0.14, 3.2, at=(0, 3.63, 1.76)) | mat("plaster_warm", color=(0.80, 0.68, 0.50), roughness=0.92) | group("shop/lower")
+wall_left = box(0.14, 4.06, 3.2, at=(-3.43, 1.55, 1.76)) | cut(box(1, 1.7, 0.95, at=(-3.43, 1.6, 1.85))) | mat("plaster", color=(0.88, 0.83, 0.74), roughness=0.92) | group("shop/lower")
+wall_right = box(0.14, 4.06, 3.2, at=(3.43, 1.55, 1.76)) | cut(box(1, 1.7, 0.95, at=(3.43, 1.6, 1.85))) | mat("plaster", color=(0.88, 0.83, 0.74), roughness=0.92) | group("shop/lower")
+side_glow = union([box(0.03, 1.7, 0.95, at=(s * 3.43, 1.6, 1.85)) for s in [-1, 1]]) | mat("shoji", color=(1.0, 0.86, 0.62), roughness=0.8, emissive=(0.85, 0.52, 0.22)) | group("shop/lower")
+_bar = box(0.04, 0.035, 0.97)
+side_bars = inst(_bar | mat("timber_dark", color=(0.17, 0.095, 0.06), roughness=0.6), at=[(s * 3.485, 0.8 + i * 0.16, 1.85) for s in [-1, 1] for i in range(11)], group="shop/lower", name="side_bars")
+side_frame = union([box(0.1, 1.86, 0.08, at=(s * 3.5, 1.6, z)) for s in [-1, 1] for z in [1.35, 2.35]]) | mat("timber_dark", color=(0.17, 0.095, 0.06), roughness=0.6) | group("shop/lower")
+ceiling = box(6.9, 4.2, 0.1, at=(0, 1.6, 3.30)) | mat("timber_mid", color=(0.36, 0.21, 0.12), roughness=0.6) | group("shop/lower")
+side_wains = union([box(0.05, 4.1, 0.95, at=(s * 3.52, 1.6, 0.635)) for s in [-1, 1]]) | mat("timber_mid", color=(0.36, 0.21, 0.12), roughness=0.6) | group("shop/lower")
+
+_post = box(0.18, 0.18, 3.2, z0=0.16) | bevel(vertical, 0.015)
+posts = inst(_post | mat("timber_dark", color=(0.17, 0.095, 0.06), roughness=0.6), at=[(-3.46, -0.46, 0), (1.1, -0.46, 0), (3.46, -0.46, 0), (-3.46, 3.62, 0), (3.46, 3.62, 0)], group="shop/lower", name="posts")
+lintel = box(7.3, 0.2, 0.2, at=(0, -0.47, 2.50)) | bevel(all, 0.012) | mat("timber_dark", color=(0.17, 0.095, 0.06), roughness=0.6) | group("shop/lower")
+_tb = box(0.035, 0.04, 0.72)
+transom = inst(_tb | mat("timber_mid", color=(0.36, 0.21, 0.12), roughness=0.6), at=[(-3.28 + i * 0.12, -0.46, 2.96) for i in range(56)], group="shop/lower", name="transom")
+transom_glow = box(6.8, 0.03, 0.72, at=(0, -0.38, 2.96)) | mat("shoji", color=(1.0, 0.86, 0.62), roughness=0.8, emissive=(0.85, 0.52, 0.22)) | group("shop/lower")
+
+# service counter, open to the street
+_slat = box(0.09, 0.05, 0.86)
+counter_slats = inst(_slat | bevel(vertical, 0.01) | mat("timber_mid", color=(0.36, 0.21, 0.12), roughness=0.6), at=[(-3.30 + i * 0.125, -0.52, 0.60) for i in range(35)], group="shop/counter", name="counter_slats")
+counter_back = box(4.4, 0.05, 0.9, at=(-1.18, -0.44, 0.61)) | mat("timber_dark", color=(0.17, 0.095, 0.06), roughness=0.6) | group("shop/counter")
+counter_top = box(4.42, 0.68, 0.08, at=(-1.18, -0.62, 1.09)) | bevel(all, 0.02, segs=2) | mat("hinoki", color=(0.74, 0.52, 0.30), roughness=0.42) | group("shop/counter")
+_leg = tube([(0.13, 0.13, 0.03), (0.09, 0.09, 0.62)], r=0.022)
+stool_legs = inst((_leg | radial(4)) | add(torus(0.145, 0.014, segs=20, rings=8, at=(0, 0, 0.27))) | mat("iron", color=(0.10, 0.10, 0.11), metallic=0.8, roughness=0.45), at=[(-2.85 + i * 0.84, -1.42, 0.05) for i in range(5)], group="shop/stools", name="stool_legs")
+_seat = cyl(0.19, 0.08, segs=28, z0=0.60) | bevel(outer_rim, 0.02, segs=2)
+stool_seats = inst(_seat | mat("seat_red", color=(0.62, 0.10, 0.10), roughness=0.55), at=[(-2.85 + i * 0.84, -1.42, 0.05) for i in range(5)], group="shop/stools", name="stool_seats")
+
+# sliding shoji doors
+_dw = 1.1
+_df = box(_dw, 0.05, 2.18) | cut(box(_dw - 0.16, 1, 1.32, at=(0, 0, 0.32))) 
+_dh = [box(_dw - 0.1, 0.03, 0.028, at=(0, 0, -0.34 + k * 0.33)) for k in range(1, 4)]
+_dv = [box(0.028, 0.03, 1.4, at=(-0.235 + k * 0.235, 0, 0.32)) for k in range(3)]
+door_frames = inst(_df | add(_dh) | add(_dv) | mat("timber_mid", color=(0.36, 0.21, 0.12), roughness=0.6), at=[(1.76, -0.44, 1.28), (2.80, -0.50, 1.28)], group="shop/door", name="door_frames")
+door_paper = union([box(0.98, 0.012, 1.36, at=(1.76, -0.425, 1.60)), box(0.98, 0.012, 1.36, at=(2.80, -0.485, 1.60))]) | mat("shoji", color=(1.0, 0.86, 0.62), roughness=0.8, emissive=(0.85, 0.52, 0.22)) | group("shop/door")
+door_pull = union([cyl(0.045, 0.02, axis=y, at=(2.22, -0.47, 1.1)), cyl(0.045, 0.02, axis=y, at=(2.36, -0.53, 1.1))]) | mat("iron", color=(0.10, 0.10, 0.11), metallic=0.8, roughness=0.45) | group("shop/door")
+
+# ---------- kitchen ----------
+kitchen = box(4.3, 0.7, 0.9, at=(-1.2, 1.7, 0.61)) | mat("steel", color=(0.62, 0.64, 0.66), metallic=0.85, roughness=0.32) | group("shop/kitchen")
+_pot = revolve([(0, 0), (0.25, 0), (0.27, 0.03), (0.27, 0.46), (0.29, 0.47), (0.29, 0.49), (0.25, 0.49), (0.25, 0.40), (0, 0.40)], segs=32)
+pots = inst(_pot | mat("steel", color=(0.62, 0.64, 0.66), metallic=0.85, roughness=0.32), at=[(-2.7, 1.7, 1.06), (-2.05, 1.7, 1.06), (-0.2, 1.7, 1.06)], group="shop/kitchen", name="pots")
+shelves = union([box(4.6, 0.32, 0.05, at=(-1.0, 3.38, z)) for z in [1.45, 1.95, 2.45]]) | mat("hinoki", color=(0.74, 0.52, 0.30), roughness=0.42) | group("shop/kitchen")
+_bottle = revolve([(0, 0), (0.06, 0), (0.06, 0.22), (0.025, 0.29), (0.025, 0.36), (0, 0.36)], segs=16)
+bottles_a = inst(_bottle | mat("sake_green", color=(0.10, 0.30, 0.18), roughness=0.15), at=[(-3.1 + i * 0.2, 3.38, 1.975) for i in range(22) if i % 3 != 1], group="shop/kitchen", name="bottles_a")
+bottles_b = inst(_bottle | mat("sake_white", color=(0.90, 0.86, 0.80), roughness=0.3), at=[(-3.1 + i * 0.2, 3.38, 1.975) for i in range(22) if i % 3 == 1], group="shop/kitchen", name="bottles_b")
+_stack = revolve([(0, 0), (0.06, 0), (0.13, 0.08), (0.12, 0.085), (0.12, 0.10), (0.135, 0.14), (0.12, 0.145), (0.12, 0.16), (0.135, 0.20), (0, 0.20)], segs=20)
+bowl_stacks = inst(_stack | mat("bowl_red", color=(0.66, 0.09, 0.08), roughness=0.25), at=[(-3.05 + i * 0.36, 3.38, 1.475) for i in range(12)], group="shop/kitchen", name="bowl_stacks")
+_shade = revolve([(0.03, 0.20), (0.05, 0.20), (0.21, 0.02), (0.21, 0), (0.19, 0), (0.03, 0.17)], segs=28)
+pendants = inst(_shade | mat("iron", color=(0.10, 0.10, 0.11), metallic=0.8, roughness=0.45), at=[(-2.7 + i * 1.0, 0.35, 2.55) for i in range(4)], group="shop/kitchen", name="pendants")
+pendant_cord = inst(cyl(0.008, 0.55, segs=8, z0=0.18) | mat("iron", color=(0.10, 0.10, 0.11), metallic=0.8, roughness=0.45), at=[(-2.7 + i * 1.0, 0.35, 2.55) for i in range(4)], group="shop/kitchen", name="pendant_cord")
+bulbs = inst(sphere(0.07, segs=16, rings=10) | mat("bulb", color=(1.0, 0.9, 0.7), emissive=(1.0, 0.75, 0.4)), at=[(-2.7 + i * 1.0, 0.35, 2.58) for i in range(4)], group="shop/kitchen", name="bulbs")
+
+# ---------- ramen bowls on the counter ----------
+def bowls() = [(-2.85, -0.70, 1.13), (-1.17, -0.70, 1.13), (0.51, -0.70, 1.13)]
+_bowl = revolve([(0, 0), (0.075, 0), (0.075, 0.02), (0.125, 0.045), (0.165, 0.10), (0.175, 0.135), (0.165, 0.137), (0.153, 0.10), (0.115, 0.055), (0, 0.04)], segs=40)
+ramen_bowl = inst(_bowl | mat("bowl_red", color=(0.66, 0.09, 0.08), roughness=0.25), at=bowls(), group="ramen", name="ramen_bowl")
+ramen_broth = inst(cyl(0.153, 0.012, segs=40, z0=0.100) | mat("broth", color=(0.72, 0.36, 0.10), roughness=0.12), at=bowls(), group="ramen", name="ramen_broth")
+_noodle = [torus(0.030 + 0.013 * k, 0.0065, segs=28, rings=8, at=(-0.035 + 0.008 * (k % 3), -0.045 + 0.007 * (k % 2), 0.113 + 0.002 * (k % 3))) for k in range(5)]
+ramen_noodles = inst(union(_noodle) | mat("noodle", color=(0.95, 0.78, 0.40), roughness=0.5), at=bowls(), group="ramen", name="ramen_noodles")
+_egg = sphere(0.036, segs=20, rings=12) | scale(1.25, 1, 0.7)
+ramen_egg = inst(_egg | cut(box(1, 1, 1, z0=0.004)) | mat("egg_white", color=(0.97, 0.94, 0.88), roughness=0.4), at=[(x + 0.075, y - 0.05, z + 0.122) for (x, y, z) in bowls()], group="ramen", name="ramen_egg")
+ramen_yolk = inst(cyl(0.021, 0.006, segs=20) | mat("yolk", color=(0.98, 0.55, 0.08), roughness=0.3), at=[(x + 0.075, y - 0.05, z + 0.128) for (x, y, z) in bowls()], group="ramen", name="ramen_yolk")
+_nar = [((0.036 + 0.004 * cos(10 * pi2 * i / 60)) * cos(pi2 * i / 60), (0.036 + 0.004 * cos(10 * pi2 * i / 60)) * sin(pi2 * i / 60)) for i in range(60)]
+ramen_naruto = inst(extrude2d(_nar, 0, 0.012) | mat("naruto", color=(0.98, 0.95, 0.93), roughness=0.5), at=[(x + 0.055, y + 0.045, z + 0.114) for (x, y, z) in bowls()], group="ramen", name="ramen_naruto")
+ramen_swirl = inst(tube([(0.0045 * k / 3 * cos(k * 0.62), 0.0045 * k / 3 * sin(k * 0.62), 0) for k in range(1, 18)], r=0.003) | mat("naruto_pink", color=(0.93, 0.32, 0.48), roughness=0.5), at=[(x + 0.055, y + 0.045, z + 0.127) for (x, y, z) in bowls()], group="ramen", name="ramen_swirl")
+ramen_nori = inst(box(0.085, 0.006, 0.12) | rot(-14, 0, 18) | mat("nori", color=(0.04, 0.09, 0.05), roughness=0.7), at=[(x - 0.05, y + 0.105, z + 0.155) for (x, y, z) in bowls()], group="ramen", name="ramen_nori")
+ramen_chashu = inst(cyl(0.043, 0.012, segs=24) | rot(10, 8, 0) | mat("chashu", color=(0.62, 0.32, 0.22), roughness=0.5), at=[(x - 0.02, y + 0.055, z + 0.122) for (x, y, z) in bowls()], group="ramen", name="ramen_chashu")
+ramen_scallion = inst(pipe(0.009, 0.005, 0.008, segs=10) | mat("scallion", color=(0.36, 0.66, 0.20), roughness=0.5), at=[(x + 0.018 * cos(k * 2.4) * sqrt(k) - 0.02, y - 0.02 + 0.018 * sin(k * 2.4) * sqrt(k), z + 0.128) for (x, y, z) in bowls() for k in range(1, 9)], group="ramen", name="ramen_scallion")
+chopsticks = inst(union([tube([(-0.13, 0.008 * s, 0), (0.13, 0.005 * s, 0)], r=0.0045) for s in [-1, 1]]) | mat("lacquer", color=(0.10, 0.03, 0.03), roughness=0.25), at=[(x, y - 0.21, z + 0.006) for (x, y, z) in bowls()], group="ramen", name="chopsticks")
+
+# ---------- noren curtains ----------
+_nw = 1.02
+def wave(x, z) = 0.035 * sin(x * 7.5 + 0.6) * (2.32 - z)
+def panel(x0, w, zb) = sheet([[(x0 + w * i / 10, -0.70 + wave(x0 + w * i / 10, 2.32 - (2.32 - zb) * j / 6) * 1.4, 2.32 - (2.32 - zb) * j / 6) for i in range(11)] for j in range(7)], t=0.012)
+noren_counter = union([panel(-3.30 + k * 1.07, _nw, 1.62) for k in range(4)]) | mat("noren", color=(0.70, 0.13, 0.25), roughness=0.95, double_sided=true) | smooth() | group("shop/noren")
+noren_door = union([panel(1.28 + k * 0.70, 0.66, 1.72) for k in range(3)]) | mat("noren_navy", color=(0.10, 0.13, 0.27), roughness=0.95, double_sided=true) | smooth() | group("shop/noren")
+noren_rod = union([cyl(0.02, 4.5, axis=x, at=(-1.17, -0.70, 2.335)), cyl(0.02, 2.2, axis=x, at=(2.31, -0.70, 2.335))]) | mat("bamboo", color=(0.70, 0.58, 0.30), roughness=0.5) | group("shop/noren")
+
+# ---------- lower eave roof: stepped courses plus round cap tiles ----------
+tile = 0
+def ez(s) = 3.62 - 0.80 * (1 - (1 - s) ** 1.4 if s < 1 else 1)
+def ey(s) = 0.12 - 1.82 * s
+_en = 9
+_etop = [(ey((i + k) / _en), ez((i + k) / _en) + (0.035 if k == 1 else 0)) for i in range(_en) for k in [0, 1]]
+_ebot = [(ey(1), ez(1) - 0.07), (0.12, 3.44)]
+eave_tiles = extrude2d(_etop + _ebot, -3.95, 3.95, plane="yz") | mat("kawara", color=(0.115, 0.14, 0.19), roughness=0.42, metallic=0.15) | group("shop/eave")
+_erib = tube([(0, ey(i / 10), ez(i / 10) + 0.03) for i in range(11)], r=0.052)
+eave_ribs = inst(_erib | mat("kawara", color=(0.115, 0.14, 0.19), roughness=0.42, metallic=0.15), at=[(-3.9 + i * 0.26, 0, 0) for i in range(31)], group="shop/eave", name="eave_ribs")
+eave_caps = inst(cyl(0.068, 0.05, segs=20, axis=y) | mat("kawara_cap", color=(0.20, 0.235, 0.30), roughness=0.35, metallic=0.2), at=[(-3.9 + i * 0.26, ey(1), ez(1) + 0.03) for i in range(31)], group="shop/eave", name="eave_caps")
+eave_fascia = box(7.85, 0.05, 0.11, at=(0, -1.64, 2.70)) | mat("timber_dark", color=(0.17, 0.095, 0.06), roughness=0.6) | group("shop/eave")
+_raf = tube([(0, 0.0, 3.36), (0, -1.62, 2.70)], r=0.035)
+eave_rafters = inst(_raf | mat("timber_mid", color=(0.36, 0.21, 0.12), roughness=0.6), at=[(-3.75 + i * 0.5, 0, 0) for i in range(16)], group="shop/eave", name="eave_rafters")
+
+# ---------- upper floor ----------
+upper_walls = box(6.7, 3.4, 2.35, at=(0, 1.88, 4.45)) | mat("plaster", color=(0.88, 0.83, 0.74), roughness=0.92) | group("shop/upper")
+_uv = box(0.15, 0.10, 2.35)
+upper_posts = inst(_uv | mat("timber_dark", color=(0.17, 0.095, 0.06), roughness=0.6), at=[(x, y, 4.45) for y in [0.16, 3.60] for x in [-3.29, -1.0, 1.0, 3.29]], group="shop/upper", name="upper_posts")
+upper_beams = union([box(6.86, 0.10, 0.13, at=(0, y, z)) for y in [0.15, 3.61] for z in [4.02, 5.15, 5.58]]) | add([box(0.10, 3.5, 0.13, at=(s * 3.36, 1.88, z)) for s in [-1, 1] for z in [4.02, 5.15]]) | add([box(0.10, 0.13, 2.3, at=(s * 3.36, y, 4.45)) for s in [-1, 1] for y in [0.9, 1.88, 2.86]]) | mat("timber_dark", color=(0.17, 0.095, 0.06), roughness=0.6) | group("shop/upper")
+window_glow = union([box(1.9, 0.04, 0.98, at=(s * 2.14, 0.165, 4.585)) for s in [-1, 1]]) | mat("shoji", color=(1.0, 0.86, 0.62), roughness=0.8, emissive=(0.85, 0.52, 0.22)) | group("shop/upper")
+_ub = box(0.045, 0.05, 1.0)
+window_bars = inst(_ub | mat("timber_mid", color=(0.36, 0.21, 0.12), roughness=0.6), at=[(s * 2.14 - 0.9 + i * 0.15, 0.12, 4.585) for s in [-1, 1] for i in range(13)], group="shop/upper", name="window_bars")
+window_rails = union([box(1.95, 0.035, 0.04, at=(s * 2.14, 0.125, z)) for s in [-1, 1] for z in [4.42, 4.75]]) | mat("timber_mid", color=(0.36, 0.21, 0.12), roughness=0.6) | group("shop/upper")
+
+# round window with a five petal lattice
+round_glow = cyl(0.50, 0.05, segs=56, axis=y, at=(0, 0.16, 4.585)) | mat("shoji_pink", color=(1.0, 0.72, 0.74), roughness=0.8, emissive=(0.80, 0.34, 0.34)) | group("shop/upper")
+round_ring = torus(0.50, 0.045, segs=56, rings=12) | rot(90, 0, 0) | move(0, 0.12, 4.585) | mat("timber_dark", color=(0.17, 0.095, 0.06), roughness=0.6) | group("shop/upper")
+def petal(a) = tube([(0.24 * sin(pi * t / 12) * 0.62 * cos(a) - (0.46 * t / 12) * sin(a), 0.12, 4.585 + 0.24 * sin(pi * t / 12) * 0.62 * sin(a) + (0.46 * t / 12) * cos(a)) for t in range(13)], r=0.013)
+def petal2(a) = tube([(-0.24 * sin(pi * t / 12) * 0.62 * cos(a) - (0.46 * t / 12) * sin(a), 0.12, 4.585 - 0.24 * sin(pi * t / 12) * 0.62 * sin(a) + (0.46 * t / 12) * cos(a)) for t in range(13)], r=0.013)
+round_lat = [petal(pi2 * k / 5) for k in range(5)] + [petal2(pi2 * k / 5) for k in range(5)]
+round_petals = union(round_lat) | mat("timber_dark", color=(0.17, 0.095, 0.06), roughness=0.6) | group("shop/upper")
+
+# ---------- main roof ----------
+def rz(s) = 7.45 - 2.0 * (1 - (1 - s) ** 1.55 if s < 1 else 1)
+_rn = 15
+_rf = [(1.88 - 2.95 * (i + k) / _rn, rz((i + k) / _rn) + (0.035 if k == 1 else 0)) for i in range(_rn) for k in [0, 1]]
+_rb = [(1.88 - 2.95 * i / _rn, rz(i / _rn) - 0.13) for i in range(_rn, -1, -1)]
+_half = extrude2d(_rf + _rb, -4.15, 4.15, plane="yz")
+roof_front = _half | mat("kawara", color=(0.115, 0.14, 0.19), roughness=0.42, metallic=0.15) | group("shop/roof")
+roof_back = _half | rot(0, 0, 180) | move(0, 3.76, 0) | mat("kawara", color=(0.115, 0.14, 0.19), roughness=0.42, metallic=0.15) | group("shop/roof")
+_rrib = tube([(0, 1.88 - 2.95 * i / 14, rz(i / 14) + 0.03) for i in range(15)], r=0.055)
+roof_ribs = inst(_rrib | mat("kawara", color=(0.115, 0.14, 0.19), roughness=0.42, metallic=0.15), at=[(-4.05 + i * 0.27, 0, 0) for i in range(31)], group="shop/roof", name="roof_ribs")
+roof_ribs_b = inst(_rrib | rot(0, 0, 180) | move(0, 3.76, 0) | mat("kawara", color=(0.115, 0.14, 0.19), roughness=0.42, metallic=0.15), at=[(-4.05 + i * 0.27, 0, 0) for i in range(31)], group="shop/roof", name="roof_ribs_b")
+roof_caps = inst(cyl(0.072, 0.05, segs=20, axis=y) | mat("kawara_cap", color=(0.20, 0.235, 0.30), roughness=0.35, metallic=0.2), at=[(-4.05 + i * 0.27, y, rz(1) + 0.03) for y in [-1.07, 4.83] for i in range(31)], group="shop/roof", name="roof_caps")
+_ridge = extrude2d(fillet2d([(-0.17, 0, 0.02), (0.17, 0, 0.02), (0.13, 0.30, 0.02), (0.15, 0.34, 0.02), (0, 0.44, 0.08), (-0.15, 0.34, 0.02), (-0.13, 0.30, 0.02)], segs=4), -4.2, 4.2, plane="yz")
+roof_ridge = _ridge | move(0, 1.88, 7.38) | mat("kawara_cap", color=(0.20, 0.235, 0.30), roughness=0.35, metallic=0.2) | group("shop/roof")
+_oni = extrude2d(fillet2d([(-0.30, -0.12, 0.06), (0.30, -0.12, 0.06), (0.24, 0.30, 0.08), (0.34, 0.62, 0.03), (0.10, 0.50, 0.05), (0, 0.68, 0.05), (-0.10, 0.50, 0.05), (-0.34, 0.62, 0.03), (-0.24, 0.30, 0.08)], segs=5), -0.07, 0.07, plane="yz")
+roof_oni = inst(_oni | mat("kawara_cap", color=(0.20, 0.235, 0.30), roughness=0.35, metallic=0.2), at=[(-4.22, 1.88, 7.38), (4.22, 1.88, 7.38)], group="shop/roof", name="roof_oni")
+_gt = [(1.88 - 2.95 * i / 12, rz(i / 12) - 0.12) for i in range(8, -1, -1)] + [(1.88 + 2.95 * i / 12, rz(i / 12) - 0.12) for i in range(1, 9)]
+gables = union([extrude2d(_gt, x - 0.05, x + 0.05, plane="yz") for x in [-3.30, 3.30]]) | mat("plaster", color=(0.88, 0.83, 0.74), roughness=0.92) | group("shop/roof")
+_bg = [(1.88 - 2.95 * i / 14, rz(i / 14) - 0.10) for i in range(15)] + [(1.88 - 2.95 * i / 14, rz(i / 14) - 0.34) for i in range(14, -1, -1)]
+_barge = extrude2d(_bg, -0.04, 0.04, plane="yz")
+barge = inst(_barge | add(_barge | rot(0, 0, 180) | move(0, 3.76, 0)) | mat("timber_dark", color=(0.17, 0.095, 0.06), roughness=0.6), at=[(-4.10, 0, 0), (4.10, 0, 0)], group="shop/roof", name="barge")
+gable_beams = union([box(0.12, 3.3, 0.14, at=(s * 3.33, 1.88, 5.95)) for s in [-1, 1]]) | add([box(0.12, 0.14, 1.2, at=(s * 3.33, 1.88, 6.5)) for s in [-1, 1]]) | mat("timber_dark", color=(0.17, 0.095, 0.06), roughness=0.6) | group("shop/roof")
+_rr = tube([(0, 0.2, 5.62), (0, -1.0, 5.36)], r=0.04)
+roof_rafters = inst(_rr | mat("timber_mid", color=(0.36, 0.21, 0.12), roughness=0.6), at=[(-3.9 + i * 0.3, 0, 0) for i in range(27)], group="shop/roof", name="roof_rafters")
+
+# ---------- signs ----------
+sign_board = box(4.3, 0.10, 0.86, at=(0, -0.92, 3.80)) | bevel(all, 0.02) | mat("sign_wood", color=(0.42, 0.24, 0.12), roughness=0.5) | group("shop/sign")
+sign_frame = box(4.5, 0.14, 1.06, at=(0, -0.92, 3.80)) | cut(box(4.26, 1, 0.82, at=(0, -0.92, 3.80))) | bevel(sharp, 0.012) | mat("timber_dark", color=(0.17, 0.095, 0.06), roughness=0.6) | group("shop/sign")
+sign_struts = union([tube([(x, -0.88, 3.95), (x, 0.12, 3.95)], r=0.025) for x in [-1.9, 1.9]]) | mat("iron", color=(0.10, 0.10, 0.11), metallic=0.8, roughness=0.45) | group("shop/sign")
+open_board = box(0.50, 0.16, 1.54, at=(-3.68, -0.10, 4.40)) | bevel(all, 0.025, segs=2) | mat("sign_lit", color=(1.0, 0.93, 0.82), roughness=0.6, emissive=(0.55, 0.42, 0.30)) | group("shop/sign")
+open_frame = box(0.58, 0.20, 1.62, at=(-3.68, -0.10, 4.40)) | cut(box(0.47, 1, 1.51, at=(-3.68, -0.10, 4.40))) | mat("seat_red", color=(0.62, 0.10, 0.10), roughness=0.55) | group("shop/sign")
+
+# ---------- paper lanterns ----------
+_lb = [(0.12 + 0.17 * sqrt(sin(pi * (0.08 + 0.84 * i / 24))) + (0.007 if i % 2 == 0 else -0.004), -0.36 + 0.72 * i / 24) for i in range(25)]
+_lan = revolve([(0, -0.36)] + _lb + [(0, 0.36)], segs=36)
+_lcap = [cyl(0.15, 0.06, segs=28, at=(0, 0, 0.385)), cyl(0.15, 0.06, segs=28, at=(0, 0, -0.385)), cyl(0.012, 0.36, segs=8, z0=0.38)]
+lanterns = inst(_lan | mat("lantern_red", color=(0.86, 0.13, 0.10), roughness=0.75, emissive=(0.52, 0.055, 0.03)), at=[(-3.68, -1.36, 2.12), (1.08, -1.36, 2.12), (3.70, -1.36, 2.12)], group="shop/lanterns", name="lanterns")
+lantern_caps = inst(union(_lcap) | mat("timber_dark", color=(0.17, 0.095, 0.06), roughness=0.6), at=[(-3.68, -1.36, 2.12), (1.08, -1.36, 2.12), (3.70, -1.36, 2.12)], group="shop/lanterns", name="lantern_caps")
+
+# string of small lanterns from the shop to the tree
+def lx(t) = 3.95 + 2.45 * t
+def lz(t) = 3.15 - 1.1 * t * (1 - t) + 0.05 * t
+string_cord = tube([(lx(i / 16), -1.55, lz(i / 16)) for i in range(17)], r=0.010) | mat("iron", color=(0.10, 0.10, 0.11), metallic=0.8, roughness=0.45) | group("garden/string")
+string_pole = cyl(0.045, 3.25, segs=16, at=(6.42, -1.55, 1.62)) | mat("bamboo", color=(0.70, 0.58, 0.30), roughness=0.5) | group("garden/string")
+_sl = sphere(0.12, segs=20, rings=14) | scale(1, 1, 1.15)
+string_lights = inst(_sl | mat("lantern_pink", color=(1.0, 0.66, 0.70), roughness=0.75, emissive=(0.72, 0.28, 0.30)), at=[(lx((i + 0.7) / 5.4), -1.55, lz((i + 0.7) / 5.4) - 0.16) for i in range(5)], group="garden/string", name="string_lights")
+
+# ---------- street props ----------
+# menu board
+_af = box(0.72, 0.045, 1.15) | cut(box(0.60, 1, 0.98, at=(0, 0, 0.02)))
+menu_frame = _af | rot(-9, 0, 0) | move(3.55, -2.35, 0.62) | add(_af | rot(9, 0, 0) | move(3.55, -2.17, 0.62)) | mat("timber_mid", color=(0.36, 0.21, 0.12), roughness=0.6) | group("street/menu")
+menu_panel = box(0.62, 0.02, 1.0, at=(0, 0, 0.02)) | rot(-9, 0, 0) | move(3.55, -2.35, 0.62) | mat("chalkboard", color=(0.055, 0.075, 0.07), roughness=0.9) | group("street/menu")
+# sake barrels
+_barrel = revolve([(0, 0), (0.27, 0), (0.31, 0.14), (0.32, 0.30), (0.31, 0.46), (0.27, 0.60), (0.24, 0.60), (0.24, 0.57), (0, 0.57)], segs=32)
+barrels = inst(_barrel | mat("straw", color=(0.90, 0.83, 0.68), roughness=0.95), at=[(-4.35, 0.15, 0), (-4.35, 0.85, 0), (-4.35, 0.50, 0.60)], group="street/barrels", name="barrels")
+_rope = [torus(0.318, 0.018, segs=32, rings=8, at=(0, 0, z)) for z in [0.16, 0.44]]
+barrel_rope = inst(union(_rope) | mat("rope", color=(0.62, 0.45, 0.22), roughness=0.95), at=[(-4.35, 0.15, 0), (-4.35, 0.85, 0), (-4.35, 0.50, 0.60)], group="street/barrels", name="barrel_rope")
+# bench under the tree
+bench = box(1.7, 0.55, 0.07, at=(5.15, -2.0, 0.47)) | bevel(all, 0.012) | add([box(0.08, 0.46, 0.44, at=(5.15 + s * 0.68, -2.0, 0.23)) for s in [-1, 1]]) | mat("timber_mid", color=(0.36, 0.21, 0.12), roughness=0.6) | group("garden/bench")
+bench_cloth = box(1.15, 0.60, 0.02, at=(5.15, -2.0, 0.512)) | add([box(1.15, 0.018, 0.24, at=(5.15, -2.0 + s * 0.292, 0.40)) for s in [-1, 1]]) | mat("seat_red", color=(0.62, 0.10, 0.10), roughness=0.55) | group("garden/bench")
+_cup = revolve([(0, 0), (0.035, 0), (0.045, 0.09), (0.038, 0.09), (0.030, 0.07), (0, 0.07)], segs=20)
+tea_cups = inst(_cup | mat("celadon", color=(0.50, 0.66, 0.58), roughness=0.25), at=[(4.85, -2.02, 0.522), (5.0, -1.92, 0.522)], group="garden/bench", name="tea_cups")
+dango_plate = cyl(0.12, 0.015, segs=28, at=(5.42, -2.0, 0.53)) | mat("naruto", color=(0.98, 0.95, 0.93), roughness=0.5) | group("garden/bench")
+dango_a = inst(sphere(0.026, segs=16, rings=10) | mat("naruto_pink", color=(0.93, 0.32, 0.48), roughness=0.5), at=[(5.37, -2.03, 0.563), (5.37, -1.96, 0.563)], group="garden/bench", name="dango_a")
+dango_b = inst(sphere(0.026, segs=16, rings=10) | mat("naruto", color=(0.98, 0.95, 0.93), roughness=0.5), at=[(5.42, -2.03, 0.563), (5.42, -1.96, 0.563)], group="garden/bench", name="dango_b")
+dango_c = inst(sphere(0.026, segs=16, rings=10) | mat("scallion", color=(0.36, 0.66, 0.20), roughness=0.5), at=[(5.47, -2.03, 0.563), (5.47, -1.96, 0.563)], group="garden/bench", name="dango_c")
+# stone lantern
+_toro = revolve([(0, 0), (0.27, 0), (0.27, 0.10), (0.13, 0.16), (0.10, 0.22), (0.10, 0.62), (0.13, 0.68), (0.25, 0.76), (0.25, 0.82), (0, 0.82)], segs=6)
+_thead = cyl(0.20, 0.30, segs=6, z0=0.80) | cut([box(0.17, 1, 0.19, at=(0, 0, 0.95)) | rot(0, 0, k * 60) for k in range(3)])
+_troof = revolve([(0, 1.09), (0.38, 1.09), (0.40, 1.13), (0.20, 1.27), (0.08, 1.33), (0.09, 1.40), (0.05, 1.47), (0, 1.52)], segs=6)
+toro = union([_toro, _thead, _troof]) | move(6.25, -0.55, 0.11) | mat("rock", color=(0.42, 0.42, 0.43), roughness=0.95) | flat() | group("garden/toro")
+toro_light = cyl(0.10, 0.22, segs=16, at=(6.25, -0.55, 1.05)) | mat("bulb", color=(1.0, 0.9, 0.7), emissive=(1.0, 0.75, 0.4)) | group("garden/toro")
+# bamboo fence
+_bam = cyl(0.05, 1.5, segs=14, z0=0) | add([torus(0.05, 0.008, segs=14, rings=6, at=(0, 0, z)) for z in [0.35, 0.8, 1.25]])
+fence = inst(_bam | mat("bamboo", color=(0.70, 0.58, 0.30), roughness=0.5), at=[(3.95 + i * 0.108, 4.12, 0.02) for i in range(27)] + [(6.83, 4.05 - i * 0.108, 0.02) for i in range(1, 32)], group="garden/fence", name="fence")
+fence_rails = union([cyl(0.028, 2.9, axis=x, at=(5.40, 4.04, z)) for z in [0.5, 1.15]]) | add([cyl(0.028, 3.4, axis=y, at=(6.75, 2.36, z)) for z in [0.5, 1.15]]) | mat("rope", color=(0.62, 0.45, 0.22), roughness=0.95) | group("garden/fence")
+# clipped shrubs and pots
+_shrub = icosphere(0.34, subdiv=3) | deform("noise", amount=0.10, scale=5.0, octaves=3, seed=9) | scale(1.1, 1, 0.8)
+shrubs = inst(_shrub | mat("leaf", color=(0.16, 0.32, 0.13), roughness=0.95), at=[(4.4, 3.4, 0.30), (5.1, 3.55, 0.28), (5.9, 3.3, 0.30), (6.3, 1.9, 0.28), (4.45, -0.5, 0.24), (-4.40, 2.6, 0.5), (-4.40, 1.8, 0.5)], rot=[(0, 0, k * 53) for k in range(7)], group="garden/shrubs", name="shrubs")
+planters = inst(box(0.62, 0.62, 0.36, z0=0) | bevel(vertical, 0.03) | mat("glaze_blue", color=(0.10, 0.18, 0.34), roughness=0.25), at=[(-4.40, 2.6, 0), (-4.40, 1.8, 0)], group="garden/shrubs", name="planters")
