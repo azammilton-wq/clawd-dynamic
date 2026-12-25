@@ -4,15 +4,16 @@ units("m")
 pi2 = 2 * pi
 
 # ---------- ground ----------
-_plan = rect2d(12.2, 9.0, at=(1.05, 0), r=0.5)
-plinth = extrude2d(_plan, -0.55, -0.08) | mat("plinth_wood", color=(0.20, 0.12, 0.08), roughness=0.55) | group("site")
-ground = extrude2d(rect2d(12.0, 8.8, at=(1.05, 0), r=0.42), -0.085, 0.0) | mat("mortar", color=(0.36, 0.35, 0.36), roughness=0.95) | group("site")
+_plan = rect2d(15.8, 9.0, at=(2.85, 0), r=0.5)
+_pond = cyl(1, 1.4, segs=56) | scale(1.62, 1.92, 1) | move(8.5, 0.4, 0)
+plinth = extrude2d(_plan, -0.75, -0.08) | cut(_pond | move(0, 0, 0.18)) | mat("brick", color=(0.44, 0.20, 0.15), roughness=0.55) | group("site")
+ground = extrude2d(rect2d(15.6, 8.8, at=(2.85, 0), r=0.42), -0.085, 0.0) | cut(_pond) | mat("mortar", color=(0.36, 0.35, 0.36), roughness=0.95) | group("site")
 _paver = box(0.72, 0.42, 0.05, z0=0) | bevel(top_rim, 0.015)
-paver_a = inst(_paver | mat("stone_light", color=(0.60, 0.58, 0.57), roughness=0.9), at=[(-4.35 + i * 0.76 + (j % 2) * 0.38, -4.02 + j * 0.46, 0) for j in range(6) for i in range(15 - j % 2) if (i * 7 + j * 5) % 3 != 0], group="site", name="paver_a")
-paver_b = inst(_paver | mat("stone_warm", color=(0.50, 0.47, 0.46), roughness=0.9), at=[(-4.35 + i * 0.76 + (j % 2) * 0.38, -4.02 + j * 0.46, 0) for j in range(6) for i in range(15 - j % 2) if (i * 7 + j * 5) % 3 == 0], group="site", name="paver_b")
-moss = extrude2d(fillet2d([(3.95, -1.15, 0.35), (6.75, -1.15, 0.7), (6.75, 4.05, 0.4), (3.95, 4.05, 0.3)], segs=8), 0, 0.13) | bevel(top_rim, 0.05, segs=2) | mat("moss", color=(0.30, 0.42, 0.18), roughness=1.0) | group("site")
+paver_a = inst(_paver | mat("stone_light", color=(0.60, 0.58, 0.57), roughness=0.9), at=[(-4.35 + i * 0.76 + (j % 2) * 0.38, -4.02 + j * 0.46, 0) for j in range(6) for i in range(20 - j % 2) if (i * 7 + j * 5) % 3 != 0], group="site", name="paver_a")
+paver_b = inst(_paver | mat("stone_warm", color=(0.50, 0.47, 0.46), roughness=0.9), at=[(-4.35 + i * 0.76 + (j % 2) * 0.38, -4.02 + j * 0.46, 0) for j in range(6) for i in range(20 - j % 2) if (i * 7 + j * 5) % 3 == 0], group="site", name="paver_b")
+moss = extrude2d(fillet2d([(3.95, -1.15, 0.35), (10.35, -1.75, 0.7), (10.35, 4.05, 0.4), (3.95, 4.05, 0.3)], segs=8), 0, 0.13) | bevel(top_rim, 0.05, segs=2) | cut(_pond) | mat("moss", color=(0.30, 0.42, 0.18), roughness=1.0) | group("site")
 _rock = icosphere(0.2, subdiv=2) | deform("noise", amount=0.05, scale=4.0, seed=4) | scale(1.2, 0.9, 0.75)
-edge_rocks = inst(_rock | flat() | mat("rock", color=(0.42, 0.42, 0.43), roughness=0.95), at=[(4.0 + i * 0.4, -1.2 + 0.06 * sin(i * 2.3), 0.07) for i in range(7)] + [(3.93, -0.8 + i * 0.42, 0.06) for i in range(11)], rot=[(0, 0, i * 67) for i in range(18)], group="site", name="edge_rocks")
+edge_rocks = inst(_rock | flat() | mat("rock", color=(0.42, 0.42, 0.43), roughness=0.95), at=[(4.0 + i * 0.52, -1.2 - 0.094 * i * 0.52 + 0.07 * sin(i * 2.3), 0.05) for i in range(12)] + [(3.93, -0.8 + i * 0.42, 0.06) for i in range(11)] + [(8.5 + 1.72 * cos(0.6 + i * 0.262), 0.4 + 2.02 * sin(0.6 + i * 0.262), 0.12) for i in range(17)], rot=[(0, 0, i * 67) for i in range(40)], scale=[(0.75 + 0.45 * h, 0.75 + 0.45 * h, 0.75 + 0.45 * h) for h in [abs(sin(i * 12.9)) for i in range(40)]], group="site", name="edge_rocks")
 
 # ---------- ground floor ----------
 floor = box(7.3, 4.5, 0.16, at=(0, 1.6, 0.08)) | bevel(top_rim, 0.02) | mat("granite", color=(0.44, 0.44, 0.46), roughness=0.85) | group("shop/lower")
@@ -201,8 +202,8 @@ toro = union([_toro, _thead, _troof]) | move(6.25, -0.55, 0.11) | mat("rock", co
 toro_light = cyl(0.10, 0.22, segs=16, at=(6.25, -0.55, 1.05)) | mat("bulb", color=(1.0, 0.9, 0.7), emissive=(1.0, 0.75, 0.4)) | group("garden/toro")
 # bamboo fence
 _bam = cyl(0.05, 1.5, segs=14, z0=0) | add([torus(0.05, 0.008, segs=14, rings=6, at=(0, 0, z)) for z in [0.35, 0.8, 1.25]])
-fence = inst(_bam | mat("bamboo", color=(0.70, 0.58, 0.30), roughness=0.5), at=[(3.95 + i * 0.108, 4.12, 0.02) for i in range(27)] + [(6.83, 4.05 - i * 0.108, 0.02) for i in range(1, 32)], group="garden/fence", name="fence")
-fence_rails = union([cyl(0.028, 2.9, axis=x, at=(5.40, 4.04, z)) for z in [0.5, 1.15]]) | add([cyl(0.028, 3.4, axis=y, at=(6.75, 2.36, z)) for z in [0.5, 1.15]]) | mat("rope", color=(0.62, 0.45, 0.22), roughness=0.95) | group("garden/fence")
+fence = inst(_bam | mat("bamboo", color=(0.70, 0.58, 0.30), roughness=0.5), at=[(3.95 + i * 0.108, 4.12, 0.02) for i in range(60)] + [(10.43, 4.05 - i * 0.108, 0.02) for i in range(1, 32)], group="garden/fence", name="fence")
+fence_rails = union([cyl(0.028, 6.5, axis=x, at=(7.20, 4.04, z)) for z in [0.5, 1.15]]) | add([cyl(0.028, 3.4, axis=y, at=(10.35, 2.36, z)) for z in [0.5, 1.15]]) | mat("rope", color=(0.62, 0.45, 0.22), roughness=0.95) | group("garden/fence")
 # clipped shrubs and pots
 _shrub = icosphere(0.34, subdiv=3) | deform("noise", amount=0.10, scale=5.0, octaves=3, seed=9) | scale(1.1, 1, 0.8)
 shrubs = inst(_shrub | mat("leaf", color=(0.16, 0.32, 0.13), roughness=0.95), at=[(4.4, 3.4, 0.30), (5.1, 3.55, 0.28), (5.9, 3.3, 0.30), (6.3, 1.9, 0.28), (4.45, -0.5, 0.24), (-4.40, 2.6, 0.5), (-4.40, 1.8, 0.5)], rot=[(0, 0, k * 53) for k in range(7)], group="garden/shrubs", name="shrubs")

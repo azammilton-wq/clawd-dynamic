@@ -1,12 +1,22 @@
 # Sakura ramen shop (桜らーめん)
 
-A two-storey Japanese ramen shop under a cherry tree, modelled in [Sculta](https://github.com/wrong-nebula/sculta).
+A two-storey Japanese ramen shop under a cherry tree, modelled in [Sculta](https://github.com/wrong-nebula/sculta) and shown in a custom WebGL 2 renderer with 100 lighting, material, camera and film effects. Each effect has its own switch in the viewer.
 
-- `src/shop.sculta`: the building, kitchen, ramen bowls, signs and street props. Edit dimensions and colours here. Units are metres.
+## Files
+
+- `src/shop.sculta`: the building, kitchen, bowls, signs and site. Units are metres.
+- `src/props.sculta`: cat, lucky cat statue, glassware, wind chime, pinwheel, mirror ball, koi.
 - `src/gen.mjs`: generates the brush lettering and the cherry tree.
-- `build.sh`: rebuilds `viewer/shop.glb`. Needs Node 18+ and `npm i -g sculta-3d@0.5.1`.
-- `viewer/index.html`: the 3D viewer. Serve the folder over HTTP, for example `npx serve viewer`.
-- `preview-evening.png`, `preview-day.png`: stills from the viewer.
+- `src/bake.mjs`: path-traces bounced light into `viewer/probes.bin` for day, sunset and evening.
+- `src/sharp.sh`: exports the bevelled parts without bevels, for the bevel switch.
+- `build.sh`: runs all of the above. Needs Node 18+ and `npm i -g sculta-3d@0.5.1`.
+- `viewer/`: the page. Serve it over HTTP, for example `npx serve viewer`.
 
-`viewer/shop.glb` opens in Blender and most other 3D software. The lettering uses the Yuji Syuku font (SIL Open Font License 1.1).
+In `viewer/js`, `effects.js` lists the 100 effects and camera views, `presets.js` holds the sun, sky and lamps, `scene.js` sets up materials, `renderer.js` runs the frame, and the `glsl-*.js` files hold the shaders. In a shader, `ON(24)` tests whether effect 24 is switched on.
+
+Run `build.sh` again after changing lamps, sun or sky in `presets.js`, because the baked light depends on them.
 Each `inst()` call in a Sculta scene needs its own `name=`, otherwise later calls replace earlier ones.
+
+## Credits
+
+Lettering: Yuji Syuku (SIL Open Font License 1.1). Sky photographs: Poly Haven (CC0), resized by `@pmndrs/assets`. Libraries: three.js and three-mesh-bvh (MIT), loaded from jsDelivr.

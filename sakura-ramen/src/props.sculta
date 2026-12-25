@@ -1,0 +1,51 @@
+# Props that give the lighting effects something to act on.
+
+# ---------- cat on the bench (fur, skin, eyes) ----------
+def catp(m) = m | rot(0, 0, 14) | move(5.74, -2.02, 0.522)
+_cb = sphere(0.125, segs=32, rings=20) | scale(0.92, 1.05, 1.12) | move(0, 0.05, 0.125)
+_cc = sphere(0.09, segs=28, rings=18) | scale(0.95, 0.9, 1.25) | move(0, -0.035, 0.19)
+_ch = sphere(0.082, segs=32, rings=20) | scale(1.08, 0.95, 0.92) | move(0, -0.075, 0.335)
+_cm = sphere(0.032, segs=20, rings=12) | scale(1.25, 0.9, 0.8) | move(0, -0.142, 0.315)
+_cl = union([sphere(0.034, segs=20, rings=12) | scale(0.9, 1.5, 0.75) | move(s * 0.048, -0.115, 0.024) for s in [-1, 1]])
+_cf = union([cyl(0.026, 0.16, segs=16, at=(s * 0.046, -0.09, 0.10)) for s in [-1, 1]])
+_ct = sweep(circle2d(0.030, segs=14), bezier([(0.06, 0.15, 0.04), (0.24, 0.16, 0.02), (0.26, -0.06, 0.03), (0.12, -0.14, 0.035)], segs=20), scale_end=0.7, cap="round")
+_ce = union([cone(0.034, 0.005, 0.066, segs=20) | scale(1, 0.5, 1) | rot(0, s * 16, 0) | move(s * 0.050, -0.068, 0.420) for s in [-1, 1]])
+cat_fur = catp(_cb | smooth_add(_cc, 0.05) | smooth_add(_ch, 0.025) | smooth_add(_cm, 0.02) | smooth_add(_cf, 0.02) | smooth_add(_cl, 0.02) | smooth_add(_ct, 0.02) | smooth_add(_ce, 0.012)) | mat("cat_fur", color=(0.93, 0.62, 0.34), roughness=0.8) | smooth(80) | group("cat")
+cat_skin = catp(union([cone(0.022, 0.003, 0.048, segs=20) | scale(1, 0.4, 1) | rot(0, s * 16, 0) | move(s * 0.050, -0.083, 0.417) for s in [-1, 1]]) | add(sphere(0.0095, segs=16, rings=10) | scale(1.3, 0.8, 0.85) | move(0, -0.176, 0.326))) | mat("cat_skin", color=(0.95, 0.58, 0.55), roughness=0.45) | smooth(80) | group("cat")
+cat_eyes = catp(union([sphere(0.0175, segs=28, rings=18, at=(s * 0.034, -0.142, 0.350)) for s in [-1, 1]])) | mat("cat_eye", color=(0.45, 0.62, 0.18), roughness=0.05) | smooth(80) | group("cat")
+_wh = [tube([(s * 0.020, -0.165, 0.316 - k * 0.004), (s * 0.062, -0.172, 0.322 - k * 0.011), (s * 0.100, -0.160, 0.318 - k * 0.018)], r=0.0007) for s in [-1, 1] for k in range(3)]
+cat_whiskers = catp(union(_wh)) | mat("whisker", color=(0.98, 0.97, 0.95), roughness=0.4) | group("cat")
+
+# ---------- lucky cat statue on the counter (cel shaded) ----------
+def luckp(m) = m | move(0.86, -0.60, 1.13)
+_lb = sphere(0.075, segs=32, rings=20) | scale(1, 0.9, 1.05) | move(0, 0, 0.07)
+_lh = sphere(0.062, segs=32, rings=20) | scale(1.12, 0.95, 0.92) | move(0, -0.006, 0.182)
+_le = [cone(0.022, 0.003, 0.036, segs=16, at=(s * 0.040, -0.004, 0.244)) | rot(0, 0, 0) for s in [-1, 1]]
+_la = union([sphere(0.022, segs=20, rings=12) | move(0.076, -0.02, 0.235), cyl(0.017, 0.11, segs=16, at=(0.074, -0.014, 0.17)), sphere(0.024, segs=20, rings=12, at=(-0.05, -0.055, 0.08)), sphere(0.024, segs=16, rings=10, at=(-0.032, -0.062, 0.012)), sphere(0.024, segs=16, rings=10, at=(0.032, -0.062, 0.012))])
+lucky_body = luckp(union([_lb, _lh, _la]) | add(_le) | cut(box(1, 1, 1, at=(0, 0, -0.5)))) | mat("toon_white", color=(0.98, 0.95, 0.90), roughness=0.4) | smooth(60) | group("lucky")
+lucky_red = luckp(torus(0.050, 0.010, segs=36, rings=12, at=(0, -0.002, 0.134)) | add([cone(0.014, 0.002, 0.024, segs=16, at=(s * 0.040, -0.013, 0.243)) for s in [-1, 1]])) | mat("toon_red", color=(0.84, 0.10, 0.10), roughness=0.4) | smooth(60) | group("lucky")
+lucky_gold = luckp(sphere(0.013, segs=20, rings=12, at=(0, -0.056, 0.126)) | add(cyl(0.030, 0.008, segs=28, axis=y, at=(-0.012, -0.080, 0.082)) | scale(1, 1, 1))) | mat("toon_gold", color=(0.98, 0.74, 0.18), roughness=0.4) | smooth(60) | group("lucky")
+lucky_ink = luckp(union([sphere(0.0065, segs=14, rings=8, at=(s * 0.024, -0.060, 0.190)) for s in [-1, 1]]) | add(sphere(0.005, segs=12, rings=8, at=(0, -0.066, 0.176)))) | mat("toon_ink", color=(0.10, 0.06, 0.06), roughness=0.4) | group("lucky")
+
+# ---------- glassware ----------
+_tum = revolve([(0, 0), (0.030, 0), (0.038, 0.13), (0.0355, 0.13), (0.0285, 0.010), (0, 0.010)], segs=48)
+tumbler = _tum | move(-0.30, -0.74, 1.13) | mat("glass", color=(0.92, 0.98, 1.0), roughness=0.03) | smooth(40) | group("glass")
+tumbler_water = cone(0.0282, 0.0338, 0.088, segs=48, z0=0.0105) | move(-0.30, -0.74, 1.13) | mat("glass_water", color=(0.80, 0.94, 0.98), roughness=0.02) | smooth(40) | group("glass")
+straw = tube([(-0.018, 0.004, 0.014), (0.026, -0.004, 0.185)], r=0.0036) | move(-0.30, -0.74, 1.13) | mat("straw_pink", color=(0.93, 0.25, 0.42), roughness=0.4) | group("glass")
+gem_stand = cyl(0.045, 0.016, segs=32, at=(0.12, -0.76, 1.138)) | bevel(all, 0.003) | mat("lacquer", color=(0.10, 0.03, 0.03), roughness=0.25) | group("glass")
+_fur = revolve([(0.028, 0), (0.055, 0.022), (0.060, 0.050), (0.045, 0.086), (0.012, 0.100), (0, 0.100), (0, 0.097), (0.012, 0.097), (0.043, 0.083), (0.0572, 0.050), (0.0525, 0.024), (0.0265, 0.003)], segs=44)
+wind_chime = _fur | move(-0.62, -1.30, 2.36) | mat("glass_chime", color=(0.86, 0.95, 1.0), roughness=0.03) | smooth(50) | group("glass")
+chime_cord = cyl(0.003, 0.52, segs=8, at=(-0.62, -1.30, 2.39)) | mat("seat_red", color=(0.62, 0.10, 0.10), roughness=0.55) | group("glass")
+chime_strip = box(0.055, 0.003, 0.17, at=(-0.62, -1.30, 2.05)) | mat("naruto_pink", color=(0.93, 0.32, 0.48), roughness=0.5) | group("glass")
+
+# ---------- pinwheel, mirror ball, koi ----------
+pinwheel_stick = cyl(0.010, 0.95, segs=12, at=(4.32, -1.45, 0.52)) | mat("bamboo", color=(0.70, 0.58, 0.30), roughness=0.5) | group("garden/pinwheel")
+_bl = extrude2d([(0, 0), (0.155, 0.018), (0.170, 0.075), (0.055, 0.080)], -0.002, 0.002) | rot(16, 0, 0)
+pinwheel_a = union([_bl | rot(0, 0, k * 90) for k in range(4)]) | add(cyl(0.016, 0.024, segs=16)) | rot(90, 0, 0) | mat("pinwheel_pink", color=(0.95, 0.35, 0.50), roughness=0.5) | group("garden/pinwheel")
+pinwheel_b = union([_bl | rot(0, 0, 45 + k * 90) for k in range(4)]) | rot(90, 0, 0) | mat("pinwheel_white", color=(0.98, 0.94, 0.90), roughness=0.5) | group("garden/pinwheel")
+mirror_ball = sphere(0.21, segs=64, rings=40, at=(6.75, 0.55, 0.42)) | mat("chrome", color=(0.96, 0.96, 0.97), metallic=1.0, roughness=0.02) | smooth(80) | group("garden/ball")
+ball_stand = revolve([(0, 0), (0.15, 0), (0.12, 0.08), (0.09, 0.14), (0, 0.14)], segs=28) | move(6.75, 0.55, 0.11) | mat("granite", color=(0.44, 0.44, 0.46), roughness=0.85) | group("garden/ball")
+_koi = loft([(z * 0.42, [(r * 0.055 * cos(pi2 * i / 16), r * 0.075 * sin(pi2 * i / 16)) for i in range(16)]) for (z, r) in [(0, 0.25), (0.08, 0.75), (0.25, 1.0), (0.5, 0.88), (0.75, 0.48), (0.9, 0.20)]])
+_kfin = extrude2d([(0.0, 0.0), (0.075, 0.10), (0.02, 0.075), (-0.02, 0.075), (-0.075, 0.10)], -0.003, 0.003) | rot(90, 0, 0) | move(0, 0, 0.36)
+_kpec = extrude2d([(0.03, 0), (0.12, 0.05), (0.10, 0.08), (0.03, 0.05), (-0.03, 0.05), (-0.10, 0.08), (-0.12, 0.05), (-0.03, 0)], -0.003, 0.003) | rot(90, 0, 0) | move(0, 0, 0.09)
+koi = _koi | add(_kfin) | add(_kpec) | rot(90, 0, 0) | mat("koi", color=(0.98, 0.45, 0.16), roughness=0.3) | smooth(60) | group("garden/koi")

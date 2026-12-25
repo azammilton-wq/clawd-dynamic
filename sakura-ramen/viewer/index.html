@@ -1,160 +1,44 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en" data-time="Evening"><head><meta charset="utf-8">
 <title>Sakura ramen shop</title>
-<meta name="claude:search" content="Interactive 3D model of a two-storey Japanese ramen shop under a cherry tree. Drag to orbit, zoom, jump between street, counter, ramen bowl, garden and roof views, and switch between evening and day. Pink blossom, glowing paper lanterns, tiled roof, noren curtains. Also called a sakura ramen-ya diorama or 3D shop design viewer.">
+<meta name="claude:search" content="Interactive 3D model of a Japanese ramen shop under a cherry tree, with a pond garden, a cat and Mount Fuji behind. Drag to orbit, jump between views, choose day, sunset or evening, and switch 100 named lighting, material, camera and film effects on or off to see what each one does. Also called a rendering effects showcase or 3D diorama.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
 <style>
-:root{--ink:#fff3ea;--panel:#3a1a2ecc;--on:#f6b9c8;--onink:#3a1226}
-:root.day{--ink:#4a1428;--panel:#fff4f2e0;--on:#b3213f;--onink:#fff}
-*{box-sizing:border-box;min-width:0}
+:root{--ink:#fff3ea;--panel:#2b1428e6;--on:#f6b9c8;--onink:#3a1226;--soft:#e3c3cc}
+:root[data-time=Day]{--ink:#4a1428;--panel:#fff6f3f2;--on:#b3213f;--onink:#fff;--soft:#7b4a58}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;overflow:hidden;background:#3b2748;color:var(--ink);font:500 16px/1.45 "Zen Kaku Gothic New",system-ui,sans-serif}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 canvas:active{cursor:grabbing}
-header{position:fixed;top:20px;left:24px;pointer-events:none;padding:12px 16px;border-radius:14px;background:var(--panel)}
-h1{margin:0;font:400 clamp(32px,5vw,50px)/1.05 "Yuji Syuku",serif}
-header p{margin:6px 0 0}
-nav{position:fixed;bottom:20px;left:12px;right:12px;margin:auto;width:fit-content;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:6px;border-radius:14px;background:var(--panel)}
-button{min-height:44px;padding:0 15px;border:0;border-radius:9px;background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer}
-button[aria-pressed=true]{background:var(--on);color:var(--onink)}
-button:focus-visible{outline:3px solid var(--on);outline-offset:2px}
-#time{position:fixed;top:20px;right:24px;background:var(--panel)}
-#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
-@media(max-width:600px){header{top:14px;left:14px;padding:9px 12px}h1{font-size:26px}nav{gap:0;padding:4px}#time{top:14px;right:14px}nav button{padding:0 9px}#time{padding:0 12px}}
+header,.bar,#panel{position:fixed;border-radius:14px;background:var(--panel)}
+header{top:16px;left:16px;padding:11px 16px;pointer-events:none}
+h1{margin:0;font:400 38px/1.05 "Yuji Syuku",serif}header p{margin:4px 0 0}
+.bar{display:flex;flex-wrap:wrap;gap:3px;padding:5px}
+#views{bottom:16px;left:12px;right:12px;margin:auto;width:fit-content;justify-content:center}
+#top{top:16px;right:16px}#time{display:flex;gap:3px}
+button{min-height:44px;padding:0 13px;border:0;border-radius:9px;background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer}
+button[aria-pressed=true],#open{background:var(--on);color:var(--onink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+#panel{top:82px;right:16px;bottom:16px;width:372px;display:flex;flex-direction:column;overflow:hidden}
+#head{padding:12px 14px 10px}#head div{display:flex;align-items:center;gap:4px}#head h2{margin:0;flex:1;font-size:19px}
+#find{width:100%;height:44px;margin-top:6px;padding:0 12px;border:1px solid var(--soft);border-radius:9px;background:none;color:inherit;font:inherit}#find::placeholder{color:var(--soft)}
+#list{overflow-y:auto;padding:0 6px 10px;overscroll-behavior:contain}
+h3{margin:14px 8px 4px;font-size:15px;color:var(--soft)}
+.row{display:flex;align-items:center;border-radius:9px}.row.sel{box-shadow:inset 0 0 0 2px var(--on)}
+.go{flex:1;display:block;padding:7px 8px;text-align:left;font-weight:500;line-height:1.3}.go b,.go span{display:block}.go span{font-size:14px;color:var(--soft)}
+.sw{flex:none;padding:0 8px}.sw i{display:block;width:42px;height:24px;padding:3px;border-radius:12px;background:#8886}.sw i::after{content:"";display:block;width:18px;height:18px;border-radius:50%;background:#fff}.sw[aria-checked=true] i{background:var(--on)}.sw[aria-checked=true] i::after{margin-left:18px;background:var(--onink)}
+#load{position:fixed;inset:0;margin:0;display:grid;place-content:center;padding:24px;text-align:center;pointer-events:none}
+@media(max-width:760px){h1{font-size:25px}header{top:10px;left:10px;padding:8px 12px}header p{display:none}#top{top:10px;right:10px;flex-direction:column;align-items:stretch;padding:4px}#views{bottom:10px;gap:0;padding:4px}button{padding:0 9px}#panel{top:auto;left:0;right:0;bottom:0;width:auto;height:56%;border-radius:16px 16px 0 0}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.10.1/build/index.module.js"}}</script>
 </head><body>
+<canvas aria-label="3D model of the ramen shop. Drag to look around."></canvas>
 <header><h1>桜らーめん</h1><p>Sakura ramen shop</p></header>
-<button id="time" type="button">Switch to day</button>
-<nav aria-label="Views"></nav>
+<div id="top" class="bar"><div id="time" role="group" aria-label="Time of day"></div><button type="button" id="open" aria-expanded="false" aria-controls="panel">100 effects</button></div>
+<nav id="views" class="bar" aria-label="Views"></nav>
+<aside id="panel" aria-label="Effects" hidden><div id="head"><div><h2 id="count">All 100 on</h2><button type="button" id="all">All on</button><button type="button" id="none">All off</button><button type="button" id="close">Close</button></div><input id="find" type="search" placeholder="Search, or pick one to see it" aria-label="Search effects"></div><div id="list"></div></aside>
 <p id="load" role="status">Loading the shop…</p>
-<script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-
-const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.shadowMap.enabled = true;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-document.body.prepend(renderer.domElement);
-renderer.domElement.setAttribute('aria-label', '3D model of the ramen shop. Drag to look around.');
-
-const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, 0.05, 240);
-const pm = new THREE.PMREMGenerator(renderer);
-scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-
-// Sky: a vertical gradient dome
-const sky = new THREE.Mesh(new THREE.SphereGeometry(110, 32, 16), new THREE.ShaderMaterial({
-  side: THREE.BackSide, depthWrite: false, uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, c: { value: new THREE.Color() } },
-  vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: 'varying vec3 p;uniform vec3 a,b,c;void main(){float h=p.y;gl_FragColor=vec4(mix(mix(c,b,smoothstep(-.35,.08,h)),a,smoothstep(.05,.6,h)),1.);}' }));
-scene.add(sky);
-
-const hemi = new THREE.HemisphereLight(), sun = new THREE.DirectionalLight();
-sun.position.set(-7, 13, 10); sun.target.position.set(1, 2, 0); sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 4;
-Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 10, bottom: -9, near: 1, far: 40 });
-scene.add(hemi, sun, sun.target);
-const lamps = [];
-// x, y, z, colour, evening intensity, reach
-for (const [x, y, z, col, i, d] of [
-  [-2.3, 2.3, -0.3, '#ffb56b', 9, 5], [0, 2.3, -0.3, '#ffb56b', 9, 5], [-1.2, 2.6, -2.4, '#ffc285', 8, 5],
-  [-3.7, 2.0, 1.9, '#ff7a50', 3.2, 4], [1.1, 1.9, 1.9, '#ff8a58', 3, 4], [3.8, 2.0, 1.9, '#ff7a50', 3.2, 4],
-  [5.2, 2.5, 1.9, '#ff9fae', 9, 5.5], [5.3, 1.0, 0.5, '#ffb0c0', 9, 6], [6.25, 1.05, 0.9, '#ffb56b', 2.5, 2.5], [0, 4.25, 1.9, '#ffbd7d', 3, 2.0]]) {
-  const l = new THREE.PointLight(col, i, d, 1.6); l.position.set(x, y, z); l.userData.i = i; lamps.push(l); scene.add(l);
-}
-
-const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
-const composer = new EffectComposer(renderer, target);
-const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.3, 0.55, 1);
-composer.addPass(new RenderPass(scene, camera)); composer.addPass(bloom); composer.addPass(new OutputPass());
-
-const orbit = new OrbitControls(camera, renderer.domElement);
-Object.assign(orbit, { enableDamping: true, minDistance: 0.5, maxDistance: 32, maxPolarAngle: 1.62, zoomToCursor: true });
-
-// name, camera position, look-at point, width in metres that must stay in frame
-const views = [['Street', [-8.2, 4.6, 19], [1.15, 3.2, 0], 13.5], ['Counter', [-3.6, 2.05, 5.4], [-0.9, 1.65, 0], 4.6],
-  ['Ramen', [-1.55, 1.78, 1.55], [-1.13, 1.2, 0.70], 0.62], ['Garden', [9.8, 3.0, 9.4], [4.6, 2.6, 0], 7], ['Roof', [-9.5, 13.5, 12], [1, 3.6, -1], 13]];
-let fly = null;
-function pose([, p, t, w]) {
-  const T = new THREE.Vector3(...t), d = new THREE.Vector3(...p).sub(T), need = w / 2 / (Math.tan(camera.fov * Math.PI / 360) * camera.aspect);
-  if (d.length() < need) d.setLength(Math.min(need, 60)); return [T.clone().add(d), T];
-}
-function go(i, jump) {
-  const [p, t] = pose(views[i]); orbit.maxDistance = Math.max(32, p.distanceTo(t));
-  if (jump || still) { camera.position.copy(p); orbit.target.copy(t); fly = null; }
-  else fly = { p0: camera.position.clone(), t0: orbit.target.clone(), p, t, s: performance.now() };
-  document.querySelectorAll('nav button').forEach((b, k) => b.setAttribute('aria-pressed', k === i)); view = i;
-}
-let view = 0;
-$('nav').innerHTML = views.map(v => `<button type="button" aria-pressed="false">${v[0]}</button>`).join('');
-document.querySelectorAll('nav button').forEach((b, i) => b.onclick = () => go(i));
-orbit.addEventListener('start', () => { fly = null; view = -1; document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-pressed', false)); });
-
-const glow = [];
-let day = false;
-function light() {
-  document.documentElement.classList.toggle('day', day); $('#time').textContent = day ? 'Switch to evening' : 'Switch to day';
-  const u = sky.material.uniforms, set = (a, b, c) => { u.a.value.set(a); u.b.value.set(b); u.c.value.set(c); };
-  if (day) { set('#4f9fe0', '#ffd3dc', '#f79db0'); hemi.color.set('#dfeeff'); hemi.groundColor.set('#d9b5a6'); hemi.intensity = 1.0; sun.color.set('#fff0d8'); sun.intensity = 3.4; scene.environmentIntensity = 0.35; renderer.toneMappingExposure = 0.95; }
-  else { set('#1b1d42', '#95587a', '#3d2447'); hemi.color.set('#8a86d8'); hemi.groundColor.set('#7a3a58'); hemi.intensity = 0.9; sun.color.set('#b9b4ff'); sun.intensity = 1.0; scene.environmentIntensity = 0.16; renderer.toneMappingExposure = 1.15; }
-  lamps.forEach(l => l.intensity = l.userData.i * (day ? 0.22 : 1));
-  glow.forEach(m => m.emissiveIntensity = m.userData.g * (day ? 0.4 : 1));
-  bloom.strength = day ? 0.08 : 0.32;
-}
-$('#time').onclick = () => { day = !day; light(); };
-
-let falling, seeds;
-const dummy = new THREE.Object3D(), N = 170;
-function drift(t) {
-  if (!falling) return;
-  seeds.forEach((s, i) => {
-    const k = (t * s.v + s.o) % 1, y = 6.6 * (1 - k);
-    dummy.position.set(s.x - k * 3.2 + Math.sin(t * s.w + s.o * 9) * 0.35, y, s.z + Math.cos(t * s.w * 0.8 + s.o * 7) * 0.35);
-    dummy.rotation.set(t * s.w + s.o * 6, t * s.w * 0.7, s.o * 6); dummy.updateMatrix(); falling.setMatrixAt(i, dummy.matrix);
-  });
-  falling.instanceMatrix.needsUpdate = true;
-}
-
-function size() {
-  const w = innerWidth, h = innerHeight; camera.aspect = w / h; camera.updateProjectionMatrix();
-  renderer.setSize(w, h); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); if (view >= 0) go(view, true);
-}
-addEventListener('resize', size); size(); light();
-
-function build(gltf) {
-  // The model repeats a few shapes thousands of times, so draw each repeated shape as one instanced batch.
-  gltf.scene.updateMatrixWorld(true);
-  const groups = new Map();
-  gltf.scene.traverse(o => { if (o.isMesh) { const k = o.geometry.uuid + o.material.uuid; groups.has(k) ? groups.get(k).push(o) : groups.set(k, [o]); } });
-  const seen = new Set();
-  for (const list of groups.values()) {
-    const { geometry: g, material: m } = list[0], n = m.name;
-    if (!seen.has(m)) { seen.add(m);
-      if (m.emissive && m.emissive.getHex()) { m.userData.g = { bulb: 3, shoji: 1.0, shoji_pink: 1.1, lantern_red: 1.5, lantern_pink: 1.7, sign_lit: 1 }[n] ?? 1; glow.push(m); }
-      if (/^blossom/.test(n)) { m.emissive = m.color.clone(); m.userData.g = 0.10; glow.push(m); } }
-    const mesh = new THREE.InstancedMesh(g, m, list.length);
-    list.forEach((o, i) => mesh.setMatrixAt(i, o.matrixWorld)); mesh.computeBoundingSphere();
-    mesh.castShadow = !/shoji|bulb|glow|petal/.test(n); mesh.receiveShadow = true; scene.add(mesh);
-    if (/^petals/.test(list[0].name) || /^petals/.test(list[0].parent?.name)) { mesh.castShadow = false; falling ||= new THREE.InstancedMesh(g, m, N); }
-  }
-  if (falling) { seeds = Array.from({ length: N }, () => ({ x: 1.5 + Math.random() * 7, z: -3 + Math.random() * 7, v: 0.04 + Math.random() * 0.05, w: 0.6 + Math.random() * 1.2, o: Math.random() })); falling.frustumCulled = false; scene.add(falling); drift(0); }
-  light(); renderer.shadowMap.needsUpdate = true; renderer.shadowMap.autoUpdate = false;
-  $('#load').remove(); document.documentElement.dataset.ready = 1;
-}
-new GLTFLoader().load('shop.glb', build, e => { $('#load').textContent = `Loading the shop: ${(e.loaded / 1e6).toFixed(1)} MB`; },
-  () => { $('#load').textContent = 'The 3D model did not load. Reload the page to try again.'; });
-
-renderer.setAnimationLoop(now => {
-  if (fly) { let k = Math.min((now - fly.s) / 1400, 1); k = k * k * (3 - 2 * k); camera.position.lerpVectors(fly.p0, fly.p, k); orbit.target.lerpVectors(fly.t0, fly.t, k); if (k === 1) fly = null; }
-  orbit.update(); if (!still) drift(now / 1000); composer.render();
-});
-</script></body></html>
+<script type="module" src="js/main.js"></script>
+</body></html>
