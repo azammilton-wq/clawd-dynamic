@@ -42,7 +42,8 @@ analysis: `overlap_analyse.py`.
   19.2% with random pages, 2.1% with the target's own attention (not available in advance).
 - With 50% of pages the scout changes 1.9% of kept tokens.
 - Changes cluster on near-ties: median top-1/top-2 margin 0.3, against 3.0 elsewhere.
-  This was noticed after the run, so it is a lead to test and not a result.
+  Re-reading the full history on near-ties is not enough: a 0.5 threshold catches 57 of
+  107 changes and rechecks 45% of sweeps. (Checked after the run, on the full-history margin.)
 
 Limits: one small model pair, short context, no MoE experts, output quality not scored.
 Code and reports show overlap; the job records do not (ratio 1.0).
