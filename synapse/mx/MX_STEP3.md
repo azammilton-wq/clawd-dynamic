@@ -78,7 +78,7 @@ a 3 in 10 million chance of an unprotected run and costs 0.5% of time.
 ## Effect on AI-1K v2
 
 120 random trials with 95% to 99% bond yield and 1 to 2.5 pJ/bit: AI-1K beats Rubin on parts cost in 80% of trials at
-400 tok/s, up from 49%. Median 242 tok/s per $1,000. Stacked DRAM price, $20 to $60/GB, is now the largest unknown.
+400 tok/s, up from 49%. Median 242 tok/s per $1,000. These trials assume stacked DRAM at $20 to $60/GB. Earlier trials showed that $15 to $30/GB helps further.
 
 ## Open
 
