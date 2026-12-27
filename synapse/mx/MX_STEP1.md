@@ -90,7 +90,7 @@ circuit simulator, and whether real Kimi K3 traffic keeps whole rows busy.
 
 - Cell sizes and density: [TechInsights DDR5 comparison](https://www.techinsights.com/blog/industry-leading-ddr5-technology), [SK hynix 1b summary](https://cyberraiden.wordpress.com/2026/08/23/sk-hynixs-1b-1%ce%b2-dram-node-the-companys-fifth-generation-10-nm-class-process-technology/) (secondhand)
 - Cell charge of 6 to 7 fF: [SemiAnalysis](https://newsletter.semianalysis.com/p/the-memory-wall)
-- Bitline of 0.04 fF per cell: [US patent 12417798](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/12417798)
+- Bitline of 0.04 fF per cell: [US patent 12720736](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/12720736)
 - Sense amplifier offset, simulated: [offset-compensated design, 2026](https://doi.org/10.1145/3766671.3766819)
 - Sense amplifier area: [bitline length study](https://arxiv.org/pdf/2008.11367)
 - Bonded DRAM at 0.88 pJ/bit and 34 GB/s per Gbit: [stacked embedded DRAM](https://www.researchgate.net/publication/350000104_A_Stacked_Embedded_DRAM_Array_for_LPDDR44X_using_Hybrid_Bonding_3D_Integration_with_34GBs1Gb_088pJb_Logic-to-Memory_Interface)
