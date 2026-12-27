@@ -1,6 +1,6 @@
 # Phase 0: SYNAPSE AI-1 requirements
 
-Status: speed and cost goals agreed. Latest comparison with Rubin and energy per token: `tile/TILE.md`.
+Status: speed and cost goals agreed. Latest comparison with Rubin and energy per token: `power/MX_STEP5.md`.
 
 | Item | Requirement |
 |---|---|

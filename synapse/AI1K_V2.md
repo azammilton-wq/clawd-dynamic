@@ -1,5 +1,7 @@
 # AI-1K v2: 25 kW steady, 28.5 kW burst
 
+> The heat table here counted the paste twice. Use `power/MX_STEP5.md` for heat, power and results.
+
 > Correction: the comparisons between AI-1K and Rubin on this page use an older model with errors in both directions. Use `LINK.md` instead.
 
 Target: Kimi K3 at 400 tok/s per user, 8K chats, with speculative decoding. Paper estimates from `ai1k.py`,

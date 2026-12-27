@@ -1,5 +1,7 @@
 # Compute tile v1
 
+> Power delivery losses are now included. `../power/MX_STEP5.md` replaces the results and Rubin tables here.
+
 Status: the arithmetic row is designed and measured at gate level. The rest of the tile is an energy and area budget.
 Tags: M = measured in this repo, S = published source, A = assumed.
 

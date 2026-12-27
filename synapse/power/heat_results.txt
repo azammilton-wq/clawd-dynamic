@@ -1,0 +1,37 @@
+code, 746 W, good stack                              compute 58.3 dram1 56.8 dram2 55.5 mean1 56.6
+code, 746 W, mid stack                               compute 63.0 dram1 60.8 dram2 59.3 mean1 60.7
+code, 746 W, poor stack                              compute 68.0 dram1 65.0 dram2 62.8 mean1 64.8
+100K chats, 856 W, good stack                        compute 61.3 dram1 59.6 dram2 58.1 mean1 59.4
+100K chats, 856 W, mid stack                         compute 66.8 dram1 64.3 dram2 62.6 mean1 64.1
+100K chats, 856 W, poor stack                        compute 72.7 dram1 69.2 dram2 66.6 mean1 69.0
+burst, 998 W, good stack                             compute 65.2 dram1 63.2 dram2 61.4 mean1 62.9
+burst, 998 W, mid stack                              compute 71.7 dram1 68.8 dram2 66.8 mean1 68.6
+burst, 998 W, poor stack                             compute 78.6 dram1 74.5 dram2 71.5 mean1 74.3
+856 W: rows in one block per tile                    compute 68.0 dram1 65.0 dram2 62.9 mean1 64.1
+burst, rows in one block                             compute 73.1 dram1 69.6 dram2 67.1 mean1 68.6
+856 W: DRAM 2 50 um thick                            compute 65.7 dram1 63.2 dram2 61.8 mean1 63.0
+856 W: DRAM 2 100 um thick                           compute 65.9 dram1 63.5 dram2 62.0 mean1 63.3
+856 W: DRAM 2 200 um thick                           compute 66.3 dram1 63.9 dram2 62.3 mean1 63.7
+856 W: DRAM 2 500 um thick                           compute 67.7 dram1 65.2 dram2 63.3 mean1 65.0
+856 W: DRAM 2 700 um thick                           compute 68.6 dram1 66.1 dram2 64.0 mean1 65.9
+856 W: compute die 50 um thick                       compute 67.1 dram1 64.5 dram2 62.6 mean1 64.1
+856 W: compute die 200 um thick                      compute 66.6 dram1 64.3 dram2 62.6 mean1 64.1
+856 W, 30 C water                                    compute 56.8 dram1 54.3 dram2 52.6 mean1 54.1
+856 W, 45 C water                                    compute 71.8 dram1 69.3 dram2 67.6 mean1 69.1
+856 W, 50 C water                                    compute 76.8 dram1 74.3 dram2 72.6 mean1 74.1
+856 W, plate 30% worse                               compute 73.2 dram1 70.8 dram2 69.1 mean1 70.6
+burst, plate 30% worse, poor stack                   compute 86.3 dram1 82.2 dram2 79.1 mean1 82.0
+856 W, half the die at 1.0x                          compute 66.2 dram1 64.1
+856 W, half the die at 1.2x                          compute 70.4 dram1 68.0
+856 W, half the die at 1.5x                          compute 76.8 dram1 73.8
+856 W, bubble radius 150 um over a row block         compute 67.5 dram1 64.4 dram2 62.6 mean1 64.1
+856 W, bubble radius 400 um over a row block         compute 69.2 dram1 64.5 dram2 62.7 mean1 64.1
+856 W, bubble radius 800 um over a row block         compute 72.6 dram1 64.8 dram2 62.9 mean1 64.1
+856 W, bubble 800 um between the DRAM layers         compute 71.6 dram1 70.1 dram2 63.0 mean1 65.3
+all rows always busy, 2.6 kW module                  compute 134.4 dram1 124.7 dram2 118.3 mean1 123.8
+energy check: in 1.2531 W, out 1.2531 W
+pump stops: 45 K/s, 678 ms from 64 to 95 C
+all rows busy for 5 us: +0.6 K in the compute die
+all rows busy for 20 us: +1.3 K in the compute die
+all rows busy for 100 us: +2.8 K in the compute die
+all rows busy for 1000 us: +8.9 K in the compute die

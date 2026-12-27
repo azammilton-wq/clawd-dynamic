@@ -1,0 +1,39 @@
+rows 100% busy: 856 A per die, 3424 A per module, 2397 W
+rows 50% busy: 503 A per die, 2013 A per module, 1409 W
+   peak / average A [503.2 230.6]
+   bumps on the die, needed for 0.7 V and ground [23668.6 20127.4]
+   vias through the compute die 25159.3
+   their area with 20 um spacing, mm2 10.1
+   drop in the top metal, vias every 100 um, mV 0.1
+   drop in the top metal, vias every 150 um, mV 0.3
+   drop in the top metal, vias every 250 um, mV 0.8
+   layer 2 supply: A needed, A allowed by its vias [41.6 51.2]
+   drop in those vias, mV 1.5
+DRAM layer, W while rows open: together 461 | spread over 50, 100, 188 ns [92, 46, 25]
+check, 10 ns: own solver -208.54 mV, ngspice -208.50 mV
+check, 100 ns: own solver -40.39 mV, ngspice -40.43 mV
+Dip in mV when the rows start in 1, 10, 30, 100, 200, 400, 1000 ns; 50 mV may be used
+  first supply, 50% of rows, none                             1407    311    130     95     87     59     41
+  first supply, 50% of rows, plain, 100 mm2 empty area         763    301    132     96     87     59     41
+  first supply, 50% of rows, plus metal sandwich, 300 mm2      330    275    108     96     87     59     41
+  first supply, 50% of rows, trench, 100 mm2                   148    144    118     95     86     60     41
+  first supply, 100% of rows, none                             2523    558    232    170    157    105     73
+  first supply, 100% of rows, plain, 100 mm2 empty area        1368    539    237    173    156    105     73
+  first supply, 100% of rows, plus metal sandwich, 300 mm2      592    494    194    172    155    106     73
+  first supply, 100% of rows, trench, 100 mm2                   265    258    212    170    154    108     74
+  final supply, 50% of rows, none                             1248    244     92     48     44     41     34
+  final supply, 50% of rows, plain, 100 mm2 empty area         680    239     93     49     44     41     34
+  final supply, 50% of rows, plus metal sandwich, 300 mm2      293    230     83     45     44     41     34
+  final supply, 50% of rows, trench, 100 mm2                   129    124     92     47     44     41     34
+  final supply, 100% of rows, none                             2238    437    165     87     79     74     62
+  final supply, 100% of rows, plain, 100 mm2 empty area        1220    428    166     88     79     74     62
+  final supply, 100% of rows, plus metal sandwich, 300 mm2      526    413    149     81     79     74     62
+  final supply, 100% of rows, trench, 100 mm2                   231    223    164     84     79     74     62
+start, run 5 us, stop: -45 to +14 mV
+worst single pulse length (np.float64(-45.439435955426475), np.float64(2e-07))
+  weaker supply, 30% fewer capacitors       dip for 100, 200, 400 ns starts at 50% of rows, then at 35%: [55, 47, 42, 42, 36, 32]
+  weaker supply, regulator half as fast     dip for 100, 200, 400 ns starts at 50% of rows, then at 35%: [56, 55, 52, 43, 42, 39]
+  weaker supply, base wiring twice as long  dip for 100, 200, 400 ns starts at 50% of rows, then at 35%: [66, 59, 56, 51, 45, 42]
+  weaker supply, all three                  dip for 100, 200, 400 ns starts at 50% of rows, then at 35%: [75, 74, 69, 57, 56, 52]
+worst repeating pattern, 100 ns starts: -49 mV at 1061 ns
+worst repeating pattern, 200 ns starts: -48 mV at 883 ns
