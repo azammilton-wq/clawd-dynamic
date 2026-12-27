@@ -1,0 +1,26 @@
+one user, K3, drafting: 16 GB300 sim 332 (370 used to set the draft delay) | 8 GB300 sim 268 real 331
+later software: GB300 509 real 842 | Rubin 932 real 885 (K3.1) | AI-1K 2375
+
+Tokens kept per step 4.73
+GB300 x72                      126940 (1224 users)   125/k$ 107.8 kW 0.85 J |   103856 (504 users)   102/k$ 107.6 kW 1.04 J |    44317 (108 users)    44/k$  99.9 kW 2.25 J |        0 (0 users)     0/k$
+Rubin x72, faster software     342966 (2952 users)   287/k$ |   316550 (1521 users)   265/k$ |   249775 (567 users)   209/k$ |    21640 (27 users)    18/k$
+AI-1K, 32 modules               35647 (348 users)   122/k$  11.6 kW 0.32 J |    34626 (169 users)   119/k$  11.9 kW 0.34 J |    32173 (80 users)   110/k$  15.7 kW 0.49 J |    19390 (23 users)    66/k$  14.7 kW 0.76 J
+
+Tokens kept per step 2.61
+GB300 x72                       58851 (576 users)    58/k$ 101.8 kW 1.73 J |    36307 (180 users)    36/k$ 105.8 kW 2.91 J |        0 (0 users)     0/k$ |        0 (0 users)     0/k$
+Rubin x72, faster software     174671 (1521 users)   146/k$ |   145078 (666 users)   121/k$ |    72593 (180 users)    61/k$ |        0 (0 users)     0/k$
+AI-1K, 32 modules               19107 (169 users)    66/k$  11.9 kW 0.62 J |    18106 (87 users)    62/k$  13.0 kW 0.72 J |    13272 (32 users)    46/k$  14.6 kW 1.10 J |     3318 (4 users)    11/k$  13.8 kW 4.15 J
+
+Tokens kept per step 1.0
+GB300 x72                       67313 (666 users)    66/k$ 113.3 kW 1.68 J |        0 (0 users)     0/k$ |        0 (0 users)     0/k$ |        0 (0 users)     0/k$
+Rubin x72, faster software     155894 (1521 users)   130/k$ |    68496 (342 users)    57/k$ |        0 (0 users)     0/k$ |        0 (0 users)     0/k$
+AI-1K, 32 modules               52861 (457 users)   181/k$  15.0 kW 0.28 J |    28999 (143 users)    99/k$  15.5 kW 0.54 J |     9762 (23 users)    33/k$  14.6 kW 1.49 J |     2534 (3 users)     9/k$  11.1 kW 4.40 J
+
+400 tok/s per user, AI-1K inputs varied together: 10/50/90% [ 43.  63. 115.] tok/s per k$; Rubin 209; AI-1K ahead in 0% of trials
+
+800 tok/s per user, AI-1K inputs varied together: 10/50/90% [ 5. 10. 25.] tok/s per k$; Rubin 18; AI-1K ahead in 25% of trials
+AI-1K box power at 400, kW 10/50/90% [13.  14.6 16. ]
+1 users {'dense': 0.11, 'state': 0.0, 'history': 0.01, 'experts': 0.84, 'links': 0.19, 'overhead': 0.84} 263 W/module
+4 users {'dense': 0.24, 'state': 0.01, 'history': 0.04, 'experts': 1.82, 'links': 0.19, 'overhead': 0.84} 330 W/module
+16 users {'dense': 0.95, 'state': 0.03, 'history': 0.17, 'experts': 2.79, 'links': 0.22, 'overhead': 0.84} 357 W/module
+32 users {'dense': 1.89, 'state': 0.06, 'history': 0.35, 'experts': 2.9, 'links': 0.25, 'overhead': 0.84} 357 W/module

@@ -1,0 +1,6 @@
+    8 users tp8 out    5233 total    46615 tok/s | per user   676 (slowest 10%: 663) | first token 0.05 s | 651 W/GPU 11.6 kW 2.22 J/token | no drafting: out 2024, per user 302
+   64 users tp4 out   21649 total   192976 tok/s | per user   349 (slowest 10%: 338) | first token 0.07 s | 684 W/GPU 11.9 kW 0.55 J/token | no drafting: out 7416, per user 143
+  256 users tp2 out   45151 total   406656 tok/s | per user   241 (slowest 10%: 232) | first token 1.54 s | 690 W/GPU 11.9 kW 0.26 J/token | no drafting: out 16695, per user 77
+  512 users tp1 out   56763 total   512249 tok/s | per user   151 (slowest 10%: 146) | first token 2.45 s | 682 W/GPU 11.9 kW 0.21 J/token | no drafting: out 19859, per user 48
+ 1024 users tp1 out   57286 total   511209 tok/s | per user   150 (slowest 10%: 141) | first token 8.81 s | 682 W/GPU 11.9 kW 0.21 J/token | no drafting: out 36020, per user 45
+ 2048 users tp1 out   58213 total   504972 tok/s | per user   145 (slowest 10%: 118) | first token 12.23 s | 681 W/GPU 11.9 kW 0.20 J/token | no drafting: out 62062, per user 43

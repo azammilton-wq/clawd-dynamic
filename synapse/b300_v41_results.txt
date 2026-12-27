@@ -1,0 +1,13 @@
+V4.1 Flash: total 551B, active 15.7B
+  128->1024 out sim   91475 [80067 to 101685] real 64990 +41% | ms/token 22.4 real 24.8 | 673 W/GPU, 11.8 kW, 0.13 J/token, step 44 ms
+ 1024->1024 out sim   65947 [57507 to 73518] real 54985 +20% | ms/token 31.1 real 28.8 | 634 W/GPU, 11.5 kW, 0.17 J/token, step 60 ms
+ 8192->1024 out sim   27198 [23613 to 30357] real 29500 -8% | ms/token 74.8 real 52.8 | 591 W/GPU, 11.1 kW, 0.41 J/token, step 120 ms
+ 2048-> 128 out sim   29132 [25301 to 32565] real 19753 +47% | ms/token 61.2 real 74.4 | 582 W/GPU, 11.1 kW, 0.38 J/token, step 118 ms
+
+Same settings, copying the benchmark: all requests sent at once, timed to the last (number of waves unknown, A)
+  128->1024 real 64990 24.8 ms | 2 waves 94347 +45% 21.0 ms | 4 waves 94113 +45% 21.3 ms | 8 waves 93868 +44% 21.6 ms
+ 1024->1024 real 54985 28.8 ms | 2 waves 80184 +46% 24.0 ms | 4 waves 77668 +41% 25.7 ms | 8 waves 75166 +37% 27.0 ms
+ 8192->1024 real 29500 52.8 ms | 2 waves 39086 +32% 46.4 ms | 4 waves 38022 +29% 50.8 ms | 8 waves 36519 +24% 55.1 ms
+ 2048-> 128 real 19753 74.4 ms | 2 waves 28587 +45% 55.8 ms | 4 waves 28855 +46% 58.8 ms | 8 waves 28986 +47% 60.3 ms
+prompt only 8K: sim 659045 real 658000 +0%
+1K->1K step, ms: {'dense': 28.6, 'state': 0.0, 'history': 3.5, 'experts': 12.5, 'links': 0.2, 'overhead': 2.4}

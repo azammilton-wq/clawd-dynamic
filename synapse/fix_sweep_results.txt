@@ -1,0 +1,10 @@
+AI-1K, compute 3x, no power cap             $ 292k   32173 tok/s  110/k$  15.7 kW 0.49 J |   19390 tok/s   66/k$  14.7 kW 0.76 J
+stacked memory 2x faster                    $ 292k   32364 tok/s  111/k$  15.7 kW 0.49 J |   28366 tok/s   97/k$  16.3 kW 0.57 J
+stacked memory half price                   $ 248k   32173 tok/s  130/k$  15.7 kW 0.49 J |   19390 tok/s   78/k$  14.7 kW 0.76 J
+compute 6x                                  $ 323k   63292 tok/s  196/k$  17.7 kW 0.28 J |   37488 tok/s  116/k$  17.1 kW 0.46 J
+compute 10x                                 $ 364k  102284 tok/s  281/k$  23.0 kW 0.22 J |   60675 tok/s  167/k$  20.2 kW 0.33 J
+compute 15x                                 $ 415k  147125 tok/s  354/k$  29.3 kW 0.20 J |   84456 tok/s  203/k$  23.5 kW 0.28 J
+compute 20x                                 $ 467k  189667 tok/s  406/k$  34.9 kW 0.18 J |  101580 tok/s  218/k$  25.9 kW 0.26 J
+compute 10x, memory 2x faster               $ 364k  104244 tok/s  287/k$  23.3 kW 0.22 J |   91878 tok/s  253/k$  25.0 kW 0.27 J
+compute 10x, delay 20 us, memory half speed $ 364k   39326 tok/s  108/k$  16.9 kW 0.43 J |     865 tok/s    2/k$   7.8 kW 9.00 J
+compute per module at 10x: 12.6 POPS 4x8-bit; Rubin 50 PFLOPS FP4 per chip

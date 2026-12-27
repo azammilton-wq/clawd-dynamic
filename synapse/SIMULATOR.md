@@ -1,5 +1,7 @@
 # Phase 1: decode simulator
 
+> Speculative decoding, live traffic and power are in `SERVING.md`. They reverse the lead at 400 tokens/s shown below.
+
 `sim.py` works through one generation step layer by layer and waits for the busiest chip at every layer. It
 covers memory traffic, arithmetic, random expert traffic, links and a fixed delay per layer. `k3_study.py`
 applies it to Kimi K3 and its output is in `k3_results.txt`.
