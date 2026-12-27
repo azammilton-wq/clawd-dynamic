@@ -1,0 +1,37 @@
+# Scout: first-order limits study
+
+Run `python3 test_model.py` to check the limits and `python3 model.py` for the tables.
+
+## Idea under test
+A small draft model lives in on-chip SRAM and drives the memory controller. The same
+draft pass predicts the next tokens, the MoE experts and the KV-cache pages needed.
+
+## What the model shows
+- Batching shares weight reads between users but not KV reads. For an 8B INT4 model, KV
+  traffic passes weight traffic at batch x context = about 122,000 tokens.
+- Speculation divides both, because one sweep verifies several tokens.
+- With speculation on both chips (batch 8, 8K context), the 150 mm2 GDDR7 design gets
+  1.46x the tokens per joule of an H100 at 15% of its speed. Changing the energy and
+  acceptance assumptions moves that between 1.03x and 1.92x.
+
+## Limits of these numbers
+- Bandwidth, compute and power ceilings only. There is no cycle, NoC or latency model.
+- Energy, static power and efficiency constants are assumptions, marked in `model.py`.
+- Acceptance is constant per token, which flatters long drafts.
+- DRAM capacity is not enforced. Four 24 Gb GDDR7 devices hold 12 GB, so batch 32 at
+  8K context (12.6 GB) and above does not fit.
+- Reading 25% of the KV cache is hypothetical and changes the model's output slightly.
+  A GPU could use the same trick in software.
+- MoE is not modelled yet, and neither is cost.
+
+## Prior art
+- Draft predicts experts: SP-MoE (arXiv 2510.10302), MoE-SpeQ (2511.14102)
+- Draft predicts KV entries: Dustin (2606.24957), Glimpse (2611.39994)
+- Hardware expert prefetch: ExpertFetch (2612.27039)
+- No single design combining all three turned up in two searches. That is not proof
+  of novelty.
+
+## Next experiment
+Hypothesis: the scout's mistakes overlap. If its wrong page and expert guesses fall
+mostly on tokens that get rejected anyway, a miss costs little. Measure this on a real
+target and draft pair. If the misses are independent, drop the combined design.
