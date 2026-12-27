@@ -1,0 +1,33 @@
+VIAS IN LAYER 1 (die has 392 mm2 usable)
+  1 bit/wire/step, 6 um pitch: 320 signal + 12 power vias per bank, 1.9% of area, die needs 381 mm2 ok
+  1 bit/wire/step, 9 um pitch: 320 signal + 12 power vias per bank, 4.3% of area, die needs 391 mm2 ok
+  1 bit/wire/step, 10 um pitch: 320 signal + 12 power vias per bank, 5.3% of area, die needs 395 mm2 TOO BIG
+  2 bit/wire/step, 6 um pitch: 184 signal + 12 power vias per bank, 1.8% of area, die needs 381 mm2 ok
+  2 bit/wire/step, 9 um pitch: 184 signal + 12 power vias per bank, 3.2% of area, die needs 386 mm2 ok
+  2 bit/wire/step, 10 um pitch: 184 signal + 12 power vias per bank, 3.8% of area, die needs 389 mm2 ok
+  4 bit/wire/step, 9 um pitch: 116 signal + 12 power vias per bank, 2.0% of area, die needs 381 mm2 ok
+  signal bonds per die 235,520, share of 9 um sites 4.8%
+LINK, 0.75 V, 0.8 Gb/s per wire
+  layer 1, driver normal: eye 100% of swing, delay 0.05 ns, 0.023 pJ/bit
+  layer 1, driver 3x weak: eye 97% of swing, delay 0.12 ns, 0.023 pJ/bit
+  layer 2, driver normal: eye 98% of swing, delay 0.12 ns, 0.053 pJ/bit
+  layer 2, driver 3x weak: eye 63% of swing, delay 0.30 ns, 0.053 pJ/bit
+  layer 2 with a 1 kohm driver, 3x weak: eye 16 % -> rejected, 500 ohm chosen
+  speed left if all 44 spare banks are used, TB/s per layer: 6.33 design, 4.94 slow columns, 4.81 slow columns and 8 ms refresh
+BOND VOIDS (44 of 640 banks per layer are spare)
+  0.1/cm2, median radius 150 um: pair yield 100.0% with spare banks, 68% without, 0.6 banks lost on average
+  0.5/cm2, median radius 150 um: pair yield 100.0% with spare banks, 15% without, 2.8 banks lost on average
+  1.0/cm2, median radius 150 um: pair yield 99.9% with spare banks, 2% without, 5.9 banks lost on average
+  3.0/cm2, median radius 150 um: pair yield 98.7% with spare banks, 0% without, 17.9 banks lost on average
+  0.1/cm2, median radius 400 um: pair yield 99.5% with spare banks, 52% without, 3.0 banks lost on average
+  0.5/cm2, median radius 400 um: pair yield 95.7% with spare banks, 4% without, 12.9 banks lost on average
+  1.0/cm2, median radius 400 um: pair yield 84.9% with spare banks, 0% without, 26.8 banks lost on average
+  3.0/cm2, median radius 400 um: pair yield 13.7% with spare banks, 0% without, 78.5 banks lost on average
+SINGLE BOND FAILURES: {1e-06: ['100.0%', '70.2%'], 1e-05: ['100.0%', '2.9%'], 0.0001: ['100.0%', '0.0%'], 0.001: ['100.0%', '0.0%']} (with 8 spare wires, without)
+TILE: 160 per die, 85 GB/s, 18.6 TOPS, interface 6481 um2 per bank position, 8.3 mm2 per die (16 budgeted)
+  energy, memory to compute, our model: 0.38 pJ/bit
+  energy, memory to compute, published 0.88: 1.03 pJ/bit
+  one Kimi K3 expert, 17.5 MB over 1 die(s): 6.69 rows per bank, 96% of the rows read are used, 1.32 us
+  one Kimi K3 expert, 17.5 MB over 4 die(s): 1.67 rows per bank, 84% of the rows read are used, 0.38 us
+ORDER: logic at the bottom, DRAM peak 76 C. Logic on top: about 72 C, but 287 A and all outside links must cross both DRAM layers: 28667 vias, 0.58% of each layer
+ASSEMBLY per good stack: tested dies placed one by one $1002, whole wafers bonded $1600 (logic yield 0.67, DRAM 0.85, bond 0.92 per layer)
