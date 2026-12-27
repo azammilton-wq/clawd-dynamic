@@ -1,5 +1,7 @@
 # M-X step 3: error correction, refresh and repair
 
+> Correction: the comparisons between AI-1K and Rubin on this page use an older model with errors in both directions. Use `MX_STEP4.md` instead.
+
 Paper design from `ecc.py` and `repair.py`. Marks: S sourced, A assumed, C calculated or simulated.
 
 Correction to step 2: 10 GB needs 597 banks, so 43 banks are spare, not 44. Step 2 has been updated.

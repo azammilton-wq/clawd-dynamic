@@ -1,0 +1,18 @@
+plan                                   code 400:  92778 tok/s 219 users 368/k$ 23.0 kW | code 800:  81517 tok/s 101 users 324/k$ 22.6 kW | creative 400:  45796 tok/s 109 users 182/k$ 22.7 kW | code 400, 100K chat:  34054 tok/s 80 users 135/k$ 25.0 kW
+popularity data badly wrong            code 400:  81081 tok/s 202 users 322/k$ 21.2 kW | code 800:  75944 tok/s 94 users 302/k$ 21.7 kW | creative 400:  42244 tok/s 101 users 168/k$ 21.7 kW | code 400, 100K chat:  34063 tok/s 80 users 135/k$ 25.0 kW
+users very different from average      code 400:  92120 tok/s 219 users 366/k$ 22.9 kW | code 800:  81321 tok/s 101 users 323/k$ 22.6 kW | creative 400:  45652 tok/s 109 users 181/k$ 22.7 kW | code 400, 100K chat:  34012 tok/s 80 users 135/k$ 25.0 kW
+extreme spread                         code 400:  90479 tok/s 219 users 359/k$ 22.4 kW | code 800:  81883 tok/s 101 users 325/k$ 22.1 kW | creative 400:  45783 tok/s 109 users 182/k$ 22.2 kW | code 400, 100K chat:  34638 tok/s 80 users 138/k$ 25.0 kW
+one die per expert, data badly wrong   code 400:  60669 tok/s 94 users 241/k$ 17.3 kW | code 800:  55537 tok/s 69 users 221/k$ 16.7 kW | creative 400:  32356 tok/s 80 users 128/k$ 17.1 kW | code 400, 100K chat:  36347 tok/s 87 users 144/k$ 25.0 kW
+Rubin, plan                            code 400: 282662 tok/s 693 users 236/k$ | code 800: 129665 tok/s 161 users 108/k$ | creative 400:  94413 tok/s 236 users 79/k$ | code 400, 100K chat: 108191 tok/s 255 users 90/k$
+Rubin, popularity data badly wrong     code 400: 212136 tok/s 510 users 177/k$ | code 800: 111101 tok/s 138 users 93/k$ | creative 400:  74927 tok/s 187 users 63/k$ | code 400, 100K chat: 110208 tok/s 275 users 92/k$
+Rubin, users very different from average code 400: 283758 tok/s 693 users 237/k$ | code 800: 129943 tok/s 161 users 109/k$ | creative 400:  95672 tok/s 236 users 80/k$ | code 400, 100K chat: 108147 tok/s 255 users 90/k$
+Rubin, extreme spread                  code 400: 265397 tok/s 642 users 222/k$ | code 800: 131672 tok/s 161 users 110/k$ | creative 400:  89165 tok/s 219 users 75/k$ | code 400, 100K chat: 112863 tok/s 275 users 94/k$
+module links at half speed             code 400:  87956 tok/s 349/k$ | code 800:  76473 tok/s 304/k$ | creative 400:  43655 tok/s 173/k$
+delay 10 us per layer                  code 400:  85117 tok/s 338/k$ | code 800:  64744 tok/s 257/k$ | creative 400:  38356 tok/s 152/k$
+delay 20 us per layer                  code 400:  70813 tok/s 281/k$ | code 800:  27576 tok/s 110/k$ | creative 400:  20536 tok/s 82/k$
+burst 28.5 kW                          code 400:  92778 tok/s | code 800:  81517 tok/s | creative 400:  45796 tok/s
+100 trials, code 400: AI-1K 10/50/90% [217. 309. 402.] | Rubin [169. 200. 245.] | AI-1K ahead in 95%
+100 trials, code 800: AI-1K 10/50/90% [ 92. 174. 298.] | Rubin [ 83. 124. 162.] | AI-1K ahead in 74%
+100 trials, creative 400: AI-1K 10/50/90% [ 70. 112. 177.] | Rubin [67. 81. 99.] | AI-1K ahead in 76%
+step at 219 users, ms {'dense': 5.5, 'state': 0.19, 'history': 1.01, 'experts': 2.83, 'links': 0.93, 'overhead': 0.84}
+module per layer: 1226 token-expert pairs, inputs 4.4 MB, partial sums 8.8 MB; each die sends about 9.9 MB in 31 us = 0.32 TB/s

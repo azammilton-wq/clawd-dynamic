@@ -1,5 +1,7 @@
 # AI-1K v2: 25 kW steady, 28.5 kW burst
 
+> Correction: the comparisons between AI-1K and Rubin on this page use an older model with errors in both directions. Use `mx/MX_STEP4.md` instead.
+
 Target: Kimi K3 at 400 tok/s per user, 8K chats, with speculative decoding. Paper estimates from `ai1k.py`,
 `ai1k_check.py`, `ai1k_stress.py` and `mx_target.py`. Nothing here is measured on SYNAPSE hardware.
 

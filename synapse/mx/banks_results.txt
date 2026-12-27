@@ -1,0 +1,6 @@
+peak with 597 banks per layer: 13.0 TB/s per die, 52 per module
+   1 experts in a row: whole expert on one die, packed 82%, each starting at bank 0 82% | cut over 4 dies, packed 71%, bank 0 70%
+   2 experts in a row: whole expert on one die, packed 87%, each starting at bank 0 84% | cut over 4 dies, packed 77%, bank 0 77%
+   4 experts in a row: whole expert on one die, packed 90%, each starting at bank 0 85% | cut over 4 dies, packed 81%, bank 0 81%
+   8 experts in a row: whole expert on one die, packed 92%, each starting at bank 0 86% | cut over 4 dies, packed 84%, bank 0 83%
+  16 experts in a row: whole expert on one die, packed 94%, each starting at bank 0 86% | cut over 4 dies, packed 87%, bank 0 84%
