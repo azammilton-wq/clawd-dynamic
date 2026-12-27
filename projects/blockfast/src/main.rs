@@ -1,5 +1,5 @@
 //! blockfast: draws recorded block-world frames on the CPU and pipes them to ffmpeg.
-//!   blockfast <recording> <first>-<last> <out.mp4 | folder for PNGs> [--size WxH] [--crf N] [--preset P] [--stats]
+//!   blockfast <recording> <first>-<last> <out.mp4 | folder for PNGs> [--size WxH] [--crf N] [--preset P] [--every N (pictures only)] [--stats]
 mod math; mod post; mod raster; mod scene; mod shade; mod water;
 use math::*; use raster::*; use rayon::prelude::*; use scene::*; use shade::*; use std::{io::Write, path::Path, process::{Command, Stdio}, sync::Arc, time::Instant}; use water::*;
 
@@ -141,7 +141,7 @@ fn main() {
     let yuv = ["-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-s", &size, "-r", &fps, "-i", "-"]; let n = f1 - f0 + 1; let mut warm = t0;
     let spawn = |extra: &[&str]| Command::new("ffmpeg").args(yuv).args(extra).stdin(Stdio::piped()).spawn().expect("ffmpeg is needed on the PATH");
     let mut times: Vec<(&'static str, f64)> = vec![]; let mut redraws = 0;
-    if png { let mut r = Renderer::new(st, w, h); for f in f0..=f1 { let l = r.st.layers(f); let p = r.frame(f, l); let mut c = spawn(&["-pix_fmt", "rgb24", "-sws_flags", "accurate_rnd+full_chroma_int", &format!("{}/{f:05}.png", a[3])]); c.stdin.take().unwrap().write_all(&p).unwrap(); assert!(c.wait().unwrap().success(), "ffmpeg failed"); } }
+    if png { let mut r = Renderer::new(st, w, h); for f in (f0..=f1).step_by(opt("--every").map_or(1, |v| v.parse().expect("--every N"))) { let l = r.st.layers(f); let p = r.frame(f, l); let mut c = spawn(&["-pix_fmt", "rgb24", "-sws_flags", "accurate_rnd+full_chroma_int", &format!("{}/{f:05}.png", a[3])]); c.stdin.take().unwrap().write_all(&p).unwrap(); assert!(c.wait().unwrap().success(), "ffmpeg failed"); } }
     else { let mut c = spawn(&["-c:v", "libx264", "-preset", &preset, "-crf", &crf, "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-movflags", "+faststart", &a[3]]); let mut i = c.stdin.take().unwrap(); 
         // frames in flight: while one is in a serial step, the other keeps the cores busy. Finished pictures leave in order
         let lanes = opt("--lanes").map_or(2, |v| v.parse().expect("--lanes N")).clamp(1, 8u32).min(n); let mut done = vec![]; let mut jobs = vec![];
