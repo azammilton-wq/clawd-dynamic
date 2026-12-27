@@ -1,6 +1,6 @@
 # Phase 0: SYNAPSE AI-1 requirements
 
-Status: speed and cost goals agreed. AI-1K does not meet them yet; see `SERVING.md`.
+Status: speed and cost goals agreed. AI-1K v2 roughly ties with Rubin; see `AI1K_V2.md`.
 
 | Item | Requirement |
 |---|---|
@@ -8,7 +8,7 @@ Status: speed and cost goals agreed. AI-1K does not meet them yet; see `SERVING.
 | Target model | Kimi K3. DeepSeek-V3 is used only to check the simulator |
 | Speed | 400 tokens/s per user, with speculative decoding |
 | Standard test | 8K-token chats; 100K-token chats as the hard case |
-| Box power | About 10 kW, liquid cooled (**open**: AI-1K simulates at 15.7 kW) |
+| Box power | 25 kW steady, 28.5 kW burst, liquid cooled with water at 40 C or below |
 | Cost | Judged by cost per token at 400 tokens/s per user, against NVIDIA Rubin |
 | Output | Paper design and simulations, ready for a lab to prototype |
 
@@ -28,8 +28,9 @@ From Moonshot's configuration file and weight index. The simulator reproduces th
 
 Kimi K3.1 Pro (November 2026) has the same sizes and adds sparse attention. The design should support it.
 
-## Open decision
+## Phase 2 memory targets
 
-AI-1K produces about half of Rubin's tokens per dollar of parts at 400 tokens/s. Compute is the limit. Proposed: drop
-v1's rule that half the die is SRAM, use larger dies, and target about 10 times v1's compute per module, which
-needs a power goal near 25 kW per box.
+From `AI1K_V2.md`, needed for a clear lead over Rubin:
+- bond yield of at least 97% per layer for each 150 mm2
+- stacked DRAM at $15 to $30/GB
+- reads at 2 to 4 pJ/bit

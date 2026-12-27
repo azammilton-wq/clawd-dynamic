@@ -1,0 +1,49 @@
+
+400 mm2, 24 modules, 2 layers, 1.5 GHz, $299k, yield die 0.68 bonds 0.57
+  code 400             25.0 kW limit:  73839 tok/s  177 users 25.0 kW  247/k$ 0.34 J | 28.5 kW limit:  74861 tok/s  186 users 26.6 kW  250/k$ 0.36 J | Rubin 216/k$
+  code 800             25.0 kW limit:  54174 tok/s   66 users 25.0 kW  181/k$ 0.46 J | 28.5 kW limit:  64363 tok/s   78 users 28.2 kW  215/k$ 0.44 J | Rubin 18/k$
+  code 200             25.0 kW limit:  78843 tok/s  378 users 24.2 kW  264/k$ 0.31 J | 28.5 kW limit:  79520 tok/s  396 users 25.7 kW  266/k$ 0.32 J | Rubin 265/k$
+  prose 400            25.0 kW limit:  31983 tok/s   78 users 25.0 kW  107/k$ 0.78 J | 28.5 kW limit:  36782 tok/s   90 users 27.9 kW  123/k$ 0.76 J | Rubin 63/k$
+  prose 200            25.0 kW limit:  41329 tok/s  198 users 24.8 kW  138/k$ 0.60 J | 28.5 kW limit:  41569 tok/s  198 users 26.5 kW  139/k$ 0.64 J | Rubin 124/k$
+  code 400, 100K chat  25.0 kW limit:  26980 tok/s   66 users 25.0 kW   90/k$ 0.93 J | 28.5 kW limit:  34080 tok/s   84 users 28.5 kW  114/k$ 0.84 J | Rubin 81/k$
+  25.0 kW: 860 W per module, 0.54 W/mm2, hottest DRAM {'30 C water': 66, '40 C water': 76, '45 C water': 81} plate 30% worse, 40 C: 83
+  28.5 kW: 998 W per module, 0.62 W/mm2, hottest DRAM {'30 C water': 72, '40 C water': 82, '45 C water': 87} plate 30% worse, 40 C: 90
+
+300 mm2, 32 modules, 2 layers, 1.5 GHz, $305k, yield die 0.75 bonds 0.66
+  code 400             25.0 kW limit:  71714 tok/s  179 users 24.7 kW  235/k$ 0.34 J | 28.5 kW limit:  71714 tok/s  179 users 24.7 kW  235/k$ 0.34 J | Rubin 216/k$
+  code 800             25.0 kW limit:  54450 tok/s   66 users 25.0 kW  178/k$ 0.46 J | 28.5 kW limit:  63544 tok/s   79 users 26.5 kW  208/k$ 0.42 J | Rubin 18/k$
+  code 200             25.0 kW limit:  75723 tok/s  360 users 23.9 kW  248/k$ 0.32 J | 28.5 kW limit:  75723 tok/s  360 users 23.9 kW  248/k$ 0.32 J | Rubin 265/k$
+  prose 400            25.0 kW limit:  32184 tok/s   79 users 25.0 kW  105/k$ 0.78 J | 28.5 kW limit:  36004 tok/s   89 users 26.2 kW  118/k$ 0.73 J | Rubin 63/k$
+  prose 200            25.0 kW limit:  39827 tok/s  189 users 24.6 kW  130/k$ 0.62 J | 28.5 kW limit:  39827 tok/s  189 users 24.6 kW  130/k$ 0.62 J | Rubin 124/k$
+  code 400, 100K chat  25.0 kW limit:  26635 tok/s   66 users 25.0 kW   87/k$ 0.94 J | 28.5 kW limit:  33715 tok/s   84 users 28.5 kW  110/k$ 0.85 J | Rubin 81/k$
+  25.0 kW: 630 W per module, 0.53 W/mm2, hottest DRAM {'30 C water': 65, '40 C water': 75, '45 C water': 80} plate 30% worse, 40 C: 82
+  28.5 kW: 733 W per module, 0.61 W/mm2, hottest DRAM {'30 C water': 71, '40 C water': 81, '45 C water': 86} plate 30% worse, 40 C: 89
+
+600 mm2, 32 modules, 1 layers, 0.8 GHz, $353k, yield die 0.57 bonds 0.66
+  code 400             25.0 kW limit:  82902 tok/s  201 users 25.0 kW  235/k$ 0.30 J | 28.5 kW limit:  85347 tok/s  213 users 25.1 kW  242/k$ 0.29 J | Rubin 216/k$
+  code 800             25.0 kW limit:  50912 tok/s   63 users 25.0 kW  144/k$ 0.49 J | 28.5 kW limit:  75897 tok/s   94 users 27.5 kW  215/k$ 0.36 J | Rubin 18/k$
+  code 200             25.0 kW limit:  90025 tok/s  428 users 24.1 kW  255/k$ 0.27 J | 28.5 kW limit:  90025 tok/s  428 users 24.1 kW  255/k$ 0.27 J | Rubin 265/k$
+  prose 400            25.0 kW limit:  31702 tok/s   79 users 25.0 kW   90/k$ 0.79 J | 28.5 kW limit:  42889 tok/s  106 users 27.1 kW  122/k$ 0.63 J | Rubin 63/k$
+  prose 200            25.0 kW limit:  47244 tok/s  226 users 25.0 kW  134/k$ 0.53 J | 28.5 kW limit:  47520 tok/s  226 users 25.1 kW  135/k$ 0.53 J | Rubin 124/k$
+  code 400, 100K chat  25.0 kW limit:  30596 tok/s   75 users 25.0 kW   87/k$ 0.82 J | 28.5 kW limit:  43426 tok/s  106 users 28.5 kW  123/k$ 0.66 J | Rubin 81/k$
+  25.0 kW: 630 W per module, 0.26 W/mm2, hottest DRAM {'30 C water': 47, '40 C water': 57, '45 C water': 62} plate 30% worse, 40 C: 60
+  28.5 kW: 733 W per module, 0.31 W/mm2, hottest DRAM {'30 C water': 49, '40 C water': 59, '45 C water': 64} plate 30% worse, 40 C: 63
+
+200 trials at 400: 10/50/90% [126. 180. 268.] /k$, Rubin [160. 192. 229.] (its cost varied -10 to +43%, A); AI-1K ahead in 42%
+which input matters most (correlation with value): {'cost': -0.57, 'energy per op': -0.41, 'memory energy': -0.39, 'compute density': 0.38, 'compute efficiency': 0.34, 'layer delay': -0.22, 'memory speed': 0.17}
+step at 150 users, ms: {'dense': 3.76, 'state': 0.17, 'history': 0.69, 'experts': 3.57, 'links': 0.75, 'overhead': 0.84, 'power limit': 0.19}
+die floorplan mm2: {'SRAM': 20.0, 'XO interface': 16.0, 'Vector, 16-bit': 14.0, 'On-chip network': 16.0, 'Die links': 4.0, 'Module links': 7.0, 'Control, host': 6.0, 'Clock, power, test': 20.0, 'Compute': 297.0} POPS 4x8 per module 11.9
+3D v1: lid to hottest DRAM 11.9 C; 1D formula 11.9 C
+die 12.24 mm indium  25 C  Si tension   23 MPa, warp   1 um, bond [0.14, 0.21] J/m2 ok
+die 12.24 mm indium  hot   Si tension   21 MPa, warp   1 um, bond [0.1, 0.17] J/m2 ok
+die 17.32 mm indium  25 C  Si tension   21 MPa, warp   3 um, bond [0.15, 0.23] J/m2 ok
+die 17.32 mm indium  hot   Si tension   18 MPa, warp   3 um, bond [0.1, 0.18] J/m2 ok
+die 20.00 mm indium  25 C  Si tension   21 MPa, warp   6 um, bond [0.14, 0.15] J/m2 ok
+die 20.00 mm indium  hot   Si tension   17 MPa, warp   6 um, bond [0.1, 0.13] J/m2 ok
+die 20.00 mm polymer 25 C  Si tension   13 MPa, warp   3 um, bond [0.12, 0.12] J/m2 ok
+die 20.00 mm polymer hot   Si tension    9 MPa, warp   2 um, bond [0.07, 0.07] J/m2 ok
+today: bonds 85-96%, $20-60/GB       median  184/k$ (10-90%: 121 to 249), box $327k, ahead of Rubin in 49% of trials
+bonds 97-99%                         median  213/k$ (10-90%: 156 to 292), box $268k, ahead of Rubin in 68% of trials
+bonds 97-99%, $15-30/GB              median  247/k$ (10-90%: 185 to 333), box $231k, ahead of Rubin in 82% of trials
+also memory 2-4 pJ/bit               median  273/k$ (10-90%: 210 to 368), box $231k, ahead of Rubin in 94% of trials
+also arithmetic energy 30% lower     median  296/k$ (10-90%: 210 to 383), box $231k, ahead of Rubin in 94% of trials

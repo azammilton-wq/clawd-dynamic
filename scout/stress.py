@@ -9,6 +9,7 @@ import numpy as np, scipy.sparse as sp
 from scipy.sparse.linalg import splu
 
 RD, RL, RS = (s/math.sqrt(math.pi) for s in (12.24, 31, 35))       # die, lid, substrate radii
+RIM = (15.2, 16.3)                                                 # inner and outer edge of the lid seal ring
 T0 = 157
 #        E GPa, nu, CTE ppm/K, yield MPa.  Typical handbook-type values: ASSUMED unless noted
 MAT = {"substrate": (22, .3, 15, None), "underfill": (8, .33, 28, None), "si": (165, .22, 2.8, None),
@@ -26,7 +27,7 @@ def mesh_and_solve(T, tim="indium", h=.2, si=(.10, .04, .04), lid=1.5, sy=None, 
     rd, rl, rs = radii or (RD, RL, RS)
     u = np.linspace(0, 1, nr + 1); die = rd*(1 - (1 - u)**2.2)       # fine near the die edge
     re = list(die)
-    if rl > rd: re += list(rd + (15.2 - rd)*np.linspace(0, 1, 13)[1:]**1.5) + [16.3, rl]
+    if rl > rd: re += list(rd + (RIM[0] - rd)*np.linspace(0, 1, 13)[1:]**1.5) + [RIM[1], rl]
     if rs > rl: re += [rs]
     re = np.array(re); ze, lay = [0.], []
     for i, (m, t, n) in enumerate(layers):
@@ -40,7 +41,7 @@ def mesh_and_solve(T, tim="indium", h=.2, si=(.10, .04, .04), lid=1.5, sy=None, 
             if len(layers) == 9:
                 if l == 0: pass
                 elif l == 8: m = m if rc < rl else None
-                elif rc > rd: m = None if rc < 15.2 or rc > rl else ("seal" if l == 1 else "cu")
+                elif rc > rd: m = None if rc < RIM[0] or rc > rl else ("seal" if l == 1 else "cu")
             if m: els.append((i, j, l, tim if m == "tim" else m))
     nid = {}; jc, ic = (lay.index(crack[0]), 2*(nr - crack[1])) if crack else (-1, 0)
     up = lambda a, b, j: int(crack is not None and b == 2*jc and j >= jc and a > ic)      # upper face copy
