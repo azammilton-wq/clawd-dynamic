@@ -97,7 +97,7 @@ In the trials Rubin's delays range from today's down to 40% of them, and AI-1K's
 | Both | 0.13 | 0.15 | 0.36 |
 
 The plan uses an arithmetic energy fitted to a GPU. NVIDIA's 5nm research chip reached 13 to 20 TOPS/W on 8-bit work at
-0.67 V, about four times better than our figure (S), so halving is plausible for a dedicated tile. It is not shown yet.
+0.67 V (S), 5 to 7 times our 2.7 TOPS/W at a higher voltage and a full chip, so halving is plausible for a dedicated tile. It is not shown yet.
 After either target the box runs out of compute at 8K chats, so the gain is mostly a lower power bill.
 
 ## Not proven
