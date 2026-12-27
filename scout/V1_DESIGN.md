@@ -62,7 +62,8 @@ Design cost is excluded: at $150M to $400M it takes about 134,000 to 1.7 million
 to stay under the limit with it included.
 
 ## 4. Open risks
-1. Heat: 77 C hot spot at 75 W with average cooling, but 94 C with poor cooling.
+1. Heat: solved on paper with a solder TIM and 20 CFM (`V1_THERMAL.md`): 70 C memory peak
+   at 65 W, 76 C at 75 W, in 35 C air. Above 45 C air the chip must run below 65 W.
 2. XO RAM needs a DRAM maker as partner. No price or yield data was found.
 3. The XO layers sit on top of the logic die (see `model3d/`). Power then enters the logic
    die directly from the package, but all logic heat must pass up through the XO layers.
