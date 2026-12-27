@@ -4,6 +4,7 @@ from ai1k_check import *
 k3_spec.GRID = sorted({int(round(1.1**i)) for i in range(84)})
 CASE = {'today: bonds 85-96%, $20-60/GB': ((20, 60), (.85, .96), (.016, .06), (.5, 1.3)), 'bonds 97-99%': ((20, 60), (.97, .99), (.016, .06), (.5, 1.3)),
         'bonds 97-99%, $15-30/GB': ((15, 30), (.97, .99), (.016, .06), (.5, 1.3)), 'also memory 2-4 pJ/bit': ((15, 30), (.97, .99), (.016, .032), (.5, 1.3)),
+        'M-X steps 1 to 3 (95-99%, 1-2.5 pJ/bit)': ((20, 60), (.95, .99), (.008, .020), (.5, 1.3)),
         'also arithmetic energy 30% lower': ((15, 30), (.97, .99), (.016, .032), (.4, .9))}
 name = list(CASE)[int(sys.argv[1])]; g, y, h, o = CASE[name]; r = np.random.default_rng(11); base = {s: rub(s, KD(m)) for s, m in ((400, 4.73),)}[400]; v = []; w = []
 for _ in range(120):

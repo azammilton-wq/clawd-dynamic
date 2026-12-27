@@ -15,7 +15,7 @@ Marks: S sourced, A assumed, C calculated or simulated.
 | Vias in layer 1 | 184 signal and 12 power per bank, 5 um copper, 9 um spacing |
 | Signal bonds per compute die | 235,520, about 5% of the sites available |
 | Driver | 500 ohm, 0.75 V swing |
-| Spare banks | 44 of 640 per layer |
+| Spare banks | 43 of 640 per layer |
 | Assembly | tested dies placed one by one |
 
 ## One mask for both layers
@@ -52,7 +52,7 @@ crosstalk are not simulated.
 ## Bond defects
 
 A trapped particle leaves a bubble that can cut every wire of a bank, so spare wires alone do not help. A bank is
-switched off and one of the 44 spares replaces it. 1,500 random stacks per row:
+switched off and one of the 43 spares replaces it. 1,500 random stacks per row:
 
 | Particles per cm2 | Median bubble radius (A) | Good without spare banks | Good with spare banks |
 |---|---|---|---|
@@ -64,10 +64,10 @@ switched off and one of the 44 spares replaces it. 1,500 random stacks per row:
 
 For random single-bond failures, eight spare wires per bank hold up to 1 failure in 1,000 bonds.
 This counts lost connections only. It leaves out cracked dies, delamination, handling damage and hot spots over
-bubbles. The same 44 banks must also cover DRAM manufacturing defects, which step 3 handles.
+bubbles. The same 43 banks must also cover DRAM manufacturing defects, which step 3 handles.
 
-If all 44 spares are used, speed is 6.33 TB/s per layer. With 3.33 ns columns it is 4.94, and with 8 ms refresh as well
-4.81, so that combination misses the 5 TB/s target by 1% to 4%.
+If all 43 spares are used, speed is 6.34 TB/s per layer. With 3.33 ns columns it is 4.94, and with 8 ms refresh as well
+4.82, so that combination misses the 5 TB/s target by 1% to 4%.
 
 ## Compute side
 

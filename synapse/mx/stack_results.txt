@@ -13,8 +13,8 @@ LINK, 0.75 V, 0.8 Gb/s per wire
   layer 2, driver normal: eye 98% of swing, delay 0.12 ns, 0.053 pJ/bit
   layer 2, driver 3x weak: eye 63% of swing, delay 0.30 ns, 0.053 pJ/bit
   layer 2 with a 1 kohm driver, 3x weak: eye 16 % -> rejected, 500 ohm chosen
-  speed left if all 44 spare banks are used, TB/s per layer: 6.33 design, 4.94 slow columns, 4.81 slow columns and 8 ms refresh
-BOND VOIDS (44 of 640 banks per layer are spare)
+  speed left if all 43 spare banks are used, TB/s per layer: 6.34 design, 4.94 slow columns, 4.82 slow columns and 8 ms refresh
+BOND VOIDS (43 of 640 banks per layer are spare)
   0.1/cm2, median radius 150 um: pair yield 100.0% with spare banks, 68% without, 0.6 banks lost on average
   0.5/cm2, median radius 150 um: pair yield 100.0% with spare banks, 15% without, 2.8 banks lost on average
   1.0/cm2, median radius 150 um: pair yield 99.9% with spare banks, 2% without, 5.9 banks lost on average

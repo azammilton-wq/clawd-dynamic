@@ -79,8 +79,8 @@ if __name__ == '__main__':
     for L in (1, 2):
         for w in (1., 3.): e, d, j = link(L, weak=w); print(f'  layer {L}, driver {"normal" if w == 1 else "3x weak"}: eye {e*100:.0f}% of swing, delay {d:.2f} ns, {j:.3f} pJ/bit')
     print('  layer 2 with a 1 kohm driver, 3x weak: eye', round(link(2, rdrv=1e3, weak=3.)[0]*100), '% -> rejected, 500 ohm chosen')
-    print('  speed left if all 44 spare banks are used, TB/s per layer:', round(B.speed()[0]*596/640, 2), 'design,', round(B.speed(step=3.33)[0]*596/640, 2), 'slow columns,', round(B.speed(step=3.33, ref=8.)[0]*596/640, 2), 'slow columns and 8 ms refresh')
-    print('BOND VOIDS (44 of 640 banks per layer are spare)')
+    print('  speed left if all 43 spare banks are used, TB/s per layer:', round(B.speed()[0]*597/640, 2), 'design,', round(B.speed(step=3.33)[0]*597/640, 2), 'slow columns,', round(B.speed(step=3.33, ref=8.)[0]*597/640, 2), 'slow columns and 8 ms refresh')
+    print('BOND VOIDS (43 of 640 banks per layer are spare)')
     for med in (150., 400.):
         for d in (.1, .5, 1., 3.): y, n, m, s = voids(d, 1500, med); print(f'  {d}/cm2, median radius {med:.0f} um: pair yield {y*100:.1f}% with spare banks, {n*100:.0f}% without, {m:.1f} banks lost on average')
     print('SINGLE BOND FAILURES:', {p: [f'{x*100:.1f}%' for x in wires(p)] for p in (1e-6, 1e-5, 1e-4, 1e-3)}, '(with 8 spare wires, without)')

@@ -1,0 +1,45 @@
+CODE CHECK, random bad bytes: right / flagged / silently wrong
+  1 bad, repair up to 3: [1500, 0, 0]
+  3 bad, repair up to 3: [1500, 0, 0]
+  4 bad, repair up to 3: [0, 2500, 0]
+  6 bad, repair up to 3: [0, 2500, 0]
+  12 bad, repair up to 3: [0, 2500, 0]
+  64 bad, repair up to 3: [0, 2500, 0]
+  4 bad, repair up to 4: [1500, 0, 0]
+  12 bad, repair up to 4: 69 silent in 20,000; formula 63. Formula for our setting of 3: one in 2,712,907
+  one whole dead mat at a known place: 300 of 300 rebuilt
+WEAK CELLS (cells per layer) and rows per bank replaced, 128 spares
+  power 2, 75 C, 16 ms:     3,246 weak cells, 0.004% of codewords use one repair, 1.00 rows/bank, spares enough 100.0%
+  power 2, 85 C, 16 ms:    32,457 weak cells, 0.038% of codewords use one repair, 1.01 rows/bank, spares enough 100.0%
+  power 2, 85 C, 32 ms:   129,829 weak cells, 0.152% of codewords use one repair, 1.15 rows/bank, spares enough 100.0%
+  power 2, 95 C, 16 ms:   324,574 weak cells, 0.381% of codewords use one repair, 1.94 rows/bank, spares enough 100.0%
+  power 2, 95 C, 8 ms:    81,143 weak cells, 0.095% of codewords use one repair, 1.06 rows/bank, spares enough 100.0%
+  power 3, 75 C, 16 ms:        51 weak cells, 0.000% of codewords use one repair, 1.00 rows/bank, spares enough 100.0%
+  power 3, 85 C, 16 ms:       507 weak cells, 0.001% of codewords use one repair, 1.00 rows/bank, spares enough 100.0%
+  power 3, 85 C, 32 ms:     4,057 weak cells, 0.005% of codewords use one repair, 1.00 rows/bank, spares enough 100.0%
+  power 3, 95 C, 16 ms:     5,071 weak cells, 0.006% of codewords use one repair, 1.00 rows/bank, spares enough 100.0%
+  power 3, 95 C, 8 ms:       634 weak cells, 0.001% of codewords use one repair, 1.00 rows/bank, spares enough 100.0%
+  if weak cells are 30x worse than measured (85 C, 16 ms, power 2): [9.43, 1.0]
+RANDOM ERRORS: flagged codewords per day in the whole box
+  1e-12 per bit read: clean codeword 3.6e-20, codeword already using one repair 2.7e-14
+  1e-10 per bit read: clean codeword 3.6e-12, codeword already using one repair 2.7e-08
+  1e-09 per bit read: clean codeword 3.6e-08, codeword already using one repair 2.7e-05
+  1e-08 per bit read: clean codeword 0.00036, codeword already using one repair 0.027
+SPARE BANKS: 43 per layer, 4 kept for ageing, 12 for bond voids
+  0.2/cm2 bank-killing faults, voids 0.1/cm2 of 150 um: DRAM die yield 96.1% (at most 27 dead banks), stack yield after bonding 100.0%
+  1.0/cm2 bank-killing faults, voids 0.1/cm2 of 150 um: DRAM die yield 81.8% (at most 27 dead banks), stack yield after bonding 100.0%
+  3.0/cm2 bank-killing faults, voids 0.1/cm2 of 150 um: DRAM die yield 55.2% (at most 27 dead banks), stack yield after bonding 100.0%
+  6.0/cm2 bank-killing faults, voids 0.1/cm2 of 150 um: DRAM die yield 25.3% (at most 27 dead banks), stack yield after bonding 99.8%
+  9.0/cm2 bank-killing faults, voids 0.1/cm2 of 150 um: DRAM die yield 2.0% (at most 27 dead banks), stack yield after bonding 99.8%
+  1.0/cm2 bank-killing faults, voids 0.1/cm2 of 400 um: DRAM die yield 81.8% (at most 27 dead banks), stack yield after bonding 98.8%
+  1.0/cm2 bank-killing faults, voids 0.5/cm2 of 400 um: DRAM die yield 81.8% (at most 27 dead banks), stack yield after bonding 92.8%
+  3.0/cm2 bank-killing faults, voids 0.5/cm2 of 400 um: DRAM die yield 55.2% (at most 27 dead banks), stack yield after bonding 87.8%
+  3.0/cm2 bank-killing faults, voids 1.0/cm2 of 150 um: DRAM die yield 55.2% (at most 27 dead banks), stack yield after bonding 99.3%
+READ DISTURBANCE: opens of one row per 16 ms refresh
+  400 tok/s per user: 1.4 opens per read pass; limit 3,500 / 1.17 for long opens / 2 sides = 1496
+  one user, fastest: 8.0 opens per read pass; limit 3,500 / 1.17 for long opens / 2 sides = 1496
+  a fault that re-reads one row nonstop: 85,106 opens, so a guard is needed: refresh one random neighbour with chance p per open
+    p 0.01: chance a neighbour goes 1,496 opens without refresh 6e-04, cost 0.26% of time
+    p 0.02: chance a neighbour goes 1,496 opens without refresh 3e-07, cost 0.51% of time
+TIME LOST: refresh 2.50%, checking all memory every minute 0.0026%, guard 0.51%, speed 6.76 TB/s
+RELOAD: one 2 KB row from capacity memory at 1 TB/s module 2 ns + about 1 us; a whole bank 17 us
