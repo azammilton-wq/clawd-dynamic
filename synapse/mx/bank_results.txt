@@ -1,0 +1,23 @@
+1y: bank 995 x 536 um, 640 banks need 428 mm2 of 400 -> does not fit; 586 banks, 9.8 GB
+1z: bank 935 x 511 um, 640 banks need 383 mm2 of 400 -> fits
+1b: bank 767 x 437 um, 640 banks need 269 mm2 of 400 -> fits
+capacity 10.74 GB per layer after ECC and spares
+  design               6.80 TB/s per layer, 13.6 per stack, refresh 2.5% of time
+  column step 3.33 ns  5.30 TB/s per layer, 10.6 per stack, refresh 2.5% of time
+  refresh 8 ms         6.62 TB/s per layer, 13.2 per stack, refresh 5.0% of time
+  both                 5.16 TB/s per layer, 10.3 per stack, refresh 5.0% of time
+  refresh 32 ms        6.88 TB/s per layer, 13.8 per stack, refresh 1.2% of time
+energy pJ/bit {'bitlines and cells': 0.022, 'wordlines': 0.002, 'row and column control': 0.03, 'data lines in the bank': 0.117, 'run to the bond, driver': 0.09} total 0.26
+at 5 TB/s one layer uses 10 W (our model) or 35 W (published 0.88 pJ/bit), refresh 0.3 W
+worst stored 1: 63 mV; 5-sigma offset, small cell, noise: reads correctly; offset larger than signal (must fail): fails as expected
+  worst cell loses 20% in 32 ms: at 16 ms 77 mV, 6.8 sigma; at 8 ms 7.7
+  worst cell loses 35% in 32 ms: at 16 ms 63 mV, 5.5 sigma; at 8 ms 7.1
+  worst cell loses 50% in 32 ms: at 16 ms 48 mV, 4.1 sigma; at 8 ms 6.4
+  worst cell loses 60% in 32 ms: at 16 ms 39 mV, 3.1 sigma; at 8 ms 6.0
+  no offset cancelling (28 mV sigma): 1.9 sigma
+2000 random circuits: 0 wrong; slowest sense 4.9 ns, restore 9.3 ns, precharge 4.5 ns
+bonds per bank 312, per layer 199,680; sites on 400 mm2 at 3 um 44,444,444, at 9 um 4,938,272
+
+real	0m27.746s
+user	1m14.787s
+sys	0m10.935s

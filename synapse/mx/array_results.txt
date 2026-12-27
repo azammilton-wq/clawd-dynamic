@@ -1,0 +1,30 @@
+LAYOUT CHECK, Gb/mm2 (commodity: 688 cells/bitline, 65,536 rows, no through-vias)
+  1y: model 0.206, published 0.215 (-4%)
+  1z: model 0.231, published 0.241 (-4%)
+  1b: model 0.335, published 0.431 (-22%)
+
+SIGNAL at 85 C, worst cell losing 35% in 32 ms (A)
+  256 cells: 32 ms  48 mV  4.0 sigma  16 ms 103 mV  9.0 sigma  8 ms 131 mV 10.8 sigma
+  512 cells: 32 ms  33 mV  2.5 sigma  16 ms  72 mV  6.4 sigma  8 ms  91 mV  8.1 sigma
+  768 cells: 32 ms  26 mV  1.7 sigma  16 ms  55 mV  4.8 sigma  8 ms  70 mV  6.2 sigma
+  1024 cells: 32 ms  21 mV  1.2 sigma  16 ms  45 mV  3.8 sigma  8 ms  57 mV  5.0 sigma
+
+1y: 0 of 54 layouts meet 10 GB, 6.5 TB/s and 5 sigma at 16 ms refresh
+   640 cells/bitline, 4096 B row, 16384 rows, 175 banks: 10.7 GB, 3.4 TB/s, 63 mV 5.5 sigma, refresh 4.9%, bank 1817 x 972 um
+   640 cells/bitline, 2048 B row, 16384 rows, 338 banks: 10.3 GB, 3.3 TB/s, 63 mV 5.5 sigma, refresh 4.9%, bank 940 x 972 um
+   512 cells/bitline, 4096 B row, 16384 rows, 168 banks: 10.2 GB, 3.3 TB/s, 72 mV 6.4 sigma, refresh 4.9%, bank 1817 x 1009 um
+   512 cells/bitline, 2048 B row, 16384 rows, 326 banks: 9.9 GB, 3.2 TB/s, 72 mV 6.4 sigma, refresh 4.9%, bank 940 x 1009 um
+   640 cells/bitline, 4096 B row, 8192 rows, 322 banks: 9.8 GB, 6.4 TB/s, 63 mV 5.5 sigma, refresh 2.5%, bank 1817 x 529 um
+
+1z: 4 of 54 layouts meet 10 GB, 6.5 TB/s and 5 sigma at 16 ms refresh
+   640 cells/bitline, 4096 B row, 8192 rows, 359 banks: 10.9 GB, 7.2 TB/s, 63 mV 5.5 sigma, refresh 2.5%, bank 1706 x 504 um
+   512 cells/bitline, 4096 B row, 8192 rows, 347 banks: 10.6 GB, 6.9 TB/s, 72 mV 6.4 sigma, refresh 2.5%, bank 1706 x 523 um
+   640 cells/bitline, 2048 B row, 8192 rows, 694 banks: 10.6 GB, 6.9 TB/s, 63 mV 5.5 sigma, refresh 2.5%, bank 884 x 504 um
+   512 cells/bitline, 2048 B row, 8192 rows, 669 banks: 10.2 GB, 6.7 TB/s, 72 mV 6.4 sigma, refresh 2.5%, bank 884 x 523 um
+
+1b: 23 of 54 layouts meet 10 GB, 6.5 TB/s and 5 sigma at 16 ms refresh
+   640 cells/bitline, 4096 B row, 8192 rows, 517 banks: 15.7 GB, 10.3 TB/s, 63 mV 5.5 sigma, refresh 2.5%, bank 1388 x 431 um
+   512 cells/bitline, 4096 B row, 8192 rows, 495 banks: 15.1 GB, 9.9 TB/s, 72 mV 6.4 sigma, refresh 2.5%, bank 1388 x 450 um
+   640 cells/bitline, 2048 B row, 8192 rows, 989 banks: 15.1 GB, 9.9 TB/s, 63 mV 5.5 sigma, refresh 2.5%, bank 725 x 431 um
+   512 cells/bitline, 2048 B row, 8192 rows, 948 banks: 14.4 GB, 9.5 TB/s, 72 mV 6.4 sigma, refresh 2.5%, bank 725 x 450 um
+   384 cells/bitline, 4096 B row, 8192 rows, 463 banks: 14.1 GB, 9.3 TB/s, 85 mV 7.5 sigma, refresh 2.5%, bank 1388 x 481 um
