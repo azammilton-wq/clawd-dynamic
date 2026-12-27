@@ -35,7 +35,26 @@ Worst crack energy for edge cracks of about 0.05, 0.2 and 0.6 mm, both bonds:
 
 ## Not covered
 - Square-corner strain (the model is round), moisture, fatigue over many heat cycles.
-- Solder balls: a 5 ppm/K base on a normal circuit board (about 17 ppm/K) moves the
-  mismatch there. This needs its own check.
-- Glass-core price and supply. The cost estimate in `v1.py` does not include it.
 - All parts are assumed stress-free at 157 C, a simplification.
+
+## Solder balls to the circuit board
+From `balls.py` (Engelmaier form, CALCE SAC305 constants, about a factor of 2 accuracy).
+It predicts 6,272 cycles for a NASA test part that lasted 4,535 (tin-lead balls).
+Need: 3,650 cycles, one full on/off a day for 10 years. The table gives cycles to 1%
+failures, after halving for model accuracy.
+
+| Base and board | 25 to 60 C | 25 to 80 C |
+|---|---|---|
+| Organic base, normal board | 9,749 | 4,632 |
+| Glass base, normal board | 762 | 371 |
+| Glass base, 1.0 mm pitch | 1,356 | 656 |
+| Glass base, 12 ppm/K board | 1,640 | 792 |
+
+Soldering the glass base to the board fails. A socket replaces the solder balls with
+spring contacts that slide, and lets the chip be swapped on site.
+
+Decision: 35 x 35 mm glass base in a 1.0 mm pitch socket with about 1,000 contacts. At
+75 W and 0.75 V the chip draws 100 A, or 0.2 A per power contact. The clamp must press on
+the lid rim, not over the memory stack. Clamp force has not been designed.
+
+`model3d/` still shows solder balls.

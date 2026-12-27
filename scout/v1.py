@@ -57,12 +57,14 @@ def cost():
     """Unit production cost, low / mid / high. No design cost. Mostly ASSUMED."""
     gross = math.pi*150**2/DIE - math.pi*300/math.sqrt(2*DIE)
     out = []
-    for wafer, d0, usd_gb, prem, bond, by, pkg in (
-            (17000, .10, 8, 1.3, 5, .95, 60), (19000, .10, 15, 2, 10, .90, 100),
-            (21000, .15, 21, 3, 25, .80, 180)):
+    for wafer, d0, usd_gb, prem, bond, by, pkg, org, glass, socket in (
+            (17000, .10, 8, 1.3, 5, .95, 60, 8, 1.3, 5), (19000, .10, 15, 2, 10, .90, 100, 15, 2.5, 12),
+            (21000, .15, 21, 3, 25, .80, 180, 30, 5, 25)):
         die = wafer/(gross*math.exp(-DIE/100*d0))
         xo = XO_LAYERS*XO_GB_LAYER*usd_gb*prem
-        out.append((die, xo, (die + xo + XO_LAYERS*bond)/by**XO_LAYERS + pkg))
+        # glass-core base: organic price x (premium - 1); published premiums run 1.3x to 5x. Plus a socket.
+        extra = org*(glass - 1) + socket
+        out.append((die, xo, (die + xo + XO_LAYERS*bond)/by**XO_LAYERS + pkg + extra))
     return out
 
 

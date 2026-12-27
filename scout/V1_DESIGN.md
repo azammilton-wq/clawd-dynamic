@@ -56,9 +56,9 @@ are neither read nor clocked. Neither is credited in the speed figures.
 Run `python3 v1.py` for speed, power, temperature, cost and rule checks. It also writes
 `v1.yaml`.
 
-Unit production cost is estimated at $210 to $1,095 against a limit of $1,328 (40% of the
+Unit production cost, with glass-core base and socket, is estimated at $217 to $1,240 against a limit of $1,328 (40% of the
 published $3,320 H100 estimate). Bonding yield, XO price and packaging are assumptions.
-Design cost is excluded: at $150M to $400M it takes about 134,000 to 1.7 million units
+Design cost is excluded: at $150M to $400M it takes about 135,000 to 4.5 million units
 to stay under the limit with it included.
 
 ## 4. Open risks
@@ -73,7 +73,8 @@ to stay under the limit with it included.
    worse together, speed at 8 users falls from about 14,000 to 6,200 tokens/s.
 
 6. Bond peeling: an ordinary organic base would peel the XO bond. The design needs a
-   glass-core base (`V1_STRESS.md`), whose price is not in the cost estimate.
+   glass-core base in a socket (`V1_STRESS.md`). Published glass premiums range from 1.3x to 5x
+   and supply is still small. The socket clamp is not designed.
 
 ## 5. Fallback
 v1-G uses GDDR7 at 512 GB/s: about 2,100 tokens/s at 8 users. It needs its own floorplan.
