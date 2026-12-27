@@ -1,6 +1,6 @@
 # Serving simulator: speculative decoding, live traffic and power
 
-> Correction: the comparisons between AI-1K and Rubin on this page use an older model with errors in both directions. Use `mx/MX_STEP4.md` instead.
+> Correction: the comparisons between AI-1K and Rubin on this page use an older model with errors in both directions. Use `LINK.md` instead.
 
 `serve.py` extends `sim.py`. It runs thousands of steps with every chip group modelled separately, and adds:
 - live requests, with prompts and answers sharing each step

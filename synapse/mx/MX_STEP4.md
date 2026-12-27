@@ -1,5 +1,7 @@
 # M-X step 4: memory controller and data placement
 
+> Correction: the Rubin comparisons here used a wrong power limit and exchange formula. Use `../LINK.md`. The layout and balance results still hold.
+
 Question: do the AI-1K v2 results survive real expert traffic, where some experts are far busier than others?
 Paper design from `traffic.py`, `banks.py`, `place.py` and `place_attack.py`. Marks: S sourced, A assumed, C simulated.
 

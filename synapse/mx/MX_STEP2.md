@@ -1,6 +1,6 @@
 # M-X step 2: bonds, second layer and the path into the compute die
 
-> Correction: the comparisons between AI-1K and Rubin on this page use an older model with errors in both directions. Use `MX_STEP4.md` instead.
+> Correction: the comparisons between AI-1K and Rubin on this page use an older model with errors in both directions. Use `../LINK.md` instead.
 
 Decision: 1z-class DRAM is the baseline and 1b-class is the backup. Paper design from `stack.py`; no silicon exists.
 Marks: S sourced, A assumed, C calculated or simulated.

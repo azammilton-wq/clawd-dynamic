@@ -98,7 +98,7 @@ def cost(m, c, n, tp, b, v, p, ctx, pctx=None, d=NONE, e=EGPU, f=None, mem=None,
     o['experts'] = ml*max(read('exp', seen*m.expert*m.exp_bytes*1., e.weight), ops(2*tok*m.expert, m.exp_ops, mat))
     joule += (ml - 1)*seen*m.expert*m.exp_bytes*((1 - hot['exp'])*e.weight + hot['exp']*e.hot) + (ml*mean_tok - tok)*2*m.expert*e.op16*{'op4': .25, 'op8': .5}[m.exp_ops]
     vol = ml*(full/tp)*min(m.topk, n)*m.exp_in*3*(1 - 1/n); wire = vol/(c.link*sim.LINK_EFF)*(peak[0] if peak else 1); joule += vol*e.link
-    sync = 2*m.layers*(c.lat + 2*full*m.h*2/tp*(1 - 1/tp)/(c.link*sim.LINK_EFF)) if tp > 1 else 0
+    sync = 2*m.layers*(c.lat + 2*full*m.h*2*(1 - 1/tp)/(c.link*sim.LINK_EFF)) if tp > 1 else 0    # every chip sends 2M(p-1)/p bytes
     work = sum(o.values()); o['links'] = max(0, wire - f['lap']*work) + sync + 2*ml*c.lat*(n > tp)
     o['overhead'] = (m.layers + d.delay)*ovh
     t = sum(o.values())

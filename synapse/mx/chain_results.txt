@@ -1,0 +1,35 @@
+hop 192 ns with 50 ns error correction, 267 with Ethernet-class; near 600 GB/s, far 460
+Rubin, one user: 886 tok/s (real 885)
+AI-1K, one user, code: 7484 tok/s
+fixed delay per step, one user, ms: 0.29 | per layer us: 2.75
+tok/s, users, group size, tok/s per k$ at: code 400 | code 800 | creative 400
+Rubin, today (885 one user)                     277505  666u p4  232/k$ |   21637   27u p24   18/k$ |   48395  120u p12   40/k$
+Rubin, all delays halved                        354207  846u p4  296/k$ |  254453  306u p4  213/k$ |  151134  360u p4  126/k$
+Rubin, all delays a quarter                     397705  972u p2  333/k$ |  342301  414u p4  286/k$ |  196531  486u p4  164/k$
+AI-1K, LINK v1 mesh                              94734  236u p6  367/k$ 25.0kW |   83682  100u p6  324/k$ 25.0kW |   46822  108u p6  181/k$ 25.0kW
+      layer parts, us: {'layer': 124.6, 'attention': 70.6, 'expert': 33.1, 'exchange': 39.5, 'dispatch': 8.4, 'ret': 16.8, 'head': 128.8} | link power per module W 65
+128 lanes through a switch, +250 ns              75800  188u p6  293/k$ 25.0kW |   65814   80u p6  255/k$ 25.0kW |   37353   92u p6  145/k$ 25.0kW
+mesh, 1 far lane                                 90788  220u p6  351/k$ 24.2kW |   86553  108u p6  335/k$ 25.0kW |   48602  120u p6  188/k$ 25.0kW
+mesh, 9 near lanes                               89846  220u p6  348/k$ 24.1kW |   85079  100u p6  329/k$ 25.0kW |   48207  120u p6  187/k$ 24.9kW
+mesh, 18 near lanes                              90863  220u p6  352/k$ 25.0kW |   80888  100u p6  313/k$ 25.0kW |   45258  108u p6  175/k$ 25.0kW
+mesh, 14 near lanes                              92955  220u p6  360/k$ 25.0kW |   82751  100u p6  320/k$ 25.0kW |   46300  108u p6  179/k$ 25.0kW
+mesh, 24 near lanes                              86950  204u p6  336/k$ 25.0kW |   76862   92u p6  297/k$ 25.0kW |   43694  108u p6  169/k$ 25.0kW
+mesh, 3 far lanes                                92118  220u p6  356/k$ 25.0kW |   82005  100u p6  317/k$ 25.0kW |   45883  108u p6  178/k$ 25.0kW
+no streaming (1 chunk)                           79163  188u p6  306/k$ 22.8kW |   75221   92u p6  291/k$ 23.7kW |   41849  100u p6  162/k$ 23.6kW
+groups of 4, board of 4                          81607   96u p4  316/k$ 25.0kW |   81607   96u p4  316/k$ 25.0kW |   45031   96u p4  174/k$ 25.0kW
+groups of 8, board of 8                          89858  222u p8  348/k$ 24.2kW |   84745  102u p8  328/k$ 25.0kW |   48049  120u p8  186/k$ 25.0kW
+hop 400 ns                                       94558  236u p6  366/k$ 25.0kW |   83682  100u p6  324/k$ 25.0kW |   46822  108u p6  181/k$ 25.0kW
+hop 1 us                                         92988  220u p6  360/k$ 24.8kW |   83682  100u p6  324/k$ 25.0kW |   46822  108u p6  181/k$ 25.0kW
+hop 2 us                                         90695  220u p6  351/k$ 24.5kW |   82332  100u p6  319/k$ 24.8kW |   46130  108u p6  179/k$ 24.8kW
+every stage start/finish 1 us                    92957  220u p6  360/k$ 24.8kW |   83682  100u p6  324/k$ 25.0kW |   46822  108u p6  181/k$ 25.0kW
+software in the loop, +5 us per layer            91047  220u p6  352/k$ 24.5kW |   82974  100u p6  321/k$ 24.9kW |   46468  108u p6  180/k$ 24.9kW
+software in the loop, +10 us                     86854  204u p6  336/k$ 24.0kW |   75042   92u p6  290/k$ 23.6kW |   42332  100u p6  164/k$ 23.7kW
+software in the loop, +20 us                     79008  188u p6  306/k$ 22.8kW |   55491   68u p6  215/k$ 20.7kW |   33426   80u p6  129/k$ 21.3kW
+drafting 200 us                                  93459  220u p6  362/k$ 24.9kW |   83682  100u p6  324/k$ 25.0kW |   46822  108u p6  181/k$ 25.0kW
+links at 10 pJ/bit                               86535  204u p6  335/k$ 25.0kW |   76496   92u p6  296/k$ 25.0kW |   43486  108u p6  168/k$ 25.0kW
+burst 28.5 kW                                    95014  236u p6  368/k$ 25.0kW |   91203  108u p6  353/k$ 26.1kW |   50844  120u p6  197/k$ 26.0kW
+100K chats: AI-1K                                30018   68u p6  116/k$ 25.0kW |   27494   32u p6  106/k$ 25.0kW |   15427   36u p6   60/k$ 25.0kW
+100K chats: Rubin                               158960  396u p4  133/k$ |   14490   18u p36   12/k$ |   21601   54u p36   18/k$
+light code, 1 MB per module: exchange hit by a resend 37%, mean loss 108 ns; stronger code costs 47 ns every time
+light code, 5 MB per module: exchange hit by a resend 90%, mean loss 263 ns; stronger code costs 47 ns every time
+light code, 13 MB per module: exchange hit by a resend 100%, mean loss 299 ns; stronger code costs 47 ns every time

@@ -1,6 +1,6 @@
 # Phase 0: SYNAPSE AI-1 requirements
 
-Status: speed and cost goals agreed. AI-1K v2 beats Rubin on parts cost in 95% of trials at 400 tokens/s; see `mx/MX_STEP4.md`.
+Status: speed and cost goals agreed. On parts cost AI-1K v2 is level with Rubin at 400 tokens/s on code and ahead at 800; see `LINK.md`.
 
 | Item | Requirement |
 |---|---|

@@ -101,7 +101,7 @@ def step(m, c, n, tp, b, ctx, fit=None, detail=False):
     out['experts'] = m.moe_layers*max(read('exp', seen*m.expert*m.exp_bytes), 2*tok*m.expert/op(m.exp_ops))
     wire = m.moe_layers*(b/tp)*min(m.topk, n)*m.exp_in*3*(1 - 1/n)/(c.link*LINK_EFF)   # 8-bit out, 16-bit back
     sync = 0
-    if tp > 1: sync = 2*L*(c.lat + 2*b*m.h*2/tp*(1 - 1/tp)/(c.link*LINK_EFF))
+    if tp > 1: sync = 2*L*(c.lat + 2*b*m.h*2*(1 - 1/tp)/(c.link*LINK_EFF))
     work = sum(out.values()); out['links'] = max(0, wire - f['lap']*work) + sync + 2*m.moe_layers*c.lat*(n > tp)
     out['overhead'] = L*ovh
     t = sum(out.values()); return (t, out, hot) if detail else t
