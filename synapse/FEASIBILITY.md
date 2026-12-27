@@ -11,7 +11,7 @@ before quoting them outside the project.
 - Memory with HBM speed at DDR5 production cost per GB is not reachable with DRAM. Lower cost per unit of
   speed is reachable, by stacking a small amount of DRAM directly on the processor.
 - Recommended: design 2, stacked DRAM plus ordinary LPDDR5X, sold as one standalone box for fast answers.
-- It beats an 8-GPU B300 server above roughly 50 tokens/s per user. It loses to NVIDIA's newer Rubin
+- On tokens per production dollar it trails an 8-GPU B300 server at 50 tokens/s per user and leads at 100. It loses to NVIDIA's newer Rubin
   racks on tokens per production dollar in every case tested.
 - A production chip needs roughly $300M to $2B. A simulator, compiler and FPGA prototype do not.
 
