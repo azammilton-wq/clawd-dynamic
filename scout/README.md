@@ -31,7 +31,21 @@ draft pass predicts the next tokens, the MoE experts and the KV-cache pages need
 - No single design combining all three turned up in two searches. That is not proof
   of novelty.
 
-## Next experiment
-Hypothesis: the scout's mistakes overlap. If its wrong page and expert guesses fall
-mostly on tokens that get rejected anyway, a miss costs little. Measure this on a real
-target and draft pair. If the misses are independent, drop the combined design.
+## Mistake-overlap result
+Target Qwen2.5-1.5B, scout Qwen2.5-0.5B, 30 prompts of about 2,000 tokens, 443 sweeps.
+The rule was committed in `overlap.py` before the run. Data: `overlap_results.jsonl`;
+analysis: `overlap_analyse.py`.
+
+- Overlap ratio at 25% of pages: 0.84, 95% CI 0.73 to 0.96. Supported, but weak
+  (the bar for strong was 0.5).
+- Kept tokens whose value changed: 5.3% with the scout, 25.9% with the most recent pages,
+  19.2% with random pages, 2.1% with the target's own attention (not available in advance).
+- With 50% of pages the scout changes 1.9% of kept tokens.
+- Changes cluster on near-ties: median top-1/top-2 margin 0.3, against 3.0 elsewhere.
+  This was noticed after the run, so it is a lead to test and not a result.
+
+Limits: one small model pair, short context, no MoE experts, output quality not scored.
+Code and reports show overlap; the job records do not (ratio 1.0).
+
+Decision for v1: the full history is read by default. Scout-chosen pages are an optional
+mode, because 5.3% changed tokens is too many for an exact design.
