@@ -64,10 +64,18 @@ to stay under the limit with it included.
 ## 4. Open risks
 1. Heat: 77 C hot spot at 75 W with average cooling, but 94 C with poor cooling.
 2. XO RAM needs a DRAM maker as partner. No price or yield data was found.
-3. Power has to reach the logic die through or around the XO layers. Not designed yet.
+3. The XO layers sit on top of the logic die (see `model3d/`). Power then enters the logic
+   die directly from the package, but all logic heat must pass up through the XO layers.
+   Neither path has been designed in detail.
 4. Capacity is 7.5 GB, so larger models need more chips.
 5. If compute energy, utilisation, XO bandwidth, XO energy and static power all come out
    worse together, speed at 8 users falls from about 14,000 to 6,200 tokens/s.
 
 ## 5. Fallback
 v1-G uses GDDR7 at 512 GB/s: about 2,100 tokens/s at 8 users. It needs its own floorplan.
+
+## 6. 3D model
+`model3d/build.py` turns the floorplan into Sculta scripts and `viewer.html`. Areas match
+section 1. The 35 mm package, solder balls, lid and layer thicknesses are assumptions.
+Rebuild with `sculta eval --scene --out assembled.step < assembled.sculta`
+(https://github.com/wrong-nebula/sculta, v0.5.1).
