@@ -62,8 +62,8 @@ Design cost is excluded: at $150M to $400M it takes about 134,000 to 1.7 million
 to stay under the limit with it included.
 
 ## 4. Open risks
-1. Heat: solved on paper with a solder TIM and 20 CFM (`V1_THERMAL.md`): 70 C memory peak
-   at 65 W, 76 C at 75 W, in 35 C air. Above 45 C air the chip must run below 65 W.
+1. Heat: solved on paper with 20 CFM (`V1_THERMAL.md`): 74 C memory peak at 65 W in 35 C
+   air with paste, 70 C with solder. Above 45 C air the chip must run below 65 W.
 2. XO RAM needs a DRAM maker as partner. No price or yield data was found.
 3. The XO layers sit on top of the logic die (see `model3d/`). Power then enters the logic
    die directly from the package, but all logic heat must pass up through the XO layers.
@@ -71,6 +71,9 @@ to stay under the limit with it included.
 4. Capacity is 7.5 GB, so larger models need more chips.
 5. If compute energy, utilisation, XO bandwidth, XO energy and static power all come out
    worse together, speed at 8 users falls from about 14,000 to 6,200 tokens/s.
+
+6. Bond peeling: an ordinary organic base would peel the XO bond. The design needs a
+   glass-core base (`V1_STRESS.md`), whose price is not in the cost estimate.
 
 ## 5. Fallback
 v1-G uses GDDR7 at 512 GB/s: about 2,100 tokens/s at 8 users. It needs its own floorplan.

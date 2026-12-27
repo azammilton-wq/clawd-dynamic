@@ -7,7 +7,7 @@ This is an estimate. Nothing has been measured.
 ## Specification
 | Item | Choice |
 |---|---|
-| Paste between top XO layer and lid (TIM1) | Indium solder, 3 mm2K/W |
+| Paste between top XO layer and lid (TIM1) | Paste, 12 mm2K/W, as standard; 0.2 mm indium solder, 3 mm2K/W, for hot rooms |
 | Lid | Copper, 31 x 31 x 1.5 mm |
 | Lid to heatsink (TIM2) | Good paste, 15 mm2K/W |
 | Heatsink | Aluminium, 90 x 90 x 40 mm, 36 fins, 0.5 mm thick, 2 mm gaps |
@@ -25,11 +25,11 @@ This is an estimate. Nothing has been measured.
 The first XO layer, next to the logic die, is always the hottest memory.
 
 ## Control rules
-Sustained power limit by inlet air, for an 80 C peak: 35 C 83 W (capped at 75 W by the
+Sustained power limit by inlet air with solder, for an 80 C peak: 35 C 83 W (capped at 75 W by the
 brief), 45 C 65 W, 50 C 55 W.
 
-- Burst to 100 W: about 30 s from a 65 W steady state at 35 C air. None at 45 C.
-- Fan failure at 65 W and 35 C: about 54 s to 85 C if cooling stops completely. The chip
+- Burst to 100 W: solder only, about 30 s from a 65 W steady state at 35 C air. None at 45 C.
+- Fan failure at 65 W and 35 C: about 39 s (paste) or 54 s (solder) to 85 C if cooling stops completely. The chip
   must cut power on a fan alarm, not wait for temperature.
 - Spread work evenly: putting 75% of it on half the tiles adds about 4 C at 75 W.
 
@@ -37,6 +37,6 @@ brief), 45 C 65 W, 50 C 55 W.
 - Hybrid bond 0.6 to 2.2 mm2K/W (published); DRAM wiring about 1.4 mm2K/W added.
 - 70% of XO read energy is released inside the DRAM; 2 W refresh.
 - TIM values are partly assumed. With poor bonds and paste, 75 W at 35 C reaches 87 C.
-- Solder TIM on thin stacked DRAM needs a stress check: copper and silicon expand
-  differently. Warpage is not modelled.
+- Stress is covered in `V1_STRESS.md`. It makes paste the standard TIM and solder the
+  hot-room option.
 - Heat into the board is ignored, which makes the results slightly pessimistic.

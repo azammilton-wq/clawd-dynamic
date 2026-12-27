@@ -72,7 +72,7 @@ def mesh_and_solve(T, tim="indium", h=.2, si=(.10, .04, .04), lid=1.5, sy=None, 
     fix = [2*n for (a, b, _), n in nid.items() if a == 0] + [2*nid[(0, 0, 0)] + 1]; free = np.setdiff1d(np.arange(nd), fix)
     P = np.zeros((4, 4)); P[:3, :3] = 1; D = np.diag([2, 2, 2, 1.]) - 2/3*P
     e0 = eth[:, None, None]*np.array([1, 1, 1, 0.])
-    for it in range(60):
+    for it in range(250):
         C = K0[..., None, None]*P + G[..., None, None]*D
         BC = np.einsum("egia,egij->egaj", B, C)*wt[..., None, None]
         Ke = np.einsum("egaj,egjb->eab", BC, B); fe = np.einsum("egaj,egj->ea", BC, np.broadcast_to(e0, B.shape[:2] + (4,)))
@@ -129,10 +129,12 @@ def bond_G(T, face, sizes=(.05, .2, .6), nr=34, **kw):
 
 
 HOT = dict(si=80, tim=75, cu=68, underfill=78, substrate=65, bond=80)    # from thermal.py, ~75 W
-LOWCTE = {"substrate": (22, .3, 8, None)}
+LOWCTE = {"substrate": (22, .3, 8, None)}                   # low-expansion organic, ASSUMED
+GLASS = {"substrate": (50, .25, 5, None)}                   # glass-core base, ASSUMED effective values
 CASES = [("indium 0.05", dict(h=.05)), ("indium 0.2", dict(h=.2)), ("indium 0.2, yield 6", dict(sy=6)), ("polymer 0.05", dict(tim="polymer", h=.05)),
          ("gold-tin 0.05", dict(tim="hard", h=.05)), ("indium 0.2, 0.3 mm cap", dict(si=(.10, .04, .30))),
-         ("indium 0.2, low-CTE base", dict(mats=LOWCTE))]
+         ("indium 0.2, low-CTE base", dict(mats=LOWCTE)), ("polymer, low-CTE base", dict(tim="polymer", h=.05, mats=LOWCTE)),
+         ("indium 0.2, glass base", dict(mats=GLASS)), ("polymer, glass base", dict(tim="polymer", h=.05, mats=GLASS))]
 
 
 def report(case):
@@ -148,6 +150,8 @@ def report(case):
 
 
 if __name__ == "__main__":
+    import sys
     from multiprocessing import Pool
+    CASES = [c for c in CASES if len(sys.argv) < 2 or sys.argv[1] in c[0]]         # optional name filter
     with Pool(4) as p:
         for l in p.imap(report, CASES, chunksize=1): print(*l, sep="\n", flush=True)
