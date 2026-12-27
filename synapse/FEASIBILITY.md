@@ -4,6 +4,8 @@ Labels: **S** sourced, **C** calculated in `feasibility.py`, **A** assumed. Noth
 SYNAPSE hardware, because none exists. Sources were read as search extracts, so check the originals
 before quoting them outside the project.
 
+> Update: the target model is now Kimi K3. The AI-1 size in section E is too small for it. See `REQUIREMENTS.md` and `SIMULATOR.md`.
+
 ## Summary
 
 - The 75% cost cut works against NVIDIA's selling price. Against its production cost it does not:

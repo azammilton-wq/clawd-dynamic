@@ -1,0 +1,34 @@
+total tok/s (users, tp) at minimum speed per user; $k = parts cost, 3.75 GB per die per layer
+GB300 x8                    $  113k one user   182 |     9319 (457,8)      83/k$ |     1681 (32,8)       15/k$ |      781 (7,8)         7/k$ |        0 (0,0)         0/k$ |        0 (0,0)         0/k$
+GB300 x72                   $ 1015k one user   162 |   164400 (7416,1)    162/k$ |   139481 (2664,2)    137/k$ |    67313 (666,8)      66/k$ |        0 (0,0)         0/k$ |        0 (0,0)         0/k$
+Rubin x72                   $ 1196k one user   214 |   550313 (23616,1)   460/k$ |   486517 (8784,1)    407/k$ |   352143 (3483,8)    294/k$ |     3672 (18,8)        3/k$ |        0 (0,0)         0/k$
+AI-1 as planned, 16 mod     $  121k one user   197 |      909 (45,16)       8/k$ |      539 (10,16)       4/k$ |      355 (3,16)        3/k$ |        0 (0,0)         0/k$ |        0 (0,0)         0/k$
+AI-1 four boxes, 64 mod     $  484k one user   810 |    40200 (1717,64)    83/k$ |    38635 (750,64)     80/k$ |    35691 (328,64)     74/k$ |    31334 (143,64)     65/k$ |    18409 (45,64)      38/k$
+AI-1K 16 mod, 8 layers      $  251k one user   815 |    10209 (488,4)      41/k$ |     9723 (169,16)     39/k$ |     8009 (80,4)       32/k$ |     5442 (27,16)      22/k$ |     3665 (9,16)       15/k$
+AI-1K 32 mod, 4 layers      $  271k one user   984 |    20287 (885,32)     75/k$ |    19594 (387,32)     72/k$ |    18336 (169,32)     68/k$ |    13266 (63,32)      49/k$ |     7258 (17,32)      27/k$
+  same, compute x3          $  292k one user   986 |    52861 (885,32)    181/k$ |    52861 (885,32)    181/k$ |    50595 (457,32)    174/k$ |    25711 (122,32)     88/k$ |     9690 (23,32)      33/k$
+  same, compute x3, link x4 $  292k one user   987 |    55064 (885,32)    189/k$ |    55064 (885,32)    189/k$ |    52609 (457,32)    180/k$ |    28999 (143,32)     99/k$ |     9762 (23,32)      33/k$
+
+AI-1 as planned, where the time goes, ms (tp 16):
+1 users 197 tok/s each {'dense': 0.22, 'state': 0.0, 'history': 0.01, 'experts': 4.19, 'links': 0.19, 'overhead': 0.46} share in fast memory {'state': 1.0, 'dense': 1.0, 'hist': 1.0, 'exp': 0.27}
+16 users 39 tok/s each {'dense': 0.68, 'state': 0.06, 'history': 0.13, 'experts': 24.36, 'links': 0.22, 'overhead': 0.46} share in fast memory {'state': 1.0, 'dense': 1.0, 'hist': 1.0, 'exp': 0.27}
+64 users 17 tok/s each {'dense': 2.7, 'state': 0.22, 'history': 0.52, 'experts': 54.22, 'links': 0.31, 'overhead': 0.46} share in fast memory {'state': 1.0, 'dense': 1.0, 'hist': 1.0, 'exp': 0.25}
+32 modules, 4 layers, 3x compute, 100 users: {'dense': 0.7, 'state': 0.17, 'history': 0.14, 'experts': 2.62, 'links': 0.39, 'overhead': 0.46}
+
+Sensitivity, AI-1K 32 modules 4 layers 3x compute link x4: total at 100 and 200 tok/s, one user
+  base                         [52609, 28999] 987
+  delay per layer 20 us        [43164, 10992] 415
+  delay per layer 50 us        [20401, 0] 192
+  stacked memory half speed    [28313, 7827] 728
+  efficiency .38 like GPU      [41468, 24516] 986
+  links 200 GB/s               [50595, 25711] 986
+
+Attack: faster NVIDIA software (S: Rubin decode step another 1.57x faster) and 100K context, tok/s per $1k of parts
+   8192 Rubin x72                    [407, 294, 3, 0] one user 214
+   8192 Rubin x72, faster software   [438, 344, 96, 0] one user 271
+   8192 AI-1K                        [189, 180, 99, 33] one user 987
+   8192 AI-1K, slow case             [122, 50, 12, 0] one user 361
+ 100000 Rubin x72                    [244, 178, 3, 0] one user 213
+ 100000 Rubin x72, faster software   [267, 212, 48, 0] one user 270
+ 100000 AI-1K                        [80, 80, 51, 28] one user 972
+ 100000 AI-1K, slow case             [52, 27, 10, 0] one user 358
