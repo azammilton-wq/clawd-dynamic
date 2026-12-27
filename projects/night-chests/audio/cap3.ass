@@ -1,0 +1,47 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+[V4+ Styles]
+Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding
+Style: Cap,Inter ExtraBold,88,&H00FFFFFF,&H00FFFFFF,&H00101010,&H80000000,0,0,0,0,100,100,0,0,1,8,5,5,40,40,40,1
+Style: Part,Inter ExtraBold,54,&H00FFFFFF,&H00FFFFFF,&H00101010,&H80000000,0,0,0,0,100,100,3,0,1,6,3,5,40,40,40,1
+[Events]
+Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
+Dialogue: 1,0:00:00.20,0:00:00.59,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}AND THEN
+Dialogue: 1,0:00:00.59,0:00:01.34,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}SOMEBODY SPOTS
+Dialogue: 1,0:00:01.34,0:00:01.85,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}RUBY
+Dialogue: 1,0:00:01.85,0:00:02.68,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}FLOATING PAST ON
+Dialogue: 1,0:00:02.68,0:00:03.67,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}AN {\c&H3BD5FF&}EMPTY{\c&HFFFFFF&} CHEST
+Dialogue: 1,0:00:03.67,0:00:04.48,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}SHE'S GOT {\c&H3BD5FF&}SEVEN{\c&HFFFFFF&}
+Dialogue: 1,0:00:04.48,0:00:05.14,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}OF THEM
+Dialogue: 1,0:00:05.25,0:00:05.84,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}AND THEY'VE GOT
+Dialogue: 1,0:00:05.84,0:00:06.58,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}THE {\c&H3BD5FF&}ROPE{\c&HFFFFFF&}
+Dialogue: 1,0:00:06.58,0:00:07.15,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}SO THEY TIE
+Dialogue: 1,0:00:07.15,0:00:07.67,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}THE WHOLE THING
+Dialogue: 1,0:00:07.67,0:00:08.16,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}TOGETHER
+Dialogue: 1,0:00:08.16,0:00:08.81,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}AND SHE GOES
+Dialogue: 1,0:00:08.81,0:00:09.51,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}ROOF TO ROOF
+Dialogue: 1,0:00:09.51,0:00:10.15,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}PICKING PEOPLE
+Dialogue: 1,0:00:10.15,0:00:10.54,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}UP
+Dialogue: 1,0:00:10.54,0:00:11.30,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}THE BAKER
+Dialogue: 1,0:00:11.30,0:00:12.06,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}THE FISHERMAN
+Dialogue: 1,0:00:12.06,0:00:12.82,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}THE PIG
+Dialogue: 1,0:00:12.82,0:00:13.34,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}AND YEAH
+Dialogue: 1,0:00:13.34,0:00:13.84,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}THE FRIEND WHO
+Dialogue: 1,0:00:13.84,0:00:14.26,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}CROSSED THE
+Dialogue: 1,0:00:14.26,0:00:15.03,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}STREET
+Dialogue: 1,0:00:15.35,0:00:16.12,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}BY SUNSET THE
+Dialogue: 1,0:00:16.12,0:00:17.08,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}WATER'S GONE
+Dialogue: 1,0:00:17.08,0:00:17.92,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}AND RUBY'S GOT
+Dialogue: 1,0:00:17.92,0:00:18.62,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}FREE BREAD FOR
+Dialogue: 1,0:00:18.62,0:00:19.36,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}LIFE
+Dialogue: 1,0:00:19.59,0:00:20.21,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}THEN THE NEXT
+Dialogue: 1,0:00:20.21,0:00:20.94,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}MORNING
+Dialogue: 1,0:00:20.95,0:00:21.54,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}EVERYBODY IN
+Dialogue: 1,0:00:21.54,0:00:22.28,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}TOWN OPENS THEIR
+Dialogue: 1,0:00:22.28,0:00:23.01,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}CHEST
+Dialogue: 1,0:00:23.41,0:00:24.24,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}AND EVERY SINGLE
+Dialogue: 1,0:00:24.24,0:00:25.42,Cap,,0,0,0,,{\pos(480,1310)\fscx88\fscy88\t(0,70,\fscx100\fscy100)}ONE IS {\c&H3BD5FF&}EMPTY{\c&HFFFFFF&}
+Dialogue: 2,0:00:00.00,0:00:02.40,Part,,0,0,0,,{\pos(480,250)\fad(0,250)}PART 3 OF 3
