@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SYNAPSE 3D model</title>
+<meta name="claude:search" content="Interactive 3D model of the SYNAPSE AI computer concept, from the whole box down to one compute tile. Pick a level, rotate and zoom, pull the layers apart with a slider, tap a part to read what it is, and colour parts by whether they are calculated, assumed or not designed yet. An exploded view of a computer, module and chip stack.">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--dim:light-dark(#595959,#b0b0b0);--line:light-dark(#d4d4d4,#3a3a3a);--red:light-dark(#d10026,#ff4d63);--calc:#1f6fe0;--place:#f0a800;--open:#e0263c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Archivo,Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{padding:12px 16px 8px;border-top:8px solid var(--red)}
+h1{font-size:clamp(24px,5vw,34px);line-height:1.05;margin:0 0 8px;font-weight:800;font-stretch:112%}
+#cap{margin:8px 0 0;color:var(--dim);font-size:14px}
+.scroll{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.scroll>*{flex:none}
+#stage{flex:1;position:relative;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.tag{position:absolute;left:0;top:0;font-size:13px;font-weight:600;white-space:nowrap;background:var(--bg);padding:1px 6px;border:1px solid var(--line);pointer-events:none}
+#wait{position:absolute;inset:0;margin:auto;width:220px;height:48px;text-align:center;font-size:14px}
+progress{width:100%;accent-color:var(--red)}
+footer{padding:10px 16px 14px;border-top:1px solid var(--line)}
+#info{min-height:88px;max-height:30vh;overflow:auto;margin:0 0 8px;font-size:15px}
+#info b{display:block}#info i{font-style:normal;font-size:13px;font-weight:600;display:block}
+i::before{content:"";display:inline-block;width:11px;height:11px;margin-right:6px;background:var(--c)}
+.calc{--c:var(--calc)}.place{--c:var(--place)}.open{--c:var(--open)}
+#key{gap:4px 16px;flex-wrap:wrap;font-size:13px;margin:0 0 8px;display:flex}#key i{font-style:normal}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:8px}
+label{display:flex;align-items:center;gap:10px;flex:1 1 200px;min-height:44px}
+input{flex:1;accent-color:var(--red);height:44px}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 14px;border:1px solid var(--ink);background:none;color:inherit;cursor:pointer}
+#layers button{border-color:var(--line);font-size:14px;padding:0 10px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#layers button[aria-pressed=true]{background:none;color:inherit;border-color:var(--ink)}#layers button[aria-pressed=false]{color:var(--dim);text-decoration:line-through}
+:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+@media(max-width:600px){.row{gap:8px}.row button{padding:0 9px;font-size:14px}#info{min-height:68px;font-size:14px}h1{display:none}}
+@media(min-width:900px){footer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:0 32px}#info{margin:0;grid-row:1/4}}
+</style></head><body>
+<header><h1>SYNAPSE</h1><nav class="scroll" id="tabs" aria-label="Level"></nav><p id="cap"></p></header>
+<div id="stage"><canvas id="c" aria-label="3D model"></canvas><div id="wait"><span id="msg">Loading</span><progress id="bar" max="1" value="0"></progress></div></div>
+<footer><div id="info" aria-live="polite"></div>
+<div id="key" hidden><i class="calc">Calculated</i><i class="place">Size or place assumed</i><i class="open">Not designed yet</i></div>
+<div class="scroll" id="layers" aria-label="Layers"></div>
+<div class="row"><label for="gap">Separate <input id="gap" type="range" min="0" max="100"></label>
+<button id="status" aria-pressed="false">Design status</button><button id="top">Above</button><button id="iso">Reset</button><button id="next"></button></div></footer>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+// parts.json and the .glb files are written by build.py from the Sculta scripts. GLB units are metres; one scene unit here is 1 mm (or 1 um for the tile).
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;return e};
+const M=await (await fetch('parts.json')).json(),K=Object.keys(M),WORD={calc:'Calculated',place:'Size or place assumed',open:'Not designed yet'},HUE={calc:0x1f6fe0,place:0xf0a800,open:0xe0263c};
+const stage=$('stage'),R=new T.WebGLRenderer({canvas:$('c'),antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(32,1,1,20000),ctl=new OrbitControls(cam,R.domElement);
+scene.add(new T.HemisphereLight(0xffffff,0x8890a0,2.4));
+const sun=new T.DirectionalLight(0xffffff,2.2);sun.position.set(.5,1,.7);scene.add(sun);
+const done={};let cur=null,sel=null,want='',byStatus=false,tags=[];
+async function load(k){
+ if(done[k])return done[k];
+ $('wait').hidden=false;$('msg').textContent='Loading '+M[k].title.toLowerCase();$('bar').value=0;
+ const r=await fetch(k+'.glb');if(!r.ok)throw Error(r.status);
+ const rd=r.body.getReader(),bits=[];let n=0;
+ for(;;){const {done:end,value}=await rd.read();if(end)break;bits.push(value);n+=value.length;if(want==k)$('bar').value=Math.min(1,n/M[k].bytes)}
+ const g=await new GLTFLoader().parseAsync(await new Blob(bits).arrayBuffer(),''),root=new T.Group(),G={};
+ for(const [id,,z] of M[k].layers){G[id]=new T.Group();G[id].visible=!M[k].off?.includes(id);root.add(G[id])}
+ const items=[];g.scene.updateMatrixWorld(true);g.scene.traverse(o=>{if(o.isMesh)items.push(o)});
+ for(const o of items){const p=M[k].parts[o.name]||M[k].parts[o.parent.name];if(!p)continue;const geo=o.geometry.clone().applyMatrix4(o.matrixWorld);geo.scale(1e3/M[k].mm,1e3/M[k].mm,1e3/M[k].mm);
+  const q=new T.Mesh(geo,o.material.clone());q.material.metalness*=.35;q.userData={p,col:q.material.color.clone()};G[p.l].add(q)}
+ return done[k]={k,root,G,gap:M[k].start*100,hit:Object.values(G).flatMap(x=>x.children)}}
+function paint(){for(const q of cur.hit){q.material.color.copy(byStatus?new T.Color(HUE[q.userData.p.s]):q.userData.col);q.material.emissive.set(0);if(sel&&q.userData.p.t==sel.t&&q.userData.p.l==sel.l)q.material.emissive.copy(q.material.color).multiplyScalar(.5)}}
+function spread(){const t=$('gap').value/100;cur.gap=+$('gap').value;for(const [id,,a,b] of M[cur.k].layers)cur.G[id].position.y=a+(b-a)*t}
+function fit(top){const P=[];cur.root.updateMatrixWorld(true);for(const g of cur.root.children)if(g.visible){const b=new T.Box3().setFromObject(g);for(let i=0;i<8;i++)P.push(new T.Vector3(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z))}
+ if(!P.length)return;const d=(top?new T.Vector3(0,1,.0001):new T.Vector3(.6,.62,.85)).normalize(),c=new T.Box3().setFromPoints(P).getCenter(new T.Vector3()),ty=Math.tan(cam.fov*Math.PI/360),tx=ty*cam.aspect;let far=0;
+ cam.position.copy(d);cam.lookAt(0,0,0);const r=new T.Vector3().setFromMatrixColumn(cam.matrix,0),u=new T.Vector3().setFromMatrixColumn(cam.matrix,1);
+ // smallest distance that keeps every layer corner on screen, then centre what is seen; a few rounds settle it
+ for(let n=0;n<6;n++){far=0;let a=9,A=-9,e=9,E=-9;const V=P.map(p=>{const q=p.clone().sub(c);return[q.dot(r),q.dot(u),q.dot(d)]});for(const [x,y,z] of V)far=Math.max(far,z+Math.abs(x)/tx,z+Math.abs(y)/ty);
+  for(const [x,y,z] of V){const X=x/(far-z)/tx,Y=y/(far-z)/ty;a=Math.min(a,X);A=Math.max(A,X);e=Math.min(e,Y);E=Math.max(E,Y)}c.addScaledVector(r,(a+A)/2*far*tx).addScaledVector(u,(e+E)/2*far*ty)}
+ far*=1.06;ctl.target.copy(c);cam.position.copy(c).addScaledVector(d,far);cam.near=far/200;cam.far=far*20;cam.updateProjectionMatrix();ctl.update();draw()}
+function draw(){if(!cur)return;R.render(scene,cam);const w=stage.clientWidth,h=stage.clientHeight,b=new T.Box3(),v=new T.Vector3(),used=[],flat=cam.position.y-ctl.target.y>.96*cam.position.distanceTo(ctl.target),right=new T.Vector3().setFromMatrixColumn(cam.matrixWorld,0);
+ for(const [id,e,hw] of tags){const g=cur.G[id],on=g.visible&&!flat&&$('gap').value>45;e.hidden=!on;if(!on)continue;
+  v.copy(right).multiplyScalar(hw);v.y=g.position.y;v.project(cam);let x=Math.max(0,Math.min((v.x+1)/2*w+6,w-e.offsetWidth-4)),y=(1-v.y)/2*h-10;
+  for(const u of used)if(Math.abs(u-y)<23)y=u-23;used.push(y);e.style.transform=`translate(${x}px,${y}px)`}}
+function info(p){sel=p;const I=$('info');if(!p){I.replaceChildren(el('b','','Tap any part'),'Drag to rotate, pinch or scroll to zoom. This is a paper design; nothing has been built.')}else I.replaceChildren(el('b','',p.t),p.d,el('i',p.s,WORD[p.s]));I.scrollTop=0;if(cur)paint()}
+async function go(k){want=k;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.k==k);$('cap').textContent=M[k].caption;
+ let m;try{m=await load(k)}catch(e){if(want==k){$('wait').hidden=false;$('msg').textContent='This model did not load. Reload the page to try again.'}return}
+ if(want!=k)return;$('wait').hidden=true;if(cur)scene.remove(cur.root);cur=m;scene.add(m.root);info(null);$('gap').value=m.gap;spread();
+ for(const [,e] of tags)e.remove();tags=M[k].layers.filter(l=>!['rear','case'].includes(l[0])).map(([id,n])=>{const e=el('span','tag',n),b=new T.Box3().setFromObject(m.G[id]);stage.append(e);return[id,e,(b.max.x-b.min.x)/2]});
+ $('layers').replaceChildren(...M[k].layers.map(([id,n])=>{const b=el('button','',n);b.setAttribute('aria-pressed',m.G[id].visible);b.onclick=()=>{m.G[id].visible=!m.G[id].visible;b.setAttribute('aria-pressed',m.G[id].visible);draw()};return b}));
+ const nx=K[(K.indexOf(k)+1)%K.length];$('next').textContent=(nx==K[0]?'Back: ':'Inside: ')+M[nx].title;$('next').onclick=()=>location.hash=nx;fit(false)}
+$('tabs').replaceChildren(...K.map(k=>{const b=el('button','',M[k].title);b.dataset.k=k;b.onclick=()=>location.hash==='#'+k?go(k):location.hash=k;return b}));
+const route=()=>go(K.includes(location.hash.slice(1))?location.hash.slice(1):K[0]);addEventListener('hashchange',route);
+$('gap').oninput=()=>{spread();fit(false)};
+$('status').onclick=()=>{byStatus=!byStatus;$('status').setAttribute('aria-pressed',byStatus);$('key').hidden=!byStatus;if(cur)paint();draw()};
+$('top').onclick=()=>fit(true);$('iso').onclick=()=>{M[cur.k].layers.forEach(([id],i)=>{cur.G[id].visible=!M[cur.k].off?.includes(id);$('layers').children[i].setAttribute('aria-pressed',cur.G[id].visible)});$('gap').value=M[cur.k].start*100;spread();fit(false)};
+let down;R.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+R.domElement.addEventListener('pointerup',e=>{if(!cur||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const b=stage.getBoundingClientRect(),r=new T.Raycaster();
+ r.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);info(r.intersectObjects(cur.hit.filter(q=>q.parent.visible))[0]?.object.userData.p||null);draw()});
+ctl.addEventListener('change',draw);
+const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();draw()});ro.observe(stage);
+info(null);await route();window.ready=true;
+</script></body></html>

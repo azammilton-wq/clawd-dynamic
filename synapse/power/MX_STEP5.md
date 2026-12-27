@@ -1,5 +1,7 @@
 # M-X step 5: power delivery and heat
 
+> The box now costs about $286,000 in parts because of new memory and disks. See `../capacity/MX_STEP6.md`.
+
 Paper design from `power/`. Tags: S = published source, A = assumed, C = calculated. Nothing has been built or measured.
 
 ## Result

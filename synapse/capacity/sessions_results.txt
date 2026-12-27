@@ -1,0 +1,47 @@
+steps 335309 mean output 543.0 mean new text 1637.0 chat length median, mean 94954.0 99623.0
+old plan: 3 TB, half weights   TraceLab  1.6 TB +    3 TB disk $231k |  21.8 steps/s  11908 out tok/s  51.5/k$ | lost  2.80% kept 9 min, 9 min |  1473 open chats | read  32 write  10 GB/s, disk    0 TB/day, hits  0.0%
+old plan: 3 TB, half weights   Copilot   1.6 TB +    3 TB disk $231k |  14.7 steps/s   8044 out tok/s  34.8/k$ | lost  6.23% kept 9 min, 9 min |  2242 open chats | read  21 write   7 GB/s, disk    0 TB/day, hits  0.0%
+memory only                    TraceLab  0.0 TB +    3 TB disk $207k |   1.5 steps/s    792 out tok/s   3.8/k$ | lost 100.00% kept none, none |    98 open chats | read   0 write   1 GB/s, disk    0 TB/day, hits  0.0%
+memory only                    TraceLab  1.5 TB +    3 TB disk $231k |  21.7 steps/s  11812 out tok/s  51.2/k$ | lost  2.86% kept 9 min, 9 min |  1461 open chats | read  32 write  10 GB/s, disk    0 TB/day, hits  0.0%
+memory only                    TraceLab  3.1 TB +    3 TB disk $254k |  27.3 steps/s  14898 out tok/s  58.7/k$ | lost  1.40% kept 21 min, 21 min |  1843 open chats | read  41 write  13 GB/s, disk    0 TB/day, hits  0.0%
+memory only                    TraceLab  6.1 TB +    3 TB disk $301k |  32.0 steps/s  17456 out tok/s  58.1/k$ | lost  0.56% kept 56 min, 56 min |  2160 open chats | read  48 write  15 GB/s, disk    0 TB/day, hits  0.0%
+memory only                    TraceLab  9.2 TB +    3 TB disk $347k |  34.1 steps/s  18621 out tok/s  53.6/k$ | lost  0.27% kept 99 min, 99 min |  2304 open chats | read  52 write  16 GB/s, disk    0 TB/day, hits  0.0%
+memory only                    Copilot   0.0 TB +    3 TB disk $207k |   1.5 steps/s    792 out tok/s   3.8/k$ | lost 100.00% kept none, none |   221 open chats | read   0 write   1 GB/s, disk    0 TB/day, hits  0.0%
+memory only                    Copilot   1.5 TB +    3 TB disk $231k |  14.6 steps/s   7988 out tok/s  34.7/k$ | lost  6.30% kept 9 min, 9 min |  2226 open chats | read  21 write   7 GB/s, disk    0 TB/day, hits  0.0%
+memory only                    Copilot   3.1 TB +    3 TB disk $254k |  18.1 steps/s   9893 out tok/s  39.0/k$ | lost  4.28% kept 19 min, 19 min |  2757 open chats | read  26 write   9 GB/s, disk    0 TB/day, hits  0.0%
+memory only                    Copilot   6.1 TB +    3 TB disk $301k |  22.6 steps/s  12317 out tok/s  41.0/k$ | lost  2.59% kept 41 min, 41 min |  3433 open chats | read  33 write  11 GB/s, disk    0 TB/day, hits  0.0%
+memory only                    Copilot   9.2 TB +    3 TB disk $347k |  25.8 steps/s  14066 out tok/s  40.5/k$ | lost  1.75% kept 65 min, 65 min |  3920 open chats | read  39 write  12 GB/s, disk    0 TB/day, hits  0.0%
+memory and disk                TraceLab  0.8 TB +   76 TB disk $274k |  36.0 steps/s  19623 out tok/s  71.6/k$ | lost  0.04% kept 69 s, 7 h |  2428 open chats | read  55 write  17 GB/s, disk  229 TB/day, hits  9.8%
+memory and disk                TraceLab  0.8 TB +   77 TB disk $275k |  36.2 steps/s  19752 out tok/s  71.9/k$ | lost  0.01% kept 68 s, 16 h |  2444 open chats | read  55 write  17 GB/s, disk  232 TB/day, hits  9.8%
+memory and disk                TraceLab  1.5 TB +   47 TB disk $263k |  36.0 steps/s  19625 out tok/s  74.5/k$ | lost  0.04% kept 4 min, 7 h |  2428 open chats | read  55 write  17 GB/s, disk  140 TB/day, hits  5.2%
+memory and disk                TraceLab  1.5 TB +   61 TB disk $274k |  36.2 steps/s  19752 out tok/s  72.1/k$ | lost  0.01% kept 4 min, 17 h |  2444 open chats | read  55 write  17 GB/s, disk  142 TB/day, hits  5.3%
+memory and disk                TraceLab  3.1 TB +   31 TB disk $275k |  36.0 steps/s  19638 out tok/s  71.5/k$ | lost  0.03% kept 13 min, 8 h |  2430 open chats | read  55 write  17 GB/s, disk   80 TB/day, hits  2.2%
+memory and disk                TraceLab  3.1 TB +   61 TB disk $297k |  36.2 steps/s  19760 out tok/s  66.5/k$ | lost  0.01% kept 13 min, 17 h |  2445 open chats | read  55 write  17 GB/s, disk   81 TB/day, hits  2.2%
+memory and disk                TraceLab  6.1 TB +   31 TB disk $322k |  36.1 steps/s  19673 out tok/s  61.2/k$ | lost  0.03% kept 45 min, 9 h |  2434 open chats | read  55 write  17 GB/s, disk   50 TB/day, hits  0.7%
+memory and disk                TraceLab  6.1 TB +   61 TB disk $344k |  36.2 steps/s  19760 out tok/s  57.4/k$ | lost  0.01% kept 45 min, 18 h |  2445 open chats | read  55 write  17 GB/s, disk   51 TB/day, hits  0.7%
+memory and disk                Copilot   0.8 TB +   94 TB disk $287k |  33.1 steps/s  18065 out tok/s  62.9/k$ | lost  0.41% kept 64 s, 5 h |  5034 open chats | read  50 write  16 GB/s, disk  283 TB/day, hits 13.4%
+memory and disk                Copilot   0.8 TB +  102 TB disk $293k |  35.2 steps/s  19199 out tok/s  65.5/k$ | lost  0.13% kept 59 s, 13 h |  5351 open chats | read  53 write  17 GB/s, disk  307 TB/day, hits 14.0%
+memory and disk                Copilot   1.5 TB +   73 TB disk $283k |  33.2 steps/s  18126 out tok/s  64.1/k$ | lost  0.39% kept 3 min, 5 h |  5052 open chats | read  50 write  16 GB/s, disk  219 TB/day, hits  9.8%
+memory and disk                Copilot   1.5 TB +   79 TB disk $288k |  35.2 steps/s  19203 out tok/s  66.8/k$ | lost  0.13% kept 3 min, 13 h |  5352 open chats | read  53 write  17 GB/s, disk  237 TB/day, hits 10.3%
+memory and disk                Copilot   3.1 TB +   53 TB disk $292k |  33.4 steps/s  18241 out tok/s  62.5/k$ | lost  0.36% kept 8 min, 5 h |  5084 open chats | read  51 write  16 GB/s, disk  160 TB/day, hits  6.5%
+memory and disk                Copilot   3.1 TB +   61 TB disk $297k |  35.2 steps/s  19225 out tok/s  64.7/k$ | lost  0.13% kept 7 min, 13 h |  5358 open chats | read  54 write  17 GB/s, disk  173 TB/day, hits  7.0%
+memory and disk                Copilot   6.1 TB +   36 TB disk $325k |  33.8 steps/s  18444 out tok/s  56.7/k$ | lost  0.31% kept 21 min, 6 h |  5140 open chats | read  51 write  16 GB/s, disk  108 TB/day, hits  3.7%
+memory and disk                Copilot   6.1 TB +   61 TB disk $344k |  35.4 steps/s  19290 out tok/s  56.1/k$ | lost  0.11% kept 20 min, 14 h |  5376 open chats | read  54 write  17 GB/s, disk  117 TB/day, hits  4.1%
+state kept at 16 bits          TraceLab  1.5 TB +   61 TB disk $274k |  36.2 steps/s  19768 out tok/s  72.1/k$ | lost  0.01% kept 5 min, 20 h |  2446 open chats | read  47 write   9 GB/s, disk   83 TB/day, hits  4.4%
+state kept at 16 bits          Copilot   1.5 TB +   61 TB disk $274k |  35.5 steps/s  19368 out tok/s  70.7/k$ | lost  0.09% kept 3 min, 16 h |  5398 open chats | read  46 write   9 GB/s, disk  149 TB/day, hits  9.6%
+disk price doubled             TraceLab  1.5 TB +   61 TB disk $320k |  36.2 steps/s  19752 out tok/s  61.8/k$ | lost  0.01% kept 4 min, 17 h |  2444 open chats | read  55 write  17 GB/s, disk  142 TB/day, hits  5.3%
+disk price doubled             Copilot   1.5 TB +   79 TB disk $347k |  35.2 steps/s  19203 out tok/s  55.4/k$ | lost  0.13% kept 3 min, 13 h |  5352 open chats | read  53 write  17 GB/s, disk  237 TB/day, hits 10.3%
+memory at $30/GB               TraceLab  1.5 TB +   61 TB disk $297k |  36.2 steps/s  19752 out tok/s  66.6/k$ | lost  0.01% kept 4 min, 17 h |  2444 open chats | read  55 write  17 GB/s, disk  142 TB/day, hits  5.3%
+memory at $30/GB               Copilot   1.5 TB +   79 TB disk $310k |  35.2 steps/s  19203 out tok/s  61.9/k$ | lost  0.13% kept 3 min, 13 h |  5352 open chats | read  53 write  17 GB/s, disk  237 TB/day, hits 10.3%
+memory at $8/GB                TraceLab  1.5 TB +   61 TB disk $263k |  36.2 steps/s  19752 out tok/s  75.1/k$ | lost  0.01% kept 4 min, 17 h |  2444 open chats | read  55 write  17 GB/s, disk  142 TB/day, hits  5.3%
+memory at $8/GB                Copilot   1.5 TB +   79 TB disk $277k |  35.2 steps/s  19203 out tok/s  69.4/k$ | lost  0.13% kept 3 min, 13 h |  5352 open chats | read  53 write  17 GB/s, disk  237 TB/day, hits 10.3%
+first prompt twice as long     TraceLab  1.5 TB +   61 TB disk $274k |  30.1 steps/s  16444 out tok/s  60.0/k$ | lost  0.01% kept 4 min, 17 h |  2035 open chats | read  49 write  14 GB/s, disk  110 TB/day, hits  4.8%
+first prompt twice as long     Copilot   1.5 TB +   64 TB disk $276k |  29.4 steps/s  16034 out tok/s  58.1/k$ | lost  0.13% kept 3 min, 13 h |  4468 open chats | read  48 write  14 GB/s, disk  191 TB/day, hits  9.9%
+outputs three times longer     TraceLab  1.5 TB +   61 TB disk $274k |  21.9 steps/s  35773 out tok/s 130.6/k$ | lost  0.01% kept 8 min, 28 h |  1515 open chats | read  33 write  11 GB/s, disk   69 TB/day, hits  3.1%
+outputs three times longer     Copilot   1.5 TB +   61 TB disk $274k |  21.7 steps/s  35531 out tok/s 129.7/k$ | lost  0.05% kept 5 min, 24 h |  3340 open chats | read  33 write  11 GB/s, disk  141 TB/day, hits  8.3%
+box 50% loaded                 TraceLab  1.5 TB +   61 TB disk $274k |  18.1 steps/s   9893 out tok/s  36.1/k$ | lost  0.01% kept 13 min, 35 h |  1224 open chats | read  28 write   9 GB/s, disk   40 TB/day, hits  2.2%
+box 50% loaded                 Copilot   1.5 TB +   61 TB disk $274k |  18.0 steps/s   9812 out tok/s  35.8/k$ | lost  0.04% kept 7 min, 30 h |  2735 open chats | read  27 write   8 GB/s, disk   89 TB/day, hits  7.2%
+Rubin today        TraceLab: 75.2 steps/s, 41041 out tok/s, 34.3/k$
+Rubin, half delay  TraceLab: 114.8 steps/s, 62614 out tok/s, 52.4/k$
+Rubin today        Copilot: 75.2 steps/s, 41041 out tok/s, 34.3/k$
+Rubin, half delay  Copilot: 114.8 steps/s, 62614 out tok/s, 52.4/k$

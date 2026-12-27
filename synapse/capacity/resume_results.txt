@@ -1,0 +1,19 @@
+TraceLab: 36.4 model calls/s, paused chat 1.5 GB median, 2.7 at 95%; a call writes for 1.4 s on average
+  host memory, PCIe 5.0 x8 per board     link busy  55%, back in   91 ms median,   248 at 95%,   358 at 99%; adds 7.9% to a call, holds 3.9 chat slots
+  host memory, PCIe 5.0 x16 per board    link busy  28%, back in   35 ms median,    77 at 95%,   107 at 99%; adds 2.8% to a call, holds 1.4 chat slots
+  host memory, PCIe 6.0 x16 per board    link busy  14%, back in   16 ms median,    29 at 95%,    43 at 99%; adds 1.3% to a call, holds 0.6 chat slots
+  LPDDR5X, 1 package per module          link busy   8%, back in    9 ms median,    17 at 95%,    23 at 99%; adds 0.7% to a call, holds 0.3 chat slots
+  LPDDR5X, 2 packages per module         link busy   5%, back in    5 ms median,    13 at 95%,    22 at 99%; adds 0.4% to a call, holds 0.2 chat slots
+    x16, twice the calls              busy  55%, median 45 ms, 95% 124, 99% 180
+    x16, one board out, same calls    busy  37%, median 38 ms, 95% 90, 99% 127
+    x16, link at half speed           busy  55%, median 91 ms, 95% 248, 99% 358
+Copilot: 35.7 model calls/s, paused chat 1.5 GB median, 2.7 at 95%; a call writes for 1.4 s on average
+  host memory, PCIe 5.0 x8 per board     link busy  54%, back in   90 ms median,   242 at 95%,   349 at 99%; adds 7.7% to a call, holds 3.7 chat slots
+  host memory, PCIe 5.0 x16 per board    link busy  27%, back in   35 ms median,    76 at 95%,   106 at 99%; adds 2.8% to a call, holds 1.4 chat slots
+  host memory, PCIe 6.0 x16 per board    link busy  14%, back in   16 ms median,    29 at 95%,    43 at 99%; adds 1.3% to a call, holds 0.6 chat slots
+  LPDDR5X, 1 package per module          link busy   8%, back in    9 ms median,    19 at 95%,    24 at 99%; adds 0.7% to a call, holds 0.3 chat slots
+  LPDDR5X, 2 packages per module         link busy   5%, back in    5 ms median,    16 at 95%,    23 at 99%; adds 0.4% to a call, holds 0.2 chat slots
+    x16, twice the calls              busy  54%, median 45 ms, 95% 122, 99% 175
+    x16, one board out, same calls    busy  36%, median 37 ms, 95% 89, 99% 125
+    x16, link at half speed           busy  54%, median 90 ms, 95% 242, 99% 349
+start-up: 1.56 TB of weights from 12 disks in 13 s; whole host lost: 5411 chats read again would take the box 55 minutes

@@ -1,0 +1,15 @@
+AI                   32768 tokens: output   178586 passes/s, prompt   205109 (groups of 6, 1 x 256 tokens, 5.0 ms)  fit 180068 191646
+AI                   65536 tokens: output   129663 passes/s, prompt   136661 (groups of 6, 1 x 128 tokens, 3.7 ms)  fit 127936 140433
+AI                  100000 tokens: output   100322 passes/s, prompt   112587 (groups of 6, 1 x 128 tokens, 4.5 ms)  fit 98073 109623
+AI                  160000 tokens: output    67518 passes/s, prompt    74609 (groups of 6, 1 x 64 tokens, 3.4 ms)  fit 69735 79324
+AI                  256000 tokens: output    48111 passes/s, prompt    56273 (groups of 6, 1 x 64 tokens, 4.5 ms)  fit 47688 55002
+Rubin today          32768 tokens: output   288597 passes/s, prompt   336246 (groups of 12, 1 x 512 tokens, 9.1 ms)  fit 272600 340759
+Rubin today          65536 tokens: output   215000 passes/s, prompt   309826 (groups of 12, 1 x 512 tokens, 9.9 ms)  fit 223438 288143
+Rubin today         100000 tokens: output   180556 passes/s, prompt   254902 (groups of 8, 1 x 256 tokens, 9.0 ms)  fit 187813 247886
+Rubin today         160000 tokens: output   151998 passes/s, prompt   179017 (groups of 12, 1 x 256 tokens, 8.6 ms)  fit 147007 199389
+Rubin today         256000 tokens: output   108646 passes/s, prompt   158001 (groups of 12, 1 x 256 tokens, 9.7 ms)  fit 109086 151854
+Rubin, half delay    32768 tokens: output   428420 passes/s, prompt   521472 (groups of 4, 1 x 256 tokens, 8.8 ms)  fit 431453 470972
+Rubin, half delay    65536 tokens: output   371358 passes/s, prompt   387901 (groups of 12, 1 x 512 tokens, 7.9 ms)  fit 371476 409660
+Rubin, half delay   100000 tokens: output   317545 passes/s, prompt   351530 (groups of 12, 1 x 512 tokens, 8.7 ms)  fit 324091 360324
+Rubin, half delay   160000 tokens: output   275668 passes/s, prompt   289788 (groups of 4, 1 x 128 tokens, 8.0 ms)  fit 265198 297871
+Rubin, half delay   256000 tokens: output   202862 passes/s, prompt   238448 (groups of 4, 1 x 128 tokens, 9.7 ms)  fit 205461 233200

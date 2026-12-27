@@ -1,5 +1,7 @@
 # M-X step 3: error correction, refresh and repair
 
+> The weight copy now sits on the host disks instead of LPDDR5X. See `../capacity/MX_STEP6.md`.
+
 > Correction: the comparisons between AI-1K and Rubin on this page use an older model with errors in both directions. Use `../LINK.md` instead.
 
 Paper design from `ecc.py` and `repair.py`. Marks: S sourced, A assumed, C calculated or simulated.

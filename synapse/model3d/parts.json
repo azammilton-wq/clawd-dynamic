@@ -1,0 +1,853 @@
+{
+"box": {
+"title": "AI-1K box",
+"caption": "The whole computer for Kimi K3: 24 modules on 4 boards, 25 kW. Layout and outline are a first guess.",
+"mm": 1,
+"layers": [
+[
+"t0",
+"Board 1",
+0,
+0
+],
+[
+"t1",
+"Board 2",
+44.45,
+150
+],
+[
+"t2",
+"Board 3",
+88.9,
+300
+],
+[
+"t3",
+"Board 4",
+133.35000000000002,
+450
+],
+[
+"host",
+"Host and disks",
+177.8,
+720
+],
+[
+"pow",
+"Power supplies",
+222.25,
+830
+],
+[
+"rear",
+"Backplane and pumps",
+0,
+0
+],
+[
+"case",
+"Case",
+0,
+0
+]
+],
+"start": 0.8,
+"parts": {
+"t0_tray_0": {
+"t": "Board 1 tray",
+"d": "Slides out from the front. 434 mm wide, one rack unit high.",
+"s": "place",
+"l": "t0"
+},
+"t0_pcb_0": {
+"t": "Board 1",
+"d": "Six modules. They share the weights that are not experts, and talk to each other at 600 GB/s each way.",
+"s": "place",
+"l": "t0"
+},
+"t0_base_0": {
+"t": "Module base",
+"d": "Glass-core base with four compute stacks. Open the module view to see inside.",
+"s": "place",
+"l": "t0"
+},
+"t0_stack_0": {
+"t": "Compute stacks",
+"d": "Four stacks per module, 96 in the box, 1.9 TB of fast memory in total.",
+"s": "calc",
+"l": "t0"
+},
+"t0_plate_0": {
+"t": "Module cold plate",
+"d": "Drawn smaller than real so the stacks under it stay visible. 797 W per module at steady full load.",
+"s": "place",
+"l": "t0"
+},
+"t0_cold_0": {
+"t": "Water supply pipe",
+"d": "40 C water. Pipe routes are not designed yet.",
+"s": "open",
+"l": "t0"
+},
+"t0_warm_0": {
+"t": "Water return pipe",
+"d": "Pipe routes are not designed yet.",
+"s": "open",
+"l": "t0"
+},
+"t0_in_0": {
+"t": "Hoses",
+"d": "Feed the three cold plates in each line.",
+"s": "open",
+"l": "t0"
+},
+"t1_tray_0": {
+"t": "Board 2 tray",
+"d": "Slides out from the front. 434 mm wide, one rack unit high.",
+"s": "place",
+"l": "t1"
+},
+"t1_pcb_0": {
+"t": "Board 2",
+"d": "Six modules. They share the weights that are not experts, and talk to each other at 600 GB/s each way.",
+"s": "place",
+"l": "t1"
+},
+"t1_base_0": {
+"t": "Module base",
+"d": "Glass-core base with four compute stacks. Open the module view to see inside.",
+"s": "place",
+"l": "t1"
+},
+"t1_stack_0": {
+"t": "Compute stacks",
+"d": "Four stacks per module, 96 in the box, 1.9 TB of fast memory in total.",
+"s": "calc",
+"l": "t1"
+},
+"t1_plate_0": {
+"t": "Module cold plate",
+"d": "Drawn smaller than real so the stacks under it stay visible. 797 W per module at steady full load.",
+"s": "place",
+"l": "t1"
+},
+"t1_cold_0": {
+"t": "Water supply pipe",
+"d": "40 C water. Pipe routes are not designed yet.",
+"s": "open",
+"l": "t1"
+},
+"t1_warm_0": {
+"t": "Water return pipe",
+"d": "Pipe routes are not designed yet.",
+"s": "open",
+"l": "t1"
+},
+"t1_in_0": {
+"t": "Hoses",
+"d": "Feed the three cold plates in each line.",
+"s": "open",
+"l": "t1"
+},
+"t2_tray_0": {
+"t": "Board 3 tray",
+"d": "Slides out from the front. 434 mm wide, one rack unit high.",
+"s": "place",
+"l": "t2"
+},
+"t2_pcb_0": {
+"t": "Board 3",
+"d": "Six modules. They share the weights that are not experts, and talk to each other at 600 GB/s each way.",
+"s": "place",
+"l": "t2"
+},
+"t2_base_0": {
+"t": "Module base",
+"d": "Glass-core base with four compute stacks. Open the module view to see inside.",
+"s": "place",
+"l": "t2"
+},
+"t2_stack_0": {
+"t": "Compute stacks",
+"d": "Four stacks per module, 96 in the box, 1.9 TB of fast memory in total.",
+"s": "calc",
+"l": "t2"
+},
+"t2_plate_0": {
+"t": "Module cold plate",
+"d": "Drawn smaller than real so the stacks under it stay visible. 797 W per module at steady full load.",
+"s": "place",
+"l": "t2"
+},
+"t2_cold_0": {
+"t": "Water supply pipe",
+"d": "40 C water. Pipe routes are not designed yet.",
+"s": "open",
+"l": "t2"
+},
+"t2_warm_0": {
+"t": "Water return pipe",
+"d": "Pipe routes are not designed yet.",
+"s": "open",
+"l": "t2"
+},
+"t2_in_0": {
+"t": "Hoses",
+"d": "Feed the three cold plates in each line.",
+"s": "open",
+"l": "t2"
+},
+"t3_tray_0": {
+"t": "Board 4 tray",
+"d": "Slides out from the front. 434 mm wide, one rack unit high.",
+"s": "place",
+"l": "t3"
+},
+"t3_pcb_0": {
+"t": "Board 4",
+"d": "Six modules. They share the weights that are not experts, and talk to each other at 600 GB/s each way.",
+"s": "place",
+"l": "t3"
+},
+"t3_base_0": {
+"t": "Module base",
+"d": "Glass-core base with four compute stacks. Open the module view to see inside.",
+"s": "place",
+"l": "t3"
+},
+"t3_stack_0": {
+"t": "Compute stacks",
+"d": "Four stacks per module, 96 in the box, 1.9 TB of fast memory in total.",
+"s": "calc",
+"l": "t3"
+},
+"t3_plate_0": {
+"t": "Module cold plate",
+"d": "Drawn smaller than real so the stacks under it stay visible. 797 W per module at steady full load.",
+"s": "place",
+"l": "t3"
+},
+"t3_cold_0": {
+"t": "Water supply pipe",
+"d": "40 C water. Pipe routes are not designed yet.",
+"s": "open",
+"l": "t3"
+},
+"t3_warm_0": {
+"t": "Water return pipe",
+"d": "Pipe routes are not designed yet.",
+"s": "open",
+"l": "t3"
+},
+"t3_in_0": {
+"t": "Hoses",
+"d": "Feed the three cold plates in each line.",
+"s": "open",
+"l": "t3"
+},
+"h_tray_0": {
+"t": "Host tray",
+"d": "Sits above the boards, so a water leak cannot drip on it.",
+"s": "place",
+"l": "host"
+},
+"h_pcb_0": {
+"t": "Host board",
+"d": "Prepares the next step while the modules run the current one, so the modules never wait for it.",
+"s": "place",
+"l": "host"
+},
+"h_cpu_0": {
+"t": "Host processor",
+"d": "An ordinary server processor.",
+"s": "place",
+"l": "host"
+},
+"h_mem_0": {
+"t": "Capacity memory",
+"d": "768 GB of ordinary DDR5 on 12 sticks. Holds chats that are waiting for a tool or a person. It replaces the LPDDR5X that was planned on every module, because all paused chats together need only about 80 GB/s.",
+"s": "calc",
+"l": "host"
+},
+"h_ssd_0": {
+"t": "Disks",
+"d": "12 of 6.4 TB. They keep chats for about a day and two copies of the weights. Heavy use wears them out in about 4 to 5 years.",
+"s": "calc",
+"l": "host"
+},
+"p_tray_0": {
+"t": "Power shelf",
+"d": "Turns mains power into 48 V. On top, away from any water leak.",
+"s": "place",
+"l": "pow"
+},
+"p_psu_0": {
+"t": "Power supplies",
+"d": "Seven of 5.5 kW, so six still cover the 28.5 kW burst if one fails. Size and count are assumed.",
+"s": "place",
+"l": "pow"
+},
+"bp_0": {
+"t": "Backplane",
+"d": "432 lanes, each a pair of wires per direction. It joins every module to every module on the other boards.",
+"s": "calc",
+"l": "rear"
+},
+"conn_0": {
+"t": "Board connectors",
+"d": "One row per board. 216 lanes leave each board.",
+"s": "place",
+"l": "rear"
+},
+"pump_0": {
+"t": "Water pumps",
+"d": "Two, so that one can fail. If water stops the DRAM overheats in about 0.7 seconds, so a flow sensor must stop the rows within 0.1 seconds.",
+"s": "open",
+"l": "rear"
+},
+"case_side_0": {
+"t": "Case",
+"d": "Six rack units high, 448 mm wide and about 550 mm deep. Assumed.",
+"s": "place",
+"l": "case"
+},
+"case_floor_0": {
+"t": "Case floor",
+"d": "Assumed.",
+"s": "place",
+"l": "case"
+}
+},
+"off": [
+"case"
+],
+"bytes": 336520
+},
+"module": {
+"title": "XPU module",
+"caption": "One of 24 modules: four stacks on a glass-core base, 80 GB of fast memory. Heights are exaggerated.",
+"mm": 1,
+"layers": [
+[
+"low",
+"Lower cooling",
+-7,
+-26
+],
+[
+"reg",
+"Regulators",
+-2.6,
+-14
+],
+[
+"base",
+"Glass-core base",
+0,
+0
+],
+[
+"die",
+"Compute dies",
+1.6,
+11
+],
+[
+"d1",
+"DRAM layer 1",
+2.4,
+19
+],
+[
+"d2",
+"DRAM layer 2",
+3.0,
+26
+],
+[
+"cp",
+"Cold plate",
+4.2,
+48
+]
+],
+"start": 0.85,
+"parts": {
+"low_0": {
+"t": "Cooling for the regulators",
+"d": "About 100 W per module comes off the regulators under the base. How to remove it is not designed yet. This plate marks the space.",
+"s": "open",
+"l": "low"
+},
+"reg_0": {
+"t": "Voltage regulators",
+"d": "48 V in, 0.7 V out, rated for 2,000 A per module. About 1,340 mm² in total, drawn as 16 blocks. 88% efficient in the plan.",
+"s": "calc",
+"l": "reg"
+},
+"caps_0": {
+"t": "Capacitors",
+"d": "100 of 15 µF under each die. Drawing them showed that the dies must sit at least 2 mm apart: at 1 mm only 60 fit between the regulators in this layout.",
+"s": "calc",
+"l": "reg"
+},
+"caps_1": {
+"t": "Capacitors",
+"d": "100 of 15 µF under each die. Drawing them showed that the dies must sit at least 2 mm apart: at 1 mm only 60 fit between the regulators in this layout.",
+"s": "calc",
+"l": "reg"
+},
+"base_0": {
+"t": "Glass-core base",
+"d": "Carries the dies and brings power up from below. 80 x 64 mm is my assumption; it has room for the socket contacts around the edge.",
+"s": "place",
+"l": "base"
+},
+"pads_0": {
+"t": "Socket contacts",
+"d": "48 V at about 20 A, 96 link lanes and the host connection enter here. 0.7 V cannot use the socket: 2,000 A would need about 4,000 contacts. The pattern is an example.",
+"s": "place",
+"l": "base"
+},
+"pads_1": {
+"t": "Socket contacts",
+"d": "48 V at about 20 A, 96 link lanes and the host connection enter here. 0.7 V cannot use the socket: 2,000 A would need about 4,000 contacts. The pattern is an example.",
+"s": "place",
+"l": "base"
+},
+"die_0": {
+"t": "Compute dies",
+"d": "Four dies, 20 x 20 mm each, 640 tiles together. 23.6 POPS per module.",
+"s": "calc",
+"l": "die"
+},
+"rows_0": {
+"t": "Compute tiles",
+"d": "160 per die. Open the die stack or tile view to see inside.",
+"s": "calc",
+"l": "die"
+},
+"rows_1": {
+"t": "Compute tiles",
+"d": "160 per die. Open the die stack or tile view to see inside.",
+"s": "calc",
+"l": "die"
+},
+"io_0": {
+"t": "Link chiplets",
+"d": "Two per module, up to 43 mm² each. 96 lanes at 112 Gb/s, wired straight to all 23 other modules without a switch chip. 65 W per module.",
+"s": "calc",
+"l": "die"
+},
+"d1_0": {
+"t": "DRAM layer 1",
+"d": "Our own DRAM design, 10.7 GB per die, really 0.04 mm thick. Bonded face down.",
+"s": "calc",
+"l": "d1"
+},
+"d2_0": {
+"t": "DRAM layer 2",
+"d": "Our own DRAM design, 10.7 GB per die, really 0.3 mm thick. Bonded face down.",
+"s": "calc",
+"l": "d2"
+},
+"plate_0": {
+"t": "Cold plate",
+"d": "40 C water, two pumps feeding it. Takes up to 850 W in a burst. The plate's outline and ports are assumed.",
+"s": "place",
+"l": "cp"
+},
+"inlet_0": {
+"t": "Water inlet",
+"d": "Supply at 40 C or below.",
+"s": "place",
+"l": "cp"
+},
+"outlet_0": {
+"t": "Water outlet",
+"d": "Return.",
+"s": "place",
+"l": "cp"
+}
+},
+"bytes": 2462756
+},
+"stack": {
+"title": "M-X stack",
+"caption": "One compute die under two custom DRAM layers, 20 x 20 mm. Heights are exaggerated.",
+"mm": 1,
+"layers": [
+[
+"die",
+"Compute die",
+0,
+0
+],
+[
+"d1",
+"DRAM layer 1",
+1.0,
+7.5
+],
+[
+"d2",
+"DRAM layer 2",
+1.8,
+14
+],
+[
+"tim",
+"Paste",
+2.7,
+19.5
+],
+[
+"cp",
+"Cold plate",
+2.95,
+23
+]
+],
+"start": 0.85,
+"parts": {
+"die_0": {
+"t": "Compute die",
+"d": "20 x 20 mm, 7 nm class, 160 tiles. Really 0.1 mm thick. At the full 25 kW it runs at 65 C with 40 C water.",
+"s": "calc",
+"l": "die"
+},
+"rows_0": {
+"t": "Compute rows",
+"d": "146 mm² per die in 7 nm class logic. 288 rows of 64 multipliers in each tile, measured at gate level.",
+"s": "calc",
+"l": "die"
+},
+"rows_1": {
+"t": "Compute rows",
+"d": "146 mm² per die in 7 nm class logic. 288 rows of 64 multipliers in each tile, measured at gate level.",
+"s": "calc",
+"l": "die"
+},
+"sram_0": {
+"t": "Working memory",
+"d": "27 mm², 64 MB per die. The size is still a judgement. Area is ours; its exact place in the tile is assumed.",
+"s": "place",
+"l": "die"
+},
+"vector_0": {
+"t": "Vector units",
+"d": "21 mm². Softmax, norms and position maths. Area is ours; its exact place in the tile is assumed.",
+"s": "place",
+"l": "die"
+},
+"vector_1": {
+"t": "Vector units",
+"d": "21 mm². Softmax, norms and position maths. Area is ours; its exact place in the tile is assumed.",
+"s": "place",
+"l": "die"
+},
+"net_0": {
+"t": "On-chip network",
+"d": "21 mm². Joins the 160 tiles. Area is ours; its exact place in the tile is assumed.",
+"s": "place",
+"l": "die"
+},
+"net_1": {
+"t": "On-chip network",
+"d": "21 mm². Joins the 160 tiles. Area is ours; its exact place in the tile is assumed.",
+"s": "place",
+"l": "die"
+},
+"memif_0": {
+"t": "Memory interface",
+"d": "16 mm². Talks to the two DRAM layers above. Area is ours; its exact place in the tile is assumed.",
+"s": "place",
+"l": "die"
+},
+"links_0": {
+"t": "Die and module links",
+"d": "11 mm². To the other dies and the link chiplets. Area is ours; its exact place in the tile is assumed.",
+"s": "place",
+"l": "die"
+},
+"links_1": {
+"t": "Die and module links",
+"d": "11 mm². To the other dies and the link chiplets. Area is ours; its exact place in the tile is assumed.",
+"s": "place",
+"l": "die"
+},
+"ctl_0": {
+"t": "Control",
+"d": "9 mm². Sequencer, expert routing and start signals. Area is ours; its exact place in the tile is assumed.",
+"s": "place",
+"l": "die"
+},
+"clk_0": {
+"t": "Clock, power, test",
+"d": "20 mm². Area is ours; its exact place in the tile is assumed.",
+"s": "place",
+"l": "die"
+},
+"d1_die_0": {
+"t": "DRAM layer 1",
+"d": "20 x 20 mm, 10.7 GB, really 0.04 mm thick. Its vias carry layer 2's wires down to the compute die.",
+"s": "calc",
+"l": "d1"
+},
+"d1_banks_0": {
+"t": "DRAM layer 1: banks",
+"d": "597 working banks of 16 MiB, each with its own wires straight down. Drawn on top so you can see them; they really face down.",
+"s": "calc",
+"l": "d1"
+},
+"d1_banks_1": {
+"t": "DRAM layer 1: banks",
+"d": "597 working banks of 16 MiB, each with its own wires straight down. Drawn on top so you can see them; they really face down.",
+"s": "calc",
+"l": "d1"
+},
+"d1_spare_0": {
+"t": "DRAM layer 1: spare banks",
+"d": "43 of the 640 banks are spares. One replaces a bank whose bonds are bad. Which positions are spare is only an example here.",
+"s": "place",
+"l": "d1"
+},
+"d2_die_0": {
+"t": "DRAM layer 2",
+"d": "20 x 20 mm, 10.7 GB, really 0.3 mm thick. The hottest DRAM point is 63 C at full load. The limit is 85 C.",
+"s": "calc",
+"l": "d2"
+},
+"d2_banks_0": {
+"t": "DRAM layer 2: banks",
+"d": "597 working banks of 16 MiB, each with its own wires straight down. Drawn on top so you can see them; they really face down.",
+"s": "calc",
+"l": "d2"
+},
+"d2_banks_1": {
+"t": "DRAM layer 2: banks",
+"d": "597 working banks of 16 MiB, each with its own wires straight down. Drawn on top so you can see them; they really face down.",
+"s": "calc",
+"l": "d2"
+},
+"d2_spare_0": {
+"t": "DRAM layer 2: spare banks",
+"d": "43 of the 640 banks are spares. One replaces a bank whose bonds are bad. Which positions are spare is only an example here.",
+"s": "place",
+"l": "d2"
+},
+"paste_0": {
+"t": "Thermal paste",
+"d": "Between DRAM 2 and the cold plate, 12 mm²K/W in the plan. Its value needs a test part.",
+"s": "place",
+"l": "tim"
+},
+"plate_0": {
+"t": "Copper cold plate, cut to one die",
+"d": "3 mm of copper with 40 C water in it. We use a published 0.43 K per W/cm² from chip to water. If the water stops, DRAM reaches 95 C in about 0.7 seconds.",
+"s": "place",
+"l": "cp"
+},
+"fins_0": {
+"t": "Water channels",
+"d": "Water flows between the fins. Fin size is only an example.",
+"s": "place",
+"l": "cp"
+}
+},
+"bytes": 4513592
+},
+"tile": {
+"title": "Compute tile",
+"caption": "One of 15,360 tiles, 2.0 x 1.25 mm, with its share of both DRAM layers. Heights are exaggerated.",
+"mm": 0.001,
+"layers": [
+[
+"si",
+"Compute die",
+0,
+0
+],
+[
+"d1",
+"DRAM layer 1",
+190,
+560
+],
+[
+"d2",
+"DRAM layer 2",
+330,
+1020
+]
+],
+"start": 0.8,
+"parts": {
+"silicon_0": {
+"t": "Compute die, one tile",
+"d": "2,000 x 1,250 µm of a 20 x 20 mm die. Really 0.1 mm thick. About a third is empty and carries power wiring.",
+"s": "calc",
+"l": "si"
+},
+"rows0_0": {
+"t": "Compute rows",
+"d": "72 of the tile's 288 rows. Each stripe is one row, cut into eight groups of eight multipliers. A row holds its weights still while up to 32 tokens pass through. 1.0 GHz at 0.7 V.",
+"s": "calc",
+"l": "si"
+},
+"rows0_1": {
+"t": "Compute rows",
+"d": "72 of the tile's 288 rows. Each stripe is one row, cut into eight groups of eight multipliers. A row holds its weights still while up to 32 tokens pass through. 1.0 GHz at 0.7 V.",
+"s": "calc",
+"l": "si"
+},
+"rows1_0": {
+"t": "Compute rows",
+"d": "72 of the tile's 288 rows. Each stripe is one row, cut into eight groups of eight multipliers. A row holds its weights still while up to 32 tokens pass through. 1.0 GHz at 0.7 V.",
+"s": "calc",
+"l": "si"
+},
+"rows1_1": {
+"t": "Compute rows",
+"d": "72 of the tile's 288 rows. Each stripe is one row, cut into eight groups of eight multipliers. A row holds its weights still while up to 32 tokens pass through. 1.0 GHz at 0.7 V.",
+"s": "calc",
+"l": "si"
+},
+"rows2_0": {
+"t": "Compute rows",
+"d": "72 of the tile's 288 rows. Each stripe is one row, cut into eight groups of eight multipliers. A row holds its weights still while up to 32 tokens pass through. 1.0 GHz at 0.7 V.",
+"s": "calc",
+"l": "si"
+},
+"rows2_1": {
+"t": "Compute rows",
+"d": "72 of the tile's 288 rows. Each stripe is one row, cut into eight groups of eight multipliers. A row holds its weights still while up to 32 tokens pass through. 1.0 GHz at 0.7 V.",
+"s": "calc",
+"l": "si"
+},
+"rows3_0": {
+"t": "Compute rows",
+"d": "72 of the tile's 288 rows. Each stripe is one row, cut into eight groups of eight multipliers. A row holds its weights still while up to 32 tokens pass through. 1.0 GHz at 0.7 V.",
+"s": "calc",
+"l": "si"
+},
+"rows3_1": {
+"t": "Compute rows",
+"d": "72 of the tile's 288 rows. Each stripe is one row, cut into eight groups of eight multipliers. A row holds its weights still while up to 32 tokens pass through. 1.0 GHz at 0.7 V.",
+"s": "calc",
+"l": "si"
+},
+"sram_0": {
+"t": "Working memory",
+"d": "27 mm² per die, 64 MB per die. The size is still a judgement. Area is ours; its exact place in the tile is assumed.",
+"s": "place",
+"l": "si"
+},
+"vector_0": {
+"t": "Vector units",
+"d": "21 mm² per die. Softmax, norms and position maths. Area is ours; its exact place in the tile is assumed.",
+"s": "place",
+"l": "si"
+},
+"vector_1": {
+"t": "Vector units",
+"d": "21 mm² per die. Softmax, norms and position maths. Area is ours; its exact place in the tile is assumed.",
+"s": "place",
+"l": "si"
+},
+"net_0": {
+"t": "On-chip network",
+"d": "21 mm² per die. Joins the 160 tiles. Area is ours; its exact place in the tile is assumed.",
+"s": "place",
+"l": "si"
+},
+"net_1": {
+"t": "On-chip network",
+"d": "21 mm² per die. Joins the 160 tiles. Area is ours; its exact place in the tile is assumed.",
+"s": "place",
+"l": "si"
+},
+"memif_0": {
+"t": "Memory interface",
+"d": "16 mm² per die. Talks to the two DRAM layers above. Area is ours; its exact place in the tile is assumed.",
+"s": "place",
+"l": "si"
+},
+"links_0": {
+"t": "Die and module links",
+"d": "11 mm² per die. To the other dies and the link chiplets. Area is ours; its exact place in the tile is assumed.",
+"s": "place",
+"l": "si"
+},
+"links_1": {
+"t": "Die and module links",
+"d": "11 mm² per die. To the other dies and the link chiplets. Area is ours; its exact place in the tile is assumed.",
+"s": "place",
+"l": "si"
+},
+"ctl_0": {
+"t": "Control",
+"d": "9 mm² per die. Sequencer, expert routing and start signals. Area is ours; its exact place in the tile is assumed.",
+"s": "place",
+"l": "si"
+},
+"clk_0": {
+"t": "Clock, power, test",
+"d": "20 mm² per die. Area is ours; its exact place in the tile is assumed.",
+"s": "place",
+"l": "si"
+},
+"d1_die_0": {
+"t": "DRAM layer 1",
+"d": "Really 0.04 mm thick. Faces down onto the bonds; its banks are drawn on top so you can see them.",
+"s": "calc",
+"l": "d1"
+},
+"d1_cells_0": {
+"t": "DRAM layer 1: memory banks",
+"d": "Four banks over each tile, 935 x 511 µm and 16 MiB each. Every bank is cut into 13 blocks of rows, with sense amplifiers between them.",
+"s": "calc",
+"l": "d1"
+},
+"d1_vias_0": {
+"t": "DRAM layer 1: vertical wires",
+"d": "184 signal and 12 power vias per bank, 5 µm copper at 9 µm spacing. They carry layer 2's data through layer 1. Drawn taller than they are.",
+"s": "calc",
+"l": "d1"
+},
+"d1_vias_1": {
+"t": "DRAM layer 1: vertical wires",
+"d": "184 signal and 12 power vias per bank, 5 µm copper at 9 µm spacing. They carry layer 2's data through layer 1. Drawn taller than they are.",
+"s": "calc",
+"l": "d1"
+},
+"d2_die_0": {
+"t": "DRAM layer 2",
+"d": "Really 0.3 mm thick. Faces down onto the bonds; its banks are drawn on top so you can see them.",
+"s": "calc",
+"l": "d2"
+},
+"d2_cells_0": {
+"t": "DRAM layer 2: memory banks",
+"d": "Four banks over each tile, 935 x 511 µm and 16 MiB each. Every bank is cut into 13 blocks of rows, with sense amplifiers between them.",
+"s": "calc",
+"l": "d2"
+},
+"d2_vias_0": {
+"t": "DRAM layer 2: vertical wires",
+"d": "Same mask as layer 1, so the vias exist here too, but nothing uses them. They still make its bonds line up with layer 1.",
+"s": "calc",
+"l": "d2"
+},
+"d2_vias_1": {
+"t": "DRAM layer 2: vertical wires",
+"d": "Same mask as layer 1, so the vias exist here too, but nothing uses them. They still make its bonds line up with layer 1.",
+"s": "calc",
+"l": "d2"
+}
+},
+"bytes": 6369352
+}
+}
