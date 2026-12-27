@@ -1,0 +1,16 @@
+Whole parts of 400 mm2: bonded parts needed to show a yield per bond with 90% confidence
+  0.75: 9 with no failures, 15 with one, 25 with three
+  0.80: 11 with no failures, 18 with one, 32 with three
+  0.85: 15 with no failures, 25 with one, 43 with three
+  0.92: 28 with no failures, 48 with one, 82 with three
+Void counts use every cm2 instead. Upper limit on voids per cm2 at 90%:
+  5 stacks, 40 cm2 of bonds: 0.1 a cm2 expected finds 4, shows below 0.20
+  10 stacks, 80 cm2 of bonds: 0.1 a cm2 expected finds 8, shows below 0.16
+  20 stacks, 160 cm2 of bonds: 0.1 a cm2 expected finds 16, shows below 0.14
+  40 stacks, 320 cm2 of bonds: 0.1 a cm2 expected finds 32, shows below 0.13
+  rule "at most 7 bad of 40 bonds" passes a process whose true yield is 0.70 in 5.5% of cases
+  rule "at most 7 bad of 40 bonds" passes a process whose true yield is 0.80 in 43.7% of cases
+  rule "at most 7 bad of 40 bonds" passes a process whose true yield is 0.92 in 98.7% of cases
+  rule "at most 7 bad of 40 bonds" passes a process whose true yield is 0.97 in 100.0% of cases
+Bond wires: a chain test of 20 stacks x 2 bonds x 200,000 wires = 8,000,000 wires; none open shows under 2.9e-07 open per wire; the design allows 1e-3
+Retention: weak cells at 85 C, 16 ms: 32,457 expected in 10.7 GB. On 16 GB of bought DRAM we expect 48353 so counting error is under 1%

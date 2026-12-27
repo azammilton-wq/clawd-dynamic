@@ -1,0 +1,23 @@
+143 dies a wafer; bonding one die $16 (planned with 40)
+good stack $899: {'logic': 125, 'dram': 548, 'bonding': 92, 'test': 25, 'lost to bad bonds': 109} 
+box model pays $889 a stack; box with this cost $287k
+box may cost, before Rubin wins on coding agents: {'Rubin today': '$573k', 'Rubin, half delay': '$375k'}
+so one stack may cost $1819
+  bond yield 0.98 a layer          $  815 a stack, box $279k 
+  0.85                             $ 1019 a stack, box $298k 
+  0.80, one report for today       $ 1122 a stack, box $308k 
+  0.60                             $ 1802 a stack, box $373k 
+  DRAM wafer $12k                  $  571 a stack, box $255k 
+  DRAM wafer $46k, value of 1b     $ 1227 a stack, box $318k 
+  DRAM price doubles, $58k         $ 1459 a stack, box $340k 
+  DRAM dies accepted 55%           $ 1205 a stack, box $316k 
+  both bad: 0.80 and $46k          $ 1529 a stack, box $347k 
+20,000 random mixes: median $1138, 10 to 90% $884 to $1452; within the limit 99%
+what moves it most: {'logic': 0.06, 'd0': 0.07, 'dram': 0.7, 'accept': -0.4, 'prep': 0.09, 'attach': 0.25, 'bond': -0.48, 'probe': 0.2, 'final': 0.07}
+limits alone: bond yield 0.60 a layer, DRAM wafer $76k
+R&D $M, low, middle, high: [166, 352, 694]
+  sold at $375k (same value as Rubin, half delay): boxes to repay R&D 3,270, 6,933, 13,670
+  sold at $313k (20% better value than that): no profit
+  sold at $573k (same as Rubin today): boxes to repay R&D 725, 1,538, 3,033
+  sold at $441k (30% better than Rubin today): boxes to repay R&D 1,511, 3,204, 6,317
+DRAM wafers for 1,000 boxes: 1929, logic wafers 1181

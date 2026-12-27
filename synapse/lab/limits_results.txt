@@ -1,0 +1,16 @@
+Rubin per $1,000: {'Rubin today': np.float64(34.4), 'Rubin, half delay': np.float64(52.5)}
+plan                                     19704 tok/s  68.9 per $1,000; the box may cost $375k before Rubin at half delay wins
+Compute energy                     1.5   14057 tok/s  49.2 per $1,000; the box may cost $268k before Rubin at half delay wins
+Compute energy                     2.0   10802 tok/s  37.8 per $1,000; the box may cost $206k before Rubin at half delay wins
+Compute energy                     3.0    7637 tok/s  26.7 per $1,000; the box may cost $145k before Rubin at half delay wins
+Memory energy, from 1.5 pJ/bit     1.5   15907 tok/s  55.7 per $1,000; the box may cost $303k before Rubin at half delay wins
+Memory energy, from 1.5 pJ/bit     2.0   13902 tok/s  48.6 per $1,000; the box may cost $265k before Rubin at half delay wins
+Memory energy, from 1.5 pJ/bit     3.0    9656 tok/s  33.8 per $1,000; the box may cost $184k before Rubin at half delay wins
+Memory speed                       0.8   19492 tok/s  68.2 per $1,000; the box may cost $371k before Rubin at half delay wins
+Memory speed                       0.6   17572 tok/s  61.5 per $1,000; the box may cost $334k before Rubin at half delay wins
+Memory speed                       0.4   10542 tok/s  36.9 per $1,000; the box may cost $201k before Rubin at half delay wins
+Clock                              0.8   19311 tok/s  67.6 per $1,000; the box may cost $368k before Rubin at half delay wins
+Clock                              0.6   15629 tok/s  54.7 per $1,000; the box may cost $297k before Rubin at half delay wins
+Power conversion, 88% planned     0.84   18459 tok/s  64.6 per $1,000; the box may cost $351k before Rubin at half delay wins
+Power conversion, 88% planned      0.8   16283 tok/s  57.0 per $1,000; the box may cost $310k before Rubin at half delay wins
+Power conversion, 88% planned     0.75   14810 tok/s  51.8 per $1,000; the box may cost $282k before Rubin at half delay wins

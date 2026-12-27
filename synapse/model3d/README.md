@@ -1,6 +1,6 @@
 # SYNAPSE 3D model
 
-Four Sculta scripts, from the whole box down to one compute tile. `build.py` writes them from the design numbers, exports `.glb` files and writes `parts.json`, the notes shown in the viewer.
+Six Sculta scripts: the whole box down to one compute tile, plus the two lab parts of step 7. `build.py` writes them from the design numbers, exports `.glb` files and writes `parts.json`, the notes shown in the viewer.
 
     python3 build.py [path to sculta]
     python3 test_model3d.py

@@ -3,8 +3,9 @@ python3 build.py [path to the sculta program]  -> *.sculta, *.glb, parts.json
 Widths are true. Thin layers are drawn thicker; the note on each part gives the real thickness.
 Status: calc = size comes from our calculations, place = we need it but its size or position is assumed, open = not designed yet."""
 import json, math, os, subprocess, sys
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE + '/../tile'); sys.path.insert(0, HERE + '/../mx')
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, HERE + '/../tile'); sys.path.insert(0, HERE + '/../mx')
 SCULTA = sys.argv[1] if len(sys.argv) > 1 else '/home/user/wrong-nebula/sculta/target/release/sculta'
+from lab_parts import bond_scene, chip_scene
 AREA = {'compute': 146.2, 'sram': 27, 'vector': 21, 'net': 21, 'memif': 16, 'links': 11, 'ctl': 9, 'clk': 20}     # mm2 per die, tile.area()
 C = dict(rows=(.95, .45, .10), sram=(.16, .42, .86), vector=(.10, .66, .45), net=(.95, .78, .15), memif=(.60, .28, .80), links=(.86, .16, .30), ctl=(.15, .70, .78), clk=(.58, .60, .64),
          si=(.23, .24, .28), cu=(.80, .45, .25), glass=(.45, .70, .72), pcb=(.05, .32, .20), steel=(.70, .72, .76), d1=(.40, .22, .62), d2=(.62, .42, .84), spare=(.96, .80, .92), dark=(.12, .12, .14), blue=(.15, .45, .85), red=(.80, .20, .18), paste=(.86, .86, .80))
@@ -171,5 +172,5 @@ def box_scene():
 
 if __name__ == '__main__':
     out = {}
-    for f in (box_scene, module_scene, stack_scene, tile_scene): s = f(); out[s.key] = s.save(); print(s.key, len(s.m['parts']), 'objects', os.path.getsize(f'{HERE}/{s.key}.glb')//1024, 'KB')
+    for f in (box_scene, module_scene, stack_scene, tile_scene, lambda: chip_scene(Scene, C), lambda: bond_scene(Scene, C)): s = f(); out[s.key] = s.save(); print(s.key, len(s.m['parts']), 'objects', os.path.getsize(f'{HERE}/{s.key}.glb')//1024, 'KB')
     json.dump(out, open(HERE + '/parts.json', 'w'), indent=0, ensure_ascii=False); print('capacitor places per die at 1 mm and 2 mm die spacing:', len(caps(1.)), len(caps()))

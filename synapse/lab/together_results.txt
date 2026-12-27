@@ -1,0 +1,5 @@
+56 trials: median 45.2 per $1,000, 10 to 90% 35.1 to 60.3. Ahead of Rubin with halved delays in 23%, of Rubin today in 93%
+  compute energy at or below 1.25 times plan: 21 trials, ahead of halved delays in 57%
+  above it: 35 trials, ahead of halved delays in 3%
+  compute below 1.25 and memory below 1.4: 13 trials, ahead of halved delays in 85%
+link with the result: {'op': -0.68, 'mem': -0.53, 'bw': -0.12, 'clk': 0.24, 'eta': 0.22} stack cost -0.32

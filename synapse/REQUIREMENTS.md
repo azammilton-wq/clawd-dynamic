@@ -1,6 +1,6 @@
 # Phase 0: SYNAPSE AI-1 requirements
 
-Status: speed and cost goals agreed. Latest energy per token: `power/MX_STEP5.md`. Latest box parts, cost and paused chats: `capacity/MX_STEP6.md`. 3D model: `model3d/`.
+Status: speed and cost goals agreed. Latest energy per token: `power/MX_STEP5.md`. Latest box parts, cost and paused chats: `capacity/MX_STEP6.md`. Stack cost, risks and lab plan: `lab/MX_STEP7.md`. 3D model: `model3d/`.
 
 | Item | Requirement |
 |---|---|

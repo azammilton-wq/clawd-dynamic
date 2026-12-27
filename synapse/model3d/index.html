@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SYNAPSE 3D model</title>
-<meta name="claude:search" content="Interactive 3D model of the SYNAPSE AI computer concept, from the whole box down to one compute tile. Pick a level, rotate and zoom, pull the layers apart with a slider, tap a part to read what it is, and colour parts by whether they are calculated, assumed or not designed yet. An exploded view of a computer, module and chip stack.">
+<meta name="claude:search" content="Interactive 3D model of the SYNAPSE AI computer concept, from the whole box down to one compute tile, plus the two lab test parts. Pick a level, rotate and zoom, pull the layers apart with a slider, tap a part to read what it is, and colour parts by whether they are calculated, assumed or not designed yet. An exploded view of a computer, module and chip stack.">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--dim:light-dark(#595959,#b0b0b0);--line:light-dark(#d4d4d4,#3a3a3a);--red:light-dark(#d10026,#ff4d63);--calc:#1f6fe0;--place:#f0a800;--open:#e0263c}
@@ -72,9 +72,9 @@ function paint(){for(const q of cur.hit){q.material.color.copy(byStatus?new T.Co
 function spread(){const t=$('gap').value/100;cur.gap=+$('gap').value;for(const [id,,a,b] of M[cur.k].layers)cur.G[id].position.y=a+(b-a)*t}
 function fit(top){const P=[];cur.root.updateMatrixWorld(true);for(const g of cur.root.children)if(g.visible){const b=new T.Box3().setFromObject(g);for(let i=0;i<8;i++)P.push(new T.Vector3(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z))}
  if(!P.length)return;const d=(top?new T.Vector3(0,1,.0001):new T.Vector3(.6,.62,.85)).normalize(),c=new T.Box3().setFromPoints(P).getCenter(new T.Vector3()),ty=Math.tan(cam.fov*Math.PI/360),tx=ty*cam.aspect;let far=0;
- cam.position.copy(d);cam.lookAt(0,0,0);const r=new T.Vector3().setFromMatrixColumn(cam.matrix,0),u=new T.Vector3().setFromMatrixColumn(cam.matrix,1);
+ cam.position.copy(d);cam.lookAt(0,0,0);cam.updateMatrix();const r=new T.Vector3().setFromMatrixColumn(cam.matrix,0),u=new T.Vector3().setFromMatrixColumn(cam.matrix,1);
  // smallest distance that keeps every layer corner on screen, then centre what is seen; a few rounds settle it
- for(let n=0;n<6;n++){far=0;let a=9,A=-9,e=9,E=-9;const V=P.map(p=>{const q=p.clone().sub(c);return[q.dot(r),q.dot(u),q.dot(d)]});for(const [x,y,z] of V)far=Math.max(far,z+Math.abs(x)/tx,z+Math.abs(y)/ty);
+ for(let n=0;n<30;n++){far=0;let a=9,A=-9,e=9,E=-9;const V=P.map(p=>{const q=p.clone().sub(c);return[q.dot(r),q.dot(u),q.dot(d)]});for(const [x,y,z] of V)far=Math.max(far,z+Math.abs(x)/tx,z+Math.abs(y)/ty);
   for(const [x,y,z] of V){const X=x/(far-z)/tx,Y=y/(far-z)/ty;a=Math.min(a,X);A=Math.max(A,X);e=Math.min(e,Y);E=Math.max(E,Y)}c.addScaledVector(r,(a+A)/2*far*tx).addScaledVector(u,(e+E)/2*far*ty)}
  far*=1.06;ctl.target.copy(c);cam.position.copy(c).addScaledVector(d,far);cam.near=far/200;cam.far=far*20;cam.updateProjectionMatrix();ctl.update();draw()}
 function draw(){if(!cur)return;R.render(scene,cam);const w=stage.clientWidth,h=stage.clientHeight,b=new T.Box3(),v=new T.Vector3(),used=[],flat=cam.position.y-ctl.target.y>.96*cam.position.distanceTo(ctl.target),right=new T.Vector3().setFromMatrixColumn(cam.matrixWorld,0);
@@ -87,7 +87,7 @@ async function go(k){want=k;for(const b of $('tabs').children)b.setAttribute('ar
  if(want!=k)return;$('wait').hidden=true;if(cur)scene.remove(cur.root);cur=m;scene.add(m.root);info(null);$('gap').value=m.gap;spread();
  for(const [,e] of tags)e.remove();tags=M[k].layers.filter(l=>!['rear','case'].includes(l[0])).map(([id,n])=>{const e=el('span','tag',n),b=new T.Box3().setFromObject(m.G[id]);stage.append(e);return[id,e,(b.max.x-b.min.x)/2]});
  $('layers').replaceChildren(...M[k].layers.map(([id,n])=>{const b=el('button','',n);b.setAttribute('aria-pressed',m.G[id].visible);b.onclick=()=>{m.G[id].visible=!m.G[id].visible;b.setAttribute('aria-pressed',m.G[id].visible);draw()};return b}));
- const nx=K[(K.indexOf(k)+1)%K.length];$('next').textContent=(nx==K[0]?'Back: ':'Inside: ')+M[nx].title;$('next').onclick=()=>location.hash=nx;fit(false)}
+ const nx=K[(K.indexOf(k)+1)%K.length];$('next').textContent=(nx==K[0]?'Back: ':K.indexOf(nx)>3?'Next: ':'Inside: ')+M[nx].title;$('next').onclick=()=>location.hash=nx;fit(false)}
 $('tabs').replaceChildren(...K.map(k=>{const b=el('button','',M[k].title);b.dataset.k=k;b.onclick=()=>location.hash==='#'+k?go(k):location.hash=k;return b}));
 const route=()=>go(K.includes(location.hash.slice(1))?location.hash.slice(1):K[0]);addEventListener('hashchange',route);
 $('gap').oninput=()=>{spread();fit(false)};

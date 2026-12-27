@@ -849,5 +849,195 @@
 }
 },
 "bytes": 6369352
+},
+"testchip": {
+"title": "Test chip",
+"caption": "Test chip 1, 1 x 1 mm in a 16 nm class process. It measures the energy of our compute row. Heights are exaggerated.",
+"mm": 0.001,
+"layers": [
+[
+"die",
+"Chip",
+0,
+0
+],
+[
+"blk",
+"Circuits",
+30,
+260
+],
+[
+"pad",
+"Pads",
+30,
+480
+]
+],
+"start": 0.6,
+"parts": {
+"die_0": {
+"t": "Chip",
+"d": "1 x 1 mm, the smallest size sold on a shared 16 nm run. About 40 pads.",
+"s": "place",
+"l": "die"
+},
+"new_0": {
+"t": "Our compute rows",
+"d": "28 rows of the two-shift design, on their own supply pin so their power can be read alone.",
+"s": "calc",
+"l": "blk"
+},
+"old_0": {
+"t": "Ordinary rows",
+"d": "4 rows with ordinary multipliers on a second supply pin. We predict they use about twice the energy. Measuring both on one chip makes the comparison fair.",
+"s": "calc",
+"l": "blk"
+},
+"mem_0": {
+"t": "Pattern memory",
+"d": "Holds real weights and signals from a language model, so the rows run at full speed with no help from outside. Third supply pin.",
+"s": "calc",
+"l": "blk"
+},
+"ctl_0": {
+"t": "Control and self-check",
+"d": "Runs the test over and over, compares every pass with the one before and counts the bad ones. Simulated: it caught 14 of 14 injected faults.",
+"s": "calc",
+"l": "blk"
+},
+"ser_0": {
+"t": "Serial port",
+"d": "Four slow wires. A lab can run the whole chip from a small board.",
+"s": "calc",
+"l": "blk"
+},
+"pads_0": {
+"t": "Pads",
+"d": "Power, clock and the serial port. The pad count and places are assumed.",
+"s": "place",
+"l": "pad"
+}
+},
+"bytes": 105024
+},
+"bondtest": {
+"title": "Bond test stack",
+"caption": "Test part 2: three plain silicon dies at full size, 20 x 20 mm, with no transistors. Heights are exaggerated.",
+"mm": 1,
+"layers": [
+[
+"base",
+"Carrier",
+-2,
+-8
+],
+[
+"low",
+"Lower die",
+0,
+0
+],
+[
+"mid",
+"Middle die",
+1.1,
+8
+],
+[
+"top",
+"Top die",
+1.9,
+15
+],
+[
+"cp",
+"Cold plate",
+3.2,
+24
+]
+],
+"start": 0.85,
+"parts": {
+"base_0": {
+"t": "Carrier",
+"d": "Same glass-core base as the real module, cut to one stack. Size assumed.",
+"s": "place",
+"l": "base"
+},
+"low_0": {
+"t": "Lower die",
+"d": "Stands in for the compute die. Carries the heaters.",
+"s": "calc",
+"l": "low"
+},
+"heat_0": {
+"t": "Heaters",
+"d": "640 small heaters in the same places as the real compute rows. Together they give up to 250 W. A real die reaches about 212 W in a burst.",
+"s": "calc",
+"l": "low"
+},
+"heat_1": {
+"t": "Heaters",
+"d": "640 small heaters in the same places as the real compute rows. Together they give up to 250 W. A real die reaches about 212 W in a burst.",
+"s": "calc",
+"l": "low"
+},
+"mid_0": {
+"t": "Middle die",
+"d": "0.04 mm thick with 5 µm copper vias, like DRAM layer 1. Plain silicon, so any bonding lab can make it without a DRAM maker.",
+"s": "calc",
+"l": "mid"
+},
+"mid_chain_0": {
+"t": "Bond chains",
+"d": "640 chains, one per future memory bank. A break shows where a bond failed. Drawn on top so you can see them.",
+"s": "calc",
+"l": "mid"
+},
+"mid_chain_1": {
+"t": "Bond chains",
+"d": "640 chains, one per future memory bank. A break shows where a bond failed. Drawn on top so you can see them.",
+"s": "calc",
+"l": "mid"
+},
+"mid_sense_0": {
+"t": "Temperature sensors",
+"d": "16 per die. They check the 3D heat model.",
+"s": "place",
+"l": "mid"
+},
+"top_0": {
+"t": "Top die",
+"d": "0.3 mm thick, like DRAM layer 2. Plain silicon, so any bonding lab can make it without a DRAM maker.",
+"s": "calc",
+"l": "top"
+},
+"top_chain_0": {
+"t": "Bond chains",
+"d": "640 chains, one per future memory bank. A break shows where a bond failed. Drawn on top so you can see them.",
+"s": "calc",
+"l": "top"
+},
+"top_chain_1": {
+"t": "Bond chains",
+"d": "640 chains, one per future memory bank. A break shows where a bond failed. Drawn on top so you can see them.",
+"s": "calc",
+"l": "top"
+},
+"top_sense_0": {
+"t": "Temperature sensors",
+"d": "16 per die. They check the 3D heat model.",
+"s": "place",
+"l": "top"
+},
+"plate_0": {
+"t": "Cold plate",
+"d": "Copper with 40 C water, the same type as the box.",
+"s": "place",
+"l": "cp"
+}
+},
+"bytes": 2523496
 }
 }
