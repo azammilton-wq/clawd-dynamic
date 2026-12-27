@@ -1,5 +1,7 @@
 # Energy per token
 
+> The compute tile now has its own measured energy. `tile/TILE.md` replaces the results and Rubin tables here.
+
 Question: where do the 25 kW go on Kimi K3, and what can be cut?
 From `mx/energy.py`, `mx/energy_attack.py`, `mx/energy_trials.py`, `mx/trim.py` and `mx/history_skip.py`. Marks: S sourced,
 A assumed, C calculated or simulated, M measured here on a small open model.

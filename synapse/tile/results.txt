@@ -1,0 +1,25 @@
+288 4x8 {'row: multiply, add, keep totals': 80.4, 'load weights into the row': 22.9, 'signals: SRAM read, spread over the rows': 3.8, 'totals out to SRAM and back': 6.7, 'between tiles and dies': 32.0, 'control, vector work, clock wiring': 21.9} total fJ/MAC 168 TOPS/W 11.9
+288 8x8 {'row: multiply, add, keep totals': 161.7, 'load weights into the row': 48.4, 'signals: SRAM read, spread over the rows': 7.5, 'totals out to SRAM and back': 6.7, 'between tiles and dies': 32.0, 'control, vector work, clock wiring': 38.4} total fJ/MAC 295 TOPS/W 6.8
+96 rows: compute 49, circuits 174 of 400 mm2, 7.9 POPS, op16 0.33 pJ, idle 116 W
+144 rows: compute 73, circuits 198 of 400 mm2, 11.8 POPS, op16 0.33 pJ, idle 131 W
+216 rows: compute 110, circuits 235 of 400 mm2, 17.7 POPS, op16 0.33 pJ, idle 153 W
+288 rows: compute 146, circuits 271 of 400 mm2, 23.6 POPS, op16 0.34 pJ, idle 175 W
+360 rows: compute 183, circuits 308 of 400 mm2, 29.5 POPS, op16 0.34 pJ, idle 197 W
+box cost 247971 was 258406
+tok/s, users, tok/s per k$, J per token: code 400 | code 800 | agent code 400 | creative 400 | agent code, 100K
+Plan, 288 rows                  194282 276u  783/k$ 0.11J 22.1kW | 182665 220u  737/k$ 0.12J 22.0kW | 159457 276u  643/k$ 0.14J 22.3kW | 147885 276u  596/k$ 0.15J 22.4kW |  75361  88u  304/k$ 0.33J 24.9kW
+96 rows                          94523 236u  381/k$ 0.15J 14.1kW |  87382 108u  352/k$ 0.18J 15.6kW |  84498 204u  341/k$ 0.18J 15.5kW |  79395 188u  320/k$ 0.20J 16.0kW |  42917  88u  173/k$ 0.38J 16.5kW
+144 rows                        132546 276u  535/k$ 0.13J 16.8kW | 120628 148u  486/k$ 0.15J 17.7kW | 118130 276u  476/k$ 0.15J 17.9kW | 110522 276u  446/k$ 0.16J 18.1kW |  53926  88u  217/k$ 0.35J 19.1kW
+216 rows                        174541 276u  704/k$ 0.12J 20.2kW | 157310 188u  634/k$ 0.13J 20.1kW | 143271 276u  578/k$ 0.14J 20.3kW | 133344 276u  538/k$ 0.15J 20.4kW |  66561  88u  268/k$ 0.34J 22.4kW
+360 rows                        205867 276u  830/k$ 0.11J 23.5kW | 198385 236u  800/k$ 0.12J 23.6kW | 169855 276u  685/k$ 0.14J 23.7kW | 157738 276u  636/k$ 0.15J 23.9kW |  73034  88u  295/k$ 0.34J 25.0kW
+Gate wires twice as long        194282 276u  783/k$ 0.13J 24.5kW | 182665 220u  737/k$ 0.13J 24.4kW | 159457 276u  643/k$ 0.15J 24.5kW | 147885 276u  596/k$ 0.17J 24.5kW |  65353  88u  264/k$ 0.38J 25.0kW
+Movement and SRAM doubled       188544 276u  760/k$ 0.13J 25.0kW | 179079 220u  722/k$ 0.14J 25.0kW | 155166 276u  626/k$ 0.16J 25.0kW | 144746 276u  584/k$ 0.17J 25.0kW |  61840  88u  249/k$ 0.40J 25.0kW
+Idle power 0.25 W/mm2           194282 276u  783/k$ 0.13J 24.9kW | 182665 220u  737/k$ 0.14J 24.7kW | 159190 276u  642/k$ 0.16J 25.0kW | 146621 276u  591/k$ 0.17J 25.0kW |  62970  88u  254/k$ 0.40J 25.0kW
+All three together              136887 276u  552/k$ 0.18J 25.0kW | 118938 148u  480/k$ 0.21J 25.0kW | 113893 276u  459/k$ 0.22J 25.0kW | 104595 256u  422/k$ 0.24J 25.0kW |  45522  88u  184/k$ 0.55J 25.0kW
+All three, 144 rows             132546 276u  535/k$ 0.17J 22.7kW | 120628 148u  486/k$ 0.19J 23.3kW | 118130 276u  476/k$ 0.20J 23.6kW | 110522 276u  446/k$ 0.21J 23.6kW |  52192  88u  210/k$ 0.48J 25.0kW
+10 tokens per loaded weight     194282 276u  783/k$ 0.13J 24.4kW | 182665 220u  737/k$ 0.13J 24.3kW | 159457 276u  643/k$ 0.15J 24.5kW | 147885 276u  596/k$ 0.17J 24.4kW |  65486  88u  264/k$ 0.38J 25.0kW
+Clock 0.8 GHz                   179318 276u  723/k$ 0.12J 21.1kW | 165234 204u  666/k$ 0.13J 21.0kW | 146996 276u  593/k$ 0.14J 21.2kW | 136569 276u  551/k$ 0.16J 21.3kW |  68734  88u  277/k$ 0.34J 23.5kW
+Useful share of rows 35% lower  160878 276u  649/k$ 0.12J 19.9kW | 142943 172u  576/k$ 0.14J 20.1kW | 133811 276u  540/k$ 0.15J 20.4kW | 125082 276u  504/k$ 0.16J 20.3kW |  62157  88u  251/k$ 0.36J 22.1kW
+Burst, 28.5 kW                  194282 276u  783/k$ 0.11J 22.1kW | 182665 220u  737/k$ 0.12J 22.0kW | 159457 276u  643/k$ 0.14J 22.3kW | 147885 276u  596/k$ 0.15J 22.4kW |  75361  88u  304/k$ 0.33J 24.9kW
+code 400 {'non-expert compute': 4.9, 'expert compute': 2.2, 'history compute': 1.2, 'expert reads': 3.4, 'other memory': 1.3, 'chip idle': 4.4, 'links': 1.2, 'boards, host, cooling': 3.1}
+agent code, 100K {'non-expert compute': 2.2, 'expert compute': 1.0, 'history compute': 6.5, 'expert reads': 4.5, 'other memory': 1.8, 'chip idle': 4.4, 'links': 1.2, 'boards, host, cooling': 3.1}
