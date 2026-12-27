@@ -60,6 +60,7 @@ def mix(slug,p,frames):
     J=json.loads(Path(f'projects/{slug}/story.json').read_text());P=J['parts'][str(p)];n=round(frames/30*SR);D=Path(f'projects/{slug}/audio');rng=np.random.default_rng(len(slug)*7+p)
     mus=score(n,P['music'],J.get('key',0),J.get('lead','pluck'),rng);fx=np.zeros((n,2))
     for t,s,g,*pan in P['sfx']:put(fx,sound(s),max(0,t-.01),g,pan[0] if pan else 0)
+    put(fx,sound('random/pop'),frames/30-2.8,.5);put(fx,sound('random/orb'),frames/30-2.7,.22)  # the subscribe button
     for names,a,b,g in P.get('beds',[]):
         names=[names] if isinstance(names,str) else names;whole=a<=0 and b>=frames/30-.05;L=n if whole else int((b-a)*SR);x=np.zeros((L,2));t=0;i=0
         if names[0]=='sea':w=rng.normal(size=L);k=np.fft.rfft(w);f=np.fft.rfftfreq(L,1/SR);w=np.fft.irfft(k/(1+(f/420)**2)*(f>60),L);x=(w/np.abs(w).max()*(.6+.4*np.sin(2*np.pi*np.arange(L)/L*max(1,round(L/SR/5)))))[:,None].repeat(2,1)

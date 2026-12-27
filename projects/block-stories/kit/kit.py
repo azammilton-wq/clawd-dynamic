@@ -172,21 +172,25 @@ def loop(slug,n):
     S=Image.new('RGB',(724,640));S.paste(a,(0,0));S.paste(b,(364,0));S.save(O/'pair.png');print(f'part {n}: first against last picture: {d:.1f}  {(O/"pair.png").resolve()}')
 def final(slug,n,title):
     """the finished reel: every frame at 1080x1920, sound, captions"""
-    import audio,captions
     pl=json.loads((PUB/slug/f'part{n}/plan.json').read_text())['shots'];N=pl[-1]['endFrame'];R=Path(f'out/{slug}/rec{n}');shutil.rmtree(R,ignore_errors=True);V=Path(f'out/{slug}/part{n}_silent.mp4');t0=time.time()
     with lock('final',1):
         t=record(slug,n,0,N-1,R,4);t1=time.time();miss=[f for f in range(N) if not (R/f'frame/{f:05}.json').exists()];assert not miss,f'frames not recorded: {miss[:9]}'
         r=sh([BF,R,f'0-{N-1}',V,'--crf','15']);t2=time.time();print(t);print(r.splitlines()[0]);shutil.rmtree(R)
+    print(f'record {t1-t0:.0f}s, draw {t2-t1:.0f}s');mux(slug,n,title)
+def mux(slug,n,title):
+    """sound, captions and the subscribe button on the drawn pictures (no drawing)"""
+    import audio,captions
+    N=json.loads((PUB/slug/f'part{n}/plan.json').read_text())['shots'][-1]['endFrame'];V=Path(f'out/{slug}/part{n}_silent.mp4')
     A=audio.mix(slug,n,N);C=captions.make(slug,n,title,N);F=Path('out/reels');F.mkdir(parents=True,exist_ok=True);f=F/f'{slug}-part{n}.mp4'
     with lock('final',1):sh(['ffmpeg','-y','-v','error','-i',V,'-i',A,'-vf',f'ass={C},format=yuv420p','-c:v','libx264','-preset','fast','-crf','19','-maxrate','14M','-bufsize','20M','-r','30','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-c:a','aac','-b:a','192k','-t',f'{N/30:.4f}','-movflags','+faststart',f])
-    q=sh(['ffprobe','-v','error','-count_packets','-show_entries','stream=codec_name,width,height,nb_read_packets,duration','-of','csv=p=0',f]).split();print(f'{f.resolve()}  {q}  want {N} frames, {f.stat().st_size/1e6:.1f} MB; record {t1-t0:.0f}s, draw {t2-t1:.0f}s, all {time.time()-t0:.0f}s')
+    q=sh(['ffprobe','-v','error','-count_packets','-show_entries','stream=codec_name,width,height,nb_read_packets,duration','-of','csv=p=0',f]).split();print(f'{f.resolve()}  {q}  want {N} frames, {f.stat().st_size/1e6:.1f} MB')
 if __name__=='__main__':
     sys.path.insert(0,str(Path(__file__).parent));a=sys.argv[1:]
     if a[0]=='preview':preview(a[1],int(a[2]),a[3].split(',') if len(a)>3 and a[3]!='all' else None,int(a[4]) if len(a)>4 else None)
     elif a[0]=='loop':loop(a[1],int(a[2]))
-    elif a[0]=='final':
+    elif a[0] in('final','mux'):
         T=json.loads(Path(f'projects/{a[1]}/story.json').read_text())['title']
-        for n in a[2:]:final(a[1],int(n),T)
+        for n in a[2:]:(final if a[0]=='final' else mux)(a[1],int(n),T)
     elif a[0]=='mix':
         import audio
         for n in a[2:]:audio.mix(a[1],int(n),json.loads((PUB/a[1]/f'part{n}/plan.json').read_text())['shots'][-1]['endFrame'])
@@ -194,4 +198,4 @@ if __name__=='__main__':
         for n in a[2:] or '123':
             v=json.loads(Path(f'projects/{a[1]}/audio/words{n}.json').read_text());print(f'PART {n}: {v["seconds"]}s')
             for l in v['lines']:print(f'  {l["s"]:6.2f}-{l["e"]:6.2f}  '+' '.join(f'{w["w"]}@{w["s"]:.2f}' for w in v['words'] if l['s']-.001<=w['s']<l['e']))
-    else:sys.exit('preview | loop | final | mix | words')
+    else:sys.exit('preview | loop | final | mux | mix | words')

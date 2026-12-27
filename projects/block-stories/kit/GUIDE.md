@@ -26,6 +26,8 @@ shot, choose the sound, and render three finished vertical reels (1080x1920, 30 
     python3 K/kit.py mix <slug> <part>                 the sound alone, to check levels
     python3 K/kit.py final <slug> <part>               the finished reel (about 4 minutes, plus waiting)
 
+    python3 K/kit.py mux <slug> <part>                 sound, captions and outro again on pictures already drawn (seconds)
+
 ## What makes these reels work
 1. **The hook (first 3 s).** Frame 0 must already show the strange thing the first sentence promises, big and readable on a
    phone, with movement in the first half second. Never open on an empty landscape or a slow fade.
@@ -39,6 +41,8 @@ shot, choose the sound, and render three finished vertical reels (1080x1920, 30 
    jump. No fade at the end. If frame 0 shows something mid-movement, end just before that moment.
 5. **Safe area.** Phone buttons cover the right 130 px and bottom 380 px, captions sit at about 68 % of the height, the
    title is at 11 to 15 % for the first 2.6 s. Keep faces and the point of the shot between 18 % and 60 % of the height.
+   **Outro:** in the last 2.8 s a red SUBSCRIBE button pops in at 10 to 16 % of the height, added by the kit together with its sound (parts 1 and 2: subscribe
+   for the next part; part 3: for more stories). Keep that strip free of anything important in the closing shot.
 6. **Continuity** across your three parts: same town, same people, same clothes; part 2 opens where part 1 left off.
 7. Acting: two or three beats per shot on the words. Faces turned to the camera when the emotion matters. People look at
    what matters (`look` in a path key, or facing a point). Extras give life: neighbours, animals, chickens.
