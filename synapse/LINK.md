@@ -1,5 +1,7 @@
 # LINK v1 and the control path
 
+> Later savings and a corrected drafting figure are in `ENERGY.md`, which replaces the results tables here.
+
 Question: is 5 us of delay per layer realistic for AI-1K, and what must the links and control hardware look like?
 Paper design from `mx/chain.py` and `mx/chain_trials.py`. Marks: S sourced, A assumed, C calculated or simulated.
 

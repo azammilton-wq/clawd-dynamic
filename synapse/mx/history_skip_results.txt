@@ -1,0 +1,23 @@
+report.txt, 8192 tokens, last 128 checked, loss 3.1713
+  8-bit history      loss 3.2010, KL 0.00769, same top word 99%
+  4-bit history      loss 6.2764, KL 3.19142, same top word 17%
+  skip, eps 0.003    loss 3.1713, KL 0.00000, same top word 100%, positions kept 44.7% (worst layer 68%), weight dropped 0.02%
+  skip, eps 0.01     loss 3.1712, KL 0.00000, same top word 100%, positions kept 34.5% (worst layer 55%), weight dropped 0.08%
+  skip, eps 0.03     loss 3.1712, KL 0.00001, same top word 100%, positions kept 25.5% (worst layer 44%), weight dropped 0.25%
+  skip, eps 0.1      loss 3.1711, KL 0.00009, same top word 100%, positions kept 16.6% (worst layer 30%), weight dropped 0.76%
+  skip .01 + 8-bit   loss 3.1993, KL 0.00687, same top word 99%, positions kept 34.0% (worst layer 55%), weight dropped 0.08%
+code.txt, 8192 tokens, last 128 checked, loss 1.0659
+  8-bit history      loss 1.0666, KL 0.00281, same top word 97%
+  4-bit history      loss 3.0891, KL 1.99646, same top word 50%
+  skip, eps 0.003    loss 1.0659, KL 0.00000, same top word 100%, positions kept 43.6% (worst layer 72%), weight dropped 0.02%
+  skip, eps 0.01     loss 1.0659, KL 0.00000, same top word 100%, positions kept 33.5% (worst layer 62%), weight dropped 0.08%
+  skip, eps 0.03     loss 1.0658, KL 0.00001, same top word 100%, positions kept 24.4% (worst layer 50%), weight dropped 0.25%
+  skip, eps 0.1      loss 1.0656, KL 0.00005, same top word 100%, positions kept 15.5% (worst layer 36%), weight dropped 0.76%
+  skip .01 + 8-bit   loss 1.0661, KL 0.00262, same top word 96%, positions kept 33.0% (worst layer 61%), weight dropped 0.08%
+report.txt, 16000 tokens, last 128 checked, loss 2.5004
+  8-bit history      loss 2.5138, KL 0.00836, same top word 94%
+  4-bit history      loss 3.6319, KL 1.40861, same top word 48%
+  skip, eps 0.003    loss 2.5003, KL 0.00000, same top word 100%, positions kept 42.2% (worst layer 65%), weight dropped 0.02%
+  skip, eps 0.01     loss 2.5002, KL 0.00000, same top word 100%, positions kept 32.1% (worst layer 53%), weight dropped 0.08%
+  skip, eps 0.03     loss 2.5001, KL 0.00001, same top word 98%, positions kept 23.1% (worst layer 42%), weight dropped 0.24%
+  skip, eps 0.1      loss 2.5003, KL 0.00010, same top word 99%, positions kept 14.6% (worst layer 29%), weight dropped 0.74%

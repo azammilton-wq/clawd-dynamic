@@ -1,0 +1,5 @@
+60 trials, code 400           AI-1K 10/50/90% [302. 396. 459.] | Rubin [294. 386. 529.] | AI-1K ahead 58%
+60 trials, code 800           AI-1K 10/50/90% [243. 315. 372.] | Rubin [ 33. 187. 315.] | AI-1K ahead 92%
+60 trials, agent code 400     AI-1K 10/50/90% [248. 312. 374.] | Rubin [150. 231. 328.] | AI-1K ahead 82%
+60 trials, creative 400       AI-1K 10/50/90% [218. 272. 332.] | Rubin [ 65. 168. 279.] | AI-1K ahead 92%
+60 trials, agent code, 100K   AI-1K 10/50/90% [112. 132. 159.] | Rubin [ 93. 138. 219.] | AI-1K ahead 45%

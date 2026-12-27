@@ -1,6 +1,6 @@
 # Phase 0: SYNAPSE AI-1 requirements
 
-Status: speed and cost goals agreed. On parts cost AI-1K v2 is level with Rubin at 400 tokens/s on code and ahead at 800; see `LINK.md`.
+Status: speed and cost goals agreed. Latest comparison with Rubin and energy per token: `ENERGY.md`.
 
 | Item | Requirement |
 |---|---|

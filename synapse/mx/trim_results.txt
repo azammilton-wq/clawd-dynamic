@@ -1,0 +1,9 @@
+benchmark code 4.73 | checked:kept 8.00:4.73 7.48:4.72 7.22:4.69 6.93:4.65 6.61:4.59 6.31:4.51 6.03:4.42 5.74:4.32 5.19:4.09 4.62:3.80 4.02:3.45 3.04:2.77
+SWE-bench Pro 3.11 | checked:kept 8.00:3.11 6.18:3.08 5.66:3.04 5.17:2.98 4.71:2.90 4.32:2.81 3.99:2.72 3.70:2.62 3.18:2.43 2.73:2.22 2.32:1.99 1.76:1.63
+95K chats 3.23 | checked:kept 8.00:3.23 6.32:3.20 5.81:3.16 5.34:3.10 4.88:3.02 4.49:2.93 4.15:2.84 3.85:2.74 3.32:2.54 2.86:2.32 2.43:2.08 1.83:1.69
+creative 2.61 | checked:kept 8.00:2.61 5.50:2.57 4.93:2.53 4.43:2.47 3.97:2.40 3.60:2.32 3.30:2.24 3.04:2.16 2.60:2.00 2.23:1.83 1.91:1.66 1.49:1.40
+LMSYS measured: average windows 5.24, 3.78, 2.91 of 6 keep 88 to 97% of what a full block keeps
+  block of 6, spreads 1.2 0.8 0.8 ['mean 4.5: 4.9 drafts 100% 4.5 drafts 98% 4.0 drafts 93%', 'mean 3.2: 4.2 drafts 99% 3.3 drafts 94% 2.4 drafts 84%', 'mean 2.5: 3.4 drafts 98% 2.4 drafts 91% 1.6 drafts 80%']
+  block of 6, spreads 0.5 0.5 0.8 ['mean 4.5: 5.0 drafts 100% 4.9 drafts 99% 4.3 drafts 93%', 'mean 3.2: 4.7 drafts 99% 3.7 drafts 92% 2.4 drafts 77%', 'mean 2.5: 4.0 drafts 97% 2.6 drafts 88% 1.4 drafts 72%']
+  block of 6, spreads 1.2 0.8 1.6 ['mean 4.5: 4.6 drafts 98% 4.1 drafts 93% 3.5 drafts 85%', 'mean 3.2: 3.8 drafts 95% 2.9 drafts 87% 2.1 drafts 76%', 'mean 2.5: 3.1 drafts 94% 2.1 drafts 85% 1.4 drafts 74%']
+  block of 6, spreads 2.0 1.0 0.8 ['mean 4.5: 4.6 drafts 100% 4.3 drafts 98% 3.9 drafts 95%', 'mean 3.2: 3.7 drafts 99% 3.1 drafts 95% 2.4 drafts 88%', 'mean 2.5: 3.0 drafts 98% 2.2 drafts 94% 1.6 drafts 85%']
