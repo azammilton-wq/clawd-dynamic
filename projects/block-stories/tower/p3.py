@@ -1,9 +1,9 @@
 from base import *
 p=Part(SLUG,3);w=p.w;T=p.T
-FL=9;TOP=FL*H+1;F0=((1.7,TOP+3.5,-.7),(.4,TOP+.35,-4.9),62);Y0=TOP-1.0
+FL=9;TOP=FL*H+1;F0=((1.6,TOP+2.95,-.6),(.4,TOP-.3,-4.9),62);Y0=TOP-.6
 NB=dict(fogNear=80,fogFar=300,haze=.0006,exposure=1.25)
 # 1 she reaches the top
-s=p.shot('3a',0,2.32,'night').cam((0,*F0),(2.32,(1.4,TOP+2.9,.3),(.42,TOP+.95,-4.7),56)).look(**NB).light((1.6,TOP+2.6,-1.6),2.2,7,'#ffd9a0');tw(s,(0,FL),set='ts')
+s=p.shot('3a',0,2.32,'night').cam((0,*F0),(2.32,(1.4,TOP+2.9,.3),(.42,TOP+.6,-4.7),56)).look(**NB).light((1.2,TOP+2.1,-1.3),4.5,7,'#ffe0b0');tw(s,(0,FL),set='ts')
 s.mob('ruby',(0,(.5,Y0,-3.5),0),(.75,(.5,TOP,-3.5),0),(1.15,(.5,TOP,-2.9),0)).act('ruby','climb',-.4,len=30,every=4,height=1.4,target=[.5,TOP,-3.0]).act('ruby','lookCam',1.2,target=[-1.5,TOP+1.6,2],len=14).act('ruby','lookCam',1.8,target=[2.5,TOP+1.4,2],len=30)
 # 2 what the mayor never wanted
 s=p.shot('3b',2.32,3.55,'night').cam((2.32,(.0,1.3,-6.4),(.9,1.95,-9.8),50),(3.55,(.15,1.2,-6.8),(.9,1.9,-9.8),46)).look(sunDir=[-.4,.6,.6],exposure=1.25).light((.5,1.35,-8.2),2.2,4,'#ffd9a0');boss(s,(2.32,(1.0,0,-10.0),5)).act('mayor','lookCam',2.35,target=[.6,8,-5],len=60,ein=1).act('mayor','headGrab',2.85,len=40)
@@ -48,5 +48,5 @@ s=p.shot('3p',22.62,24.12,'bday').cam((22.62,(4.4,1.1,-21),(.5,5,-3),60),(24.12,
 s=p.shot('3q',24.12,25.58,'bday').cam((24.12,(.2,1.5,-15.0),(.85,2.0,-6),50),(25.58,(.3,1.45,-14.3),(.85,1.95,-6),49));tw(s,(24.12,30),set='tc');s.set(signs=[{'at':[-.2,0,-6.8],'facing':180,'text':'DO NOT\nCLIMB','w':1.7,'h':1.0,'post':1.0,'lean':3}]);boss(s,(24.12,(1.75,0,-7.0),190),id='mayor2').act('mayor2','armsCrossed',24.15,len=60,ein=1).act('mayor2','headShake',24.55,len=26,amt=28)
 # 8 so Ruby climbs it
 s=p.shot('3r',25.58,26.52,'bnight').cam((25.58,(3.6,1.2,-9.6),(.6,2.6,-3.6),54),(26.52,(3.4,1.6,-9.0),(.5,4.6,-3.6),54)).look(sunDir=[-.5,.5,-.6],exposure=1.3).light((2.2,3.4,-6.4),2.4,6,'#ffd9a0');tw(s,(25.58,30),set='tc');climb(s,'ruby',(25.58,.7),(26.52,3.6));s.act('ruby','lookCam',25.75,target=[3.6,1.6,-9.6],len=10)
-s=p.shot('3s',26.52,T,'night').cam((26.52,(1.9,TOP+3.9,-.3),(.4,TOP+.1,-4.9),62),(T,*F0)).look(**NB).light((1.6,TOP+2.6,-1.6),2.2,7,'#ffd9a0');tw(s,(26.52,FL),set='ts');N=s.end
+s=p.shot('3s',26.52,T,'night').cam((26.52,(1.8,TOP+3.35,-.3),(.4,TOP-.4,-4.9),62),(T,*F0)).look(**NB).light((1.2,TOP+2.1,-1.3),4.5,7,'#ffe0b0');tw(s,(26.52,FL),set='ts');N=s.end
 s.mob('ruby',(26.52,(.5,Y0-1.25,-3.5),0),(T,(.5,Y0,-3.5),0));s.d['acts']['ruby']=[{'f':N-36,'kind':'climb','len':80,'every':4,'height':1.4*80/30,'target':[.5,TOP,-3.0]}]

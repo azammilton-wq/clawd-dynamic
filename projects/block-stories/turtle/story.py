@@ -476,7 +476,7 @@ def part1():
     s=near(p.shot('1j',j,l,'deck').cam((j,(1.9,1.9,-22.6),(.3,1.1,-17),42),(l,(1.5,1.75,-21.8),(.3,1.2,-17),38)).water((j,SEA)))
     pim(s,(j,(.5,-2.2,-17.6),180),(j+.7,(.5,-.35,-17.6),180),(w('really'),(.5,-.35,-17.6),180),(l,(.5,.35,-17.7),180)).act('pim','lookUp',j+.1,len=6);stay(s,'mayor',(-3.4,0,-15.2),(-1,0,-20))
     m=w('and',5)-.05;le=w('lean')
-    s=far(p.shot('1k',l,m,'sea').cam((l,(-1.4,3.2,-28.4),(1.2,2.4,0),60),(m,(-.6,3,-27.6),(1.3,2.6,0),58)).water((l,SEA)));R=[(l,0),(w('start')-.2,1),(le+.25,13),(m,11)]
+    s=far(p.shot('1k',l,m,'sea').cam((l,(-1.4,3.4,-29.6),(1.0,2.6,0),62),(m,(-1,3.2,-29),(.8,2.8,0),62)).water((l,SEA)));R=[(l,0),(w('houses'),2),(le+.05,17),(m,20)]
     Q=pose(SLEEP,roll=R);turtle(s,Q)
     for id,x,z,fc in(('shep',-1.6,-20.8,200),('baker',2.6,-20.4,160),('hen',1,-23,120)):s.mob(id,*[(t,on(Q,t,'T',(x-1.6*max(0,t-le+.2),0,z)),fc,dict(tilt=[0,val(R,t)])) for t in np.arange(l,m+.05,.1)]).act(id,'panicJump',le,len=20)
     n=w("they're")-.1
@@ -594,13 +594,13 @@ def T3(z=84,**kw):return pose(AWAKE,**{**dict(neck=28,head=-28,lid=.12,at=(0,0,z
 def carry(s,set_,ks,scale,dy,**kw):return s.mover(set_,[(t,(x,y+dy,z),f) for t,(x,y,z),f in ks],scale=[(s.t0,scale),(s.t1,scale)],ease='linear',**kw)
 def lookout(p,end=False):return pose(AWAKE,at=(0,0,86),neck=50,head=-46,lid=.1)
 def outlook():
-    x,y,z=ongoing(lookout(None),0,-2,-13);return (x,y,z),((x+1.5,y+3.1,z+6.8),(x+.5,y-6.2,z-27),52)      # part 3 starts and ends over Pim's shoulder
+    x,y,z=ongoing(lookout(None),0,0,-21);return (x,y,z),((x+.8,y+2.5,z+4.6),(x-.1,y-2.5,z-24),54)      # part 3 starts and ends over Pim's shoulder
 def part3():
-    ME,C3=outlook();px=(-2,-13)
+    ME,C3=outlook();px=(0,-21)
     p=Part(SLUG,3);w=p.w;NL=dict(horizon='#1a2850',glowI=.25)
     A=lookout(p)
     a=w('one')-.12
-    s=far(p.shot('3a',0,a,'strand-n').cam((0,*C3),(a,(C3[0][0]-.2,C3[0][1]-.2,C3[0][2]-1.2),C3[1],50)).water((0,SEA)),**NL,sunDir=[.3,.5,.8]);turtle(s,A,'isle2')
+    s=far(p.shot('3a',0,a,'strand-n').cam((0,*C3),(a,(C3[0][0],C3[0][1]-.2,C3[0][2]-1.2),C3[1],50)).water((0,SEA)),**NL,sunDir=[.3,.5,.8]);turtle(s,A,'isle2')
     pim(s,(0,ongoing(A,0,*px),180)).act('pim','point',w('hundred'),target=[0,3,0],len=30);ablaze(s,'strand-n');crowd(s,100,(-14,-14),(14,-4.4),face=(0,8,40));s.light((ME[0]+1.5,ME[1]+2.5,ME[2]+3.5),4,8,'#9db8ff')
     b=w('but')-.12
     s=far(p.shot('3b',a,b,'strand-n').cam((a,(-3.4,4.2,-17),(.2,5.4,24),54),(b,(-2.8,3.7,-15),(.2,6.4,24),52)).water((a,SEA)),**NL,sunDir=[-.4,.45,-.8],sunI=3)
@@ -671,7 +671,7 @@ def part3():
     pim(s,(r_,(.5,0,-20.8),(3,0,-25)),(hu-.35,(.5,0,-20.8),(3,0,-25)),(hu-.05,(.6,0,-21.4),(3,0,-25)),(u,(.6,0,-21.4),(3,0,-25))).act('pim','sit',r_-1,len=int((hu-.4-r_+1)*30)).act('pim','headDrop',w('ground')+.1,len=12).act('pim','lookUp',hu+.1,len=14)
     s.mob('hen',(r_,(2,0,-20.2),200),(w('starts'),(2,0,-20.2),200),(w('starts')+.25,(2.3,0,-20.5),100,dict(arc=.4)),(hu,(2.3,0,-20.5),100),(hu+.25,(2.1,0,-20.2),200,dict(arc=.4)));stay(s,'kid2',(-1.4,0,-20.6),(2,0,-26),scale=.6)
     A=lookout(p,True);z1=u+.6
-    X,Y,Z=ME;s=far(p.shot('3s',u,p.T,'strand-n').cam((u,(X+1.6,Y+1.9,Z-5),(X,Y+.8,Z+2),50),(u+.5,(X+4.6,Y+1.7,Z-1),(X,Y+.7,Z+.6),50),(u+.8,(X+2.8,Y+2.7,Z+5.2),(X+.5,Y-1,Z-9),52),(p.T-.25,*C3),(p.T,*C3)).water((u,SEA)),**NL,sunDir=[.3,.5,.8]);turtle(s,A,'isle2')
-    pim(s,*[(k[0],k[1],180) for k in walk_head(s,'pim',A,u,z1,(-5,-13),-2)],(z1+.03,ongoing(A,0,*px),180));ablaze(s,'strand-n');crowd(s,100,(-14,-14),(14,-4.4),face=(0,8,40));s.light((ME[0]+1.5,ME[1]+2.5,ME[2]+3.5),4,8,'#9db8ff');s.light((ME[0]+1.5,ME[1]+2,ME[2]-3),3,7,'#ffb070');return p
+    X,Y,Z=ME;s=far(p.shot('3s',u,p.T,'strand-n').cam((u,(X+1.8,Y+1.6,Z-4.2),(X,Y+1.2,Z+2),54),(u+.5,(X+4.4,Y+1.8,Z-.4),(X,Y+.8,Z+.2),52),(u+.8,(X+2.8,Y+2.4,Z+3.4),(X+.5,Y-.6,Z-9),54),(p.T-.25,*C3),(p.T,*C3)).water((u,SEA)),**NL,sunDir=[.3,.5,.8]);turtle(s,A,'isle2')
+    pim(s,*[(k[0],k[1],180) for k in walk_head(s,'pim',A,u,z1,(-17.6,-20.5),0)],(z1+.03,ongoing(A,0,*px),180));ablaze(s,'strand-n');crowd(s,100,(-14,-14),(14,-4.4),face=(0,8,40));s.light((ME[0]+1.5,ME[1]+2.5,ME[2]+3.5),4,8,'#9db8ff');s.light((ME[0]+1.5,ME[1]+2,ME[2]-3),3,7,'#ffb070');return p
 P=[part1(),part2(),part3()]
 run(SLUG,W,P,CAST)

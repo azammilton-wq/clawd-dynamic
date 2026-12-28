@@ -130,7 +130,7 @@ def bed():
     for x in(-4,0,4):w.fill((x,0,3),(x,4,3),'dark_oak_log')
     w.fill((-4,4,-1),(4,4,3),'spruce_planks');w.fill((-4,0,-4),(-4,4,-4),'dark_oak_log').fill((4,0,-4),(4,4,-4),'dark_oak_log')
     w.fill((-3,1,3),(-1,3,3),'glass').fill((1,1,3),(3,3,3),'glass')
-    w.fill((-1,0,-1),(-1,0,1),'red_wool').fill((0,0,-1),(0,0,1),'red_wool').fill((-1,0,2),(0,0,2),'white_wool').fill((-1,1,3),(0,1,3),'spruce_planks')
+    w.fill((-1,0,-1),(0,0,2),'dark_oak_planks').fill((-1,1,-1),(0,1,0),'red_carpet').fill((-1,1,1),(0,1,2),'white_carpet').fill((-1,1,3),(0,1,3),'spruce_planks')
     w.block((2,0,2),'barrel[facing=up,open=false]').block((2,1,2),'lantern').block((-3,0,2),'bookshelf').block((-3,1,2),'potted_poppy').block((3,0,0),'crafting_table')
     w.fill((-2,0,-3),(1,0,-3),'yellow_carpet');return cast(w)
 def hills(w,x0,x1,z0,z1,hf,top='grass_block',step=2):
