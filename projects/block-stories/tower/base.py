@@ -27,17 +27,18 @@ def make_skins():
     for n,coat,sash in(('mayor','#4b2a6e','#d8342c'),('mayor2','#1f6b4a','#f2c14b')):
         S(n,'#5c5c62','#eebc98',coat,'#e8b93a','#2a2632','#17151c','#3a2a1a',seed=6)
         px(n,[((9,13,6,1),'#4a4a50'),((8,14,1,1),'#4a4a50'),((15,14,1,1),'#4a4a50'),((11,14,2,1),'#8f4636'),((9,11,2,1),'#4a4a50'),((13,11,2,1),'#4a4a50')]+[((20+i,20+i,2 if i<7 else 1,2),sash) for i in range(8)]+[((23,29,2,2),'#ffd75a')])
+        I=Image.open(D+n+'.png');I.paste((0,0,0,0),(32,0,64,16));I.save(D+n+'.png')
 # ---------------------------------------------------------------- tower
 FLOORS=[('stone_bricks','stripped_oak_log','cobblestone_stairs','mossy_stone_bricks'),('white_terracotta','dark_oak_log','dark_oak_stairs','white_terracotta'),('bricks','stone_bricks','brick_stairs','bricks'),('oak_planks','oak_log','oak_stairs','oak_planks'),
  ('light_blue_terracotta','birch_log','birch_stairs','light_blue_terracotta'),('cobblestone','spruce_log','spruce_stairs','mossy_cobblestone'),('yellow_terracotta','stripped_spruce_log','spruce_stairs','yellow_terracotta'),('cherry_planks','cherry_log','cherry_stairs','cherry_planks'),
  ('deepslate_bricks','polished_deepslate','deepslate_brick_stairs','cracked_deepslate_bricks'),('sandstone','stripped_birch_log','sandstone_stairs','cut_sandstone'),('green_terracotta','stripped_oak_log','oak_stairs','green_terracotta'),('birch_planks','stripped_dark_oak_log','dark_oak_stairs','birch_planks')]
 FLOORS_B=[('red_sandstone','stripped_acacia_log','red_sandstone_stairs','red_sandstone'),('white_terracotta','acacia_log','acacia_stairs','white_terracotta'),('orange_terracotta','stripped_acacia_log','acacia_stairs','orange_terracotta'),('smooth_sandstone','stripped_jungle_log','jungle_stairs','cut_sandstone'),('cyan_terracotta','stripped_birch_log','birch_stairs','cyan_terracotta'),('warped_planks','stripped_warped_stem','warped_stairs','warped_planks'),('mangrove_planks','mangrove_log','mangrove_stairs','mangrove_planks')]
 H=4
-def tower(id,n,styles=FLOORS,seed=7,top=0):
+def tower(id,n,styles=FLOORS,seed=7,top=0,flag=True):
     """origin = top of the walls; floor k (0 = highest) fills y -4(k+1)..-4k-1. Front face z=-3, ladder at x=0,z=-4 all the way."""
     w=World(id,'day');r=random.Random(seed);last=None;dx=0
     for k in range(n):
-        y=-H*(k+1);L=styles[k%len(styles)] if k<len(styles) else r.choice([s for s in styles if s is not last]);last=L;wall,log,led,alt=L
+        y=-H*(k+1);L=styles[k%len(styles)] if k<len(styles) else r.choice([s for s in styles if s is not last and 'deepslate' not in s[0] and s[0]!='cobblestone']);last=L;wall,log,led,alt=L
         rr=random.Random(seed*100+k);a,b=-3+dx,3+dx
         w.walls((a,y,-3),(b,y+3,3),wall)
         for _ in range(7):
@@ -67,16 +68,16 @@ def tower(id,n,styles=FLOORS,seed=7,top=0):
                 if (x,z)==(0,-4):continue
                 w.block((x,1,z),'stone_brick_slab' if i%2 else 'stone_bricks')
         for x,z in((-4,-4),(4,-4),(-4,4),(4,4)):w.block((x,2,z),'lantern')
-        w.fill((3,1,3),(3,7,3),'stripped_spruce_log');w.fill((0,5,3),(2,6,3),'red_wool').block((-1,6,3),'red_wool')
+        if flag:w.fill((3,1,3),(3,7,3),'stripped_spruce_log');w.fill((0,5,3),(2,6,3),'blue_wool').block((-1,6,3),'blue_wool')
     return w
 def hat():
-    w=World('hat');w.fill((-6,0,-6),(5,0,5),'black_concrete').fill((-4,1,-4),(3,2,3),'red_concrete').fill((-4,3,-4),(3,8,3),'black_concrete');return w
-def cloud():
-    w=World('cloud','day',seed=5)
+    w=World('hat');w.fill((-6,0,-6),(5,0,5),'black_wool').fill((-4,1,-4),(3,2,3),'red_concrete').fill((-4,3,-4),(3,8,3),'black_wool');return w
+def cloud(id='cloud',dens=.5):
+    w=World(id,'day',seed=5)
     for gx in range(-9,10):
         for gz in range(-9,10):
             if abs(gx)<=1 and abs(gz)<=1:continue
-            if w.r.random()<.50:
+            if w.r.random()<dens:
                 x,z=gx*6,gz*6;w.fill((x-3,0,z-3),(x+2,w.r.choice([1,1,2]),z+2),'snow_block')
     return w
 # ---------------------------------------------------------------- worlds
@@ -98,12 +99,12 @@ def flat(w,x,y,z0,z1):
         pass
 def town(id,preset,back=True,alt=False):
     """tower stands at the origin. Fronts of the houses face -z."""
-    w=World(id,preset,45,150,seed=3);R=w.r;w.fill((-50,-2,-62),(50,-1,46),'grass_block')
+    w=World(id,preset,45,150,seed=3);R=w.r;w.fill((-50,-2,-104),(50,-1,46),'grass_block')
     for x in range(-13,14):
         for z in range(-17,14):
             d=math.hypot(x,(z+2)*.9)
             if d<13+R.random()*1.2:w.block((x,-1,z),R.choice(['sandstone','smooth_sandstone','cut_sandstone','sandstone'] if alt else ['stone_bricks','stone_bricks','andesite','cobblestone','polished_andesite','mossy_stone_bricks']))
-    for z in range(-60,-14):
+    for z in range(-102,-14):
         for x in(-1,0,1):w.block((x,-1,z),'dirt_path')
     for x in range(-40,41):
         for z in(15,14,-22,-23,-42):w.block((x,-1,z),'dirt_path')
@@ -114,11 +115,11 @@ def town(id,preset,back=True,alt=False):
             if d==5 and abs(x)>1 and R.random()<.55:w.block((x,0,z),R.choice(['cobblestone_slab','cobblestone','stone_brick_slab','cobblestone_slab']))
     P=[('white_terracotta','dark_oak_log','dark_oak'),('birch_planks','stripped_oak_log','spruce'),('white_terracotta','spruce_log','brick'),('yellow_terracotta','dark_oak_log','dark_oak'),('light_blue_terracotta','stripped_spruce_log','spruce'),('oak_planks','oak_log','brick'),('cherry_planks','cherry_log','dark_oak')]
     if alt:P=[('red_sandstone','stripped_acacia_log','acacia'),('white_terracotta','acacia_log','acacia'),('orange_terracotta','stripped_acacia_log','mangrove'),('smooth_sandstone','stripped_jungle_log','warped'),('cut_sandstone','acacia_log','mangrove')]
-    spots=[(-31,17),(-21,17),(-11,18),(0,19),(11,18),(21,17),(31,17),(-20,4),(20,4),(-21,-8),(21,-9),(-30,-4),(31,-3)]+[(-32,-34),(-21,-33),(-10,-34),(10,-34),(21,-33),(32,-34),(-28,-52),(-14,-53),(14,-53),(28,-52),(-33,30),(-20,31),(-7,31),(7,31),(20,31),(33,30)]
-    for i,(x,z) in enumerate(spots):a=P[i%len(P)];w.house(x,z,wall=a[0],log=a[1],roof=a[2])
+    spots=[(-31,17),(-21,17),(-11,18),(0,19),(11,18),(21,17),(31,17),(-20,4),(20,4),(-21,-8),(21,-9),(-30,-4),(31,-3)]+[(-32,-34),(-21,-33),(-10,-34),(10,-34),(21,-33),(32,-34),(-28,-52),(-14,-53),(14,-53),(28,-52),(-38,-70),(-26,-69),(-13,-71),(12,-70),(25,-71),(37,-69),(-32,-87),(-19,-88),(-7,-87),(7,-88),(19,-86),(32,-87),(-33,30),(-20,31),(-7,31),(7,31),(20,31),(33,30)]
+    for i,(x,z) in enumerate(spots):a=P[i%len(P)];w.house(x,z,wall=a[0],log=a[1],roof=a[2]);z<-25 and w.fill((x-1,1,z+5),(x+1,2,z+5),'glowstone')
     if not alt:stall(w,-10,-5,'red_wool','white_wool',['hay_block','hay_block','hay_block']);stall(w,10,-5,'light_blue_wool','white_wool',['blue_ice','barrel[facing=up,open=true]','blue_ice'])
-    for x,z in((-7,-14),(7,-14),(-13,0),(13,0),(-4,-25),(4,-25),(-5,-40),(5,-40),(-16,-24),(16,-24),(-16,14),(16,14)):w.lamp(x,z)
-    for x,z in((-15,-14),(16,-15),(-27,-14),(27,-16),(-40,-20),(40,-22),(-40,10),(41,8),(-15,-44),(16,-45),(-40,-42),(40,-42),(-14,26),(14,26)):w.tree(x,z,h=R.choice([4,5]),**(dict(log='acacia_log',leaves='acacia_leaves') if alt else R.choice([{},dict(log='birch_log',leaves='birch_leaves'),dict(log='cherry_log',leaves='cherry_leaves')])))
+    for x,z in((-11,-13),(11,-13),(-13,0),(13,0),(-9,-27),(9,-27),(-5,-40),(5,-40),(-16,-24),(16,-24),(-16,14),(16,14),(-3,-62),(3,-66),(-3,-80),(3,-84),(-20,-63),(18,-63),(-26,-80),(26,-79),(-5,-50),(6,-52)):w.lamp(x,z)
+    for x,z in((-15,-14),(16,-15),(-27,-14),(27,-16),(-40,-20),(40,-22),(-40,10),(41,8),(-15,-44),(16,-45),(-40,-42),(40,-42),(-14,26),(14,26),(-44,-60),(43,-58),(-46,-80),(46,-82),(-6,-97),(8,-98)):w.tree(x,z,h=R.choice([4,5]),**(dict(log='acacia_log',leaves='acacia_leaves') if alt else R.choice([{},dict(log='birch_log',leaves='birch_leaves'),dict(log='cherry_log',leaves='cherry_leaves')])))
     for _ in range(420):
         x,z=R.randint(-49,49),R.randint(-60,45)
         if math.hypot(x,z+2)>16 and abs(x)>2 and z not in(15,14,-22,-23,-42) and not any(abs(x-a)<5 and -2<z-b<9 for a,b in spots):w.block((x,0,z),R.choice(['short_grass']*5+['poppy','oxeye_daisy','cornflower','dandelion']))
@@ -169,7 +170,7 @@ def edge(id='edge',preset='day'):
         if abs(x)>2:w.block((x,0,z),R.choice(['short_grass','short_grass','short_grass','poppy','oxeye_daisy','cornflower']))
     w.backdrop={'mountains':26,'trees':.4};return cast(w)
 def worlds():
-    return [town('day','day'),town('night','night'),town('dusk','sunset'),bed(),vista(),edge(),town('bday','day',alt=True),town('bnight','night',alt=True),tower('tb',44),tower('ts',20),tower('tc',40,FLOORS_B,seed=12),hat(),cloud()]
+    return [town('day','day'),town('night','night'),town('dusk','sunset'),bed(),vista(),edge(),town('bday','day',alt=True),town('bnight','night',alt=True),tower('tb',44),tower('ts',20),tower('tv',12,flag=False),tower('tc',40,FLOORS_B,seed=12),hat(),cloud(),cloud('wisp',.10)]
 # ---------------------------------------------------------------- staging helpers
 SFX={1:[],2:[],3:[]}
 def fx(p,t,n,g=.4,pan=0):SFX[p.n].append([round(t,2),n,g,pan])
@@ -181,17 +182,23 @@ def tw(s,*ks,set='tb',x=0,z=0,ease='linear',snd=True,dust=True,amp=.09):
         if k[0]=='grow':
             _,t,a,b,d=k;over=.14 if b-a<4 else .25;K+=[(t,a),(t+d*.7,b+over*(1 if b>a else -1)),(t+d,b-.05*(1 if b>a else -1)),(t+d+.12,b)]
             if snd:
-                g=.55
+                g=.42
                 fx(s.part,t,'random/explode1',g*.8);fx(s.part,t+.02,'block/piston/out' if 0 else 'tile/piston/out',.5);fx(s.part,t+d*.7,'dig/stone1',.6);fx(s.part,t+d,'random/anvil_land',.16)
             s.shake(t,amp,max(8,round(d*30+8)))
             if dust:
                 L=s.d.setdefault('bursts',[])
                 for q in range(max(1,round(d/.25))):
-                    for px,pz in((-3.5,-4.2),(-1.5,-4.4),(1.5,-4.4),(3.5,-4.2),(-4.3,0),(4.3,0)):L.append({'f':s.f(t+q*.25),'at':[x+px,.2,z+pz],'colors':DUST,'n':10,'speed':1,'size':.24})
+                    for px,pz in((-3.5,-4.2),(-1.5,-4.4),(1.5,-4.4),(3.5,-4.2),(-4.3,0),(4.3,0)):L.append({'f':s.f(t+q*.25),'at':[x+px,.2,z+pz],'colors':DUST,'n':16,'speed':1.5,'size':.34})
+                s.d.setdefault('dusts',[]).append({'min':[x-5,.05,z-5.6],'max':[x+5,7.5,z-4.1],'f0':s.f(t),'f1':s.f(t+d+.5),'rate':7,'size':.13,'color':'#b9ae9b','seed':len(L)})
         else:K.append(k)
     s.mover(set,[(t,(x,f*H,z)) for t,f in K],ease=ease);return s
-HATY=1.79
+HATY=1.9
 def boss(s,*ks,id='mayor',hat=True,**kw):
     s.mob(id,*ks,**kw)
-    if hat:s.mover('hat',[(k[0],(k[1][0],k[1][1]+HATY,k[1][2]),0) for k in ks],ease=kw.get('ease','linear'));s.n['movers'][-1]['scale']=[[0,.066]]
+    if hat:s.mover('hat',[(k[0],(k[1][0],k[1][1]+HATY,k[1][2]),0) for k in ks],ease=kw.get('ease','linear'));s.n['movers'][-1]['scale']=[[0,.061]]
     return s
+
+def climb(s,id,k0,k1,x=.5,z=-3.45,phase=None,face=0,every=4,**e):
+    """hand over hand up the ladder from (t,feet y) to (t,feet y)"""
+    (t0,y0),(t1,y1)=k0,k1;s.mob(id,(t0,(x,y0,z),face,e),(t1,(x,y1,z),face,e))
+    f0=s.f(t0)-2*every if phase is None else phase;s.d['acts'].setdefault(id,[]).append({'f':f0,'kind':'climb','len':s.f(t1)-f0+20,'every':every,'height':(y1-y0)*(s.f(t1)-f0+20)/max(1,s.f(t1)-s.f(t0)),'target':[x,y1,-3.08]});return s

@@ -3,7 +3,7 @@ import sys;sys.path.insert(0,'/home/user/clawd-dynamic/projects/block-stories/ki
 from kit import *
 import kit
 CAST=['ruby','tot','zed','dad','biter','pim','g1','g2','g3','g4','g5','g6','v1','v2','v3','hen']
-HOLD=[('zed','poppy',1.5),('ruby','poppy',1.35),('g1','poppy',1.35),('dad','poppy',1.35),('tot','poppy',1.5),('ruby','golden_apple',1.25),('zed','golden_apple',1.25),('g1','iron_sword',1),('g2','iron_sword',1),('g4','iron_sword',1),('ruby','lantern',1)]
+HOLD=[('zed','poppy',1.5),('ruby','poppy',1.35),('g1','poppy',1.35),('dad','poppy',1.35),('tot','poppy',1.5),('ruby','golden_apple',.85),('zed','golden_apple',.85),('g1','iron_sword',1),('g2','iron_sword',1),('g4','iron_sword',1),('ruby','iron_sword',1)]
 class W2(World):
     """World whose actors can hold things (props with heldBy); ids are <who>-<item>"""
     def stage(s,slug):
@@ -54,11 +54,11 @@ def home(id,preset,snow=False):
     w.house(0,4,wall='white_terracotta',log='dark_oak_log',roof='dark_oak',wood='spruce')
     w.block((-1,2,3),'air').block((0,3,3),'lantern[hanging=true]')                  # one warm lamp over the door
     w.fill((-1,-1,2),(1,-1,3),'spruce_planks')
-    w.fill((-1,1,4),(-1,2,4),'white_terracotta').fill((-2,1,4),(-2,2,4),'glass')
+    w.fill((-2,1,4),(-1,2,4),'glass')
     # indoors
     w.fill((-1,0,6),(1,0,8),'red_carpet').block((-2,0,9),'bookshelf').block((-2,1,9),'bookshelf').block((-2,2,9),'potted_poppy').block((2,0,9),'white_bed[facing=south,part=head]').block((2,0,8),'white_bed[facing=south,part=foot]').block((-2,0,7),'crafting_table')
     w.block((2,0,3),'flower_pot').block((3,0,2),'barrel[facing=up,open=false]')
-    ok=lambda x,z:not(-7<x<8 and -9<z<14) and not(-3<x<4 and z<=-8)
+    ok=lambda x,z:not(-8<x<9 and -14<z<14) and not(-3<x<4 and z<=-8)
     C=[(x,z) for x in range(-30,31,5) for z in(-32,-27,-22,-17,-12)]+[(x,z) for x in range(-30,31,6) for z in(16,21)]+[(x,z) for x in(-29,-24,-19,-13,13,19,24,29) for z in(-6,0,6,11)]
     if preset=='day':
         ok2=lambda x,z:ok(x,z) and not(x<-7 and -8<z<18);wood(w,C,3,ok2,snow)
@@ -74,14 +74,14 @@ def woods(id):
     for a,b in G:w.fill((a,-3,-10),(b,-2,24),'dirt').fill((a,-1,-10),(b,-1,24),'grass_block').fill((a,-1,-1),(b,-1,0),'dirt_path')
     w.fill((12,-14,-10),(12,-2,24),'stone').fill((26,-14,-10),(26,-2,24),'stone').fill((11,-14,-10),(27,-14,24),'stone')
     w.fill((13,-1,-1),(25,-1,0),'spruce_planks')
-    for x in range(13,26,2):
-        for z in(-2,1):w.block((x,-1,z),'spruce_planks').block((x,0,z),'spruce_fence')
+    for x in(14,18,22,25):
+        for z in(-2,1):w.block((x,-1,z),'spruce_planks').block((x,0,z),'stripped_spruce_log')
     for x in range(13,26):
         for z in(-2,1):
             if x not in(17,18,22):w.block((x,1,z),'spruce_slab[type=bottom]')
     for z in(-2,1):
         for x in(12,26):w.fill((x,0,z),(x,1,z),'spruce_log')
-    w.fill((0,0,2),(0,3,2),'dark_oak_fence').block((0,3,1),'dark_oak_fence').block((0,2,1),'lantern[hanging=true]')
+    w.fill((0,0,2),(0,3,2),'stripped_spruce_log').block((0,3,1),'spruce_planks').block((0,2,1),'lantern[hanging=true]')
     ok=lambda x,z:not(-3<z<4) and not(8<x<30) and not(-5<x<6 and z<9)
     wood(w,[(x,z) for x in range(-24,48,5) for z in(6,10,15,20)],8,ok,h=(9,14))
     for x in(-22,-16,34,40):spruce(w,x,-6,11)
@@ -121,14 +121,14 @@ def stone(id,preset,whole=False,snow=False):
         for c in((-5,0,2),(5,0,1),(5,0,6),(-5,0,-1)):w.block(c,'mossy_cobblestone')
         for c in((-1,-1,2),(0,-1,5),(-2,-1,5),(2,-1,3),(1,-1,7)):w.block(c,'moss_block')
         for c in((-2,0,-2),(3,0,-2),(4,0,-3),(-4,0,-2),(2,0,-1),(-3,0,-3),(-5,0,-4)):w.block(c,'poppy')
-    w.block((-3,0,4),'oak_stairs[facing=west,half=bottom,shape=straight]').block((-1,0,4),'oak_stairs[facing=east,half=bottom,shape=straight]').block((-2,0,4),'spruce_fence').block((-2,1,4),'spruce_pressure_plate[powered=false]')
+    w.block((-3,0,4),'oak_stairs[facing=west,half=bottom,shape=straight]').block((-1,0,4),'oak_stairs[facing=east,half=bottom,shape=straight]').block((-2,0,4),'barrel[facing=up,open=false]').block((-2,1,4),'potted_poppy')
     ok=lambda x,z:not(-8<x<9 and -13<z<13) and not(abs(x)<3 and z<0)
     C=[(x,z) for x in range(-26,27,5) for z in range(-28,25,5)];wood(w,C,6,ok,snow,h=(9,14))
     if not snow:plants(w,120,(-13,-20,13,-1),lambda x,z:abs(x)>1,4,['fern','short_grass','short_grass','short_grass','poppy'])
     w.backdrop={'mountains':22,'trees':.8};return cast(w)
 def crib():
     """Ruby's tiny bed: half size blocks, drawn small as a mover"""
-    w=W2('crib','day');w.fill((0,0,0),(1,0,2),'oak_planks').fill((0,1,0),(1,1,0),'white_wool').fill((0,1,1),(1,1,2),'red_wool')
+    w=World('crib','day');w.fill((0,0,0),(1,0,2),'oak_planks').fill((0,1,0),(1,1,0),'white_wool').fill((0,1,1),(1,1,2),'red_wool')
     for x in(-1,2):
-        for z in(-1,3):w.fill((x,0,z),(x,2 if z==3 else 3,z),'oak_log')
-    w.fill((-1,1,0),(-1,1,2),'oak_planks').fill((2,1,0),(2,1,2),'oak_planks').fill((0,1,-1),(1,2,-1),'oak_planks').fill((0,1,3),(1,1,3),'oak_planks');return w
+        for z in(-1,3):w.fill((x,0,z),(x,2 if z==3 else 1,z),'stripped_oak_log')
+    w.fill((-1,1,0),(-1,1,2),'oak_planks').fill((2,1,0),(2,1,2),'oak_planks').fill((0,1,-1),(1,1,-1),'oak_planks').fill((0,1,3),(1,1,3),'oak_planks');return w

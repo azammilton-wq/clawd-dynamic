@@ -32,7 +32,7 @@ def base(id,preset,ground='grass_block',plants=('short_grass','short_grass','sho
     # the forest: a black wall
     for x in range(-26,27):
         for z in range(12,19):
-            if z==12 and x%4 not in(1,) or z in(13,15,17):continue
+            if z==12 and x%4 not in(3,) or z in(13,15,17):continue
             if (x*5+z*3)%7 in(0,3) or z==12:w.fill((x,0,z),(x,6,z),'dark_oak_log')
     w.fill((-26,0,19),(26,9,19),'black_concrete').fill((-26,-1,12),(26,-1,29),'podzol' if not snow else ground)
     for x in range(-26,27,2):
@@ -62,14 +62,16 @@ mark=World('mark');mark.fill((-4,0,-2),(3,3,1),'red_wool')
 pelt=World('pelt')                 # a sheepskin: hood over the head, cape down the back, the red mark between the shoulders
 pelt.fill((-4,6,-5),(3,6,3),'white_wool').fill((-4,1,-4),(-4,6,2),'white_wool').fill((3,1,-4),(3,6,2),'white_wool').fill((-4,-5,-5),(3,6,-5),'white_wool').fill((-5,-5,-5),(-5,1,-3),'white_wool').fill((4,-5,-5),(4,1,-3),'white_wool')
 pelt.fill((-6,4,-2),(-5,5,-1),'white_wool').fill((4,4,-2),(5,5,-1),'white_wool').fill((-2,-3,-6),(1,0,-6),'red_wool')
+cape=World('cape');cape.fill((-4,-5,-5),(3,0,-5),'white_wool').fill((-5,-5,-5),(-5,0,-2),'white_wool').fill((4,-5,-5),(4,0,-2),'white_wool').fill((-5,1,-5),(4,1,-2),'white_wool').fill((-2,-3,-6),(1,0,-6),'red_wool')
 def pair(id,b):w=World(id);return w.fill((-4,0,0),(-3,1,0),b).fill((2,0,0),(3,1,0),b)
-eyes=pair('eyes','ochre_froglight');ea=pair('ea','sea_lantern');eb=pair('eb','verdant_froglight');ec=pair('ec','pearlescent_froglight')
-beast=World('beast');beast.fill((-5,0,1),(4,15,9),'black_concrete').fill((-3,16,2),(2,18,7),'black_concrete').fill((-6,10,3),(5,14,8),'black_concrete').fill((-4,12,0),(-3,13,0),'ochre_froglight').fill((2,12,0),(3,13,0),'ochre_froglight').fill((-4,17,2),(-3,20,3),'black_concrete').fill((2,17,2),(3,20,3),'black_concrete')
+eyes=pair('eyes','ochre_froglight')
+spark=World('spark');spark.block((-3,0,-1),'ochre_froglight').block((2,0,-1),'ochre_froglight')
+beast=World('beast');beast.fill((-5,0,1),(4,15,9),'gray_concrete').fill((-3,16,2),(2,18,7),'gray_concrete').fill((-6,10,3),(5,14,8),'gray_concrete').fill((-4,12,0),(-3,13,0),'ochre_froglight').fill((2,12,0),(3,13,0),'ochre_froglight').fill((-4,17,2),(-3,20,3),'gray_concrete').fill((2,17,2),(3,20,3),'gray_concrete')
 W=[base('day','day'),base('dusk','sunset'),base('night','night'),base('snowday','day','snow_block',SNOWP,20,True),base('snownight','night','snow_block',SNOWP,20,True),
-   base('flowernight','night',plants=('poppy','oxeye_daisy','dandelion','cornflower','red_tulip','pink_tulip'),n=420),mark,pelt,eyes,beast,ea,eb,ec]
+   base('flowernight','night',plants=('poppy','oxeye_daisy','dandelion','cornflower','red_tulip','pink_tulip'),n=420),mark,pelt,eyes,beast,spark,cape]
 # ---------------------------------------------------------------- the picture everyone counts in
-HOOK=((0,11,-12.4),(0,0,2.6),39)
-SPOT=[(3.0,6.6,60),(.1,6.9,-110),(-2.9,6.4,100),(1.75,4.3,-70),(-1.4,4.2,75),(2.7,2.2,105),(.1,2.1,-80),(-2.4,2.0,-100),(1.5,.1,80),(-1.25,-.1,-65)]
+HOOK=((0,11.2,-12.4),(0,0,2.6),42.5)
+SPOT=[(2.8,6.6,60),(.1,6.9,-110),(-2.9,6.4,100),(1.75,4.3,-70),(-1.4,4.2,75),(2.5,2.3,105),(.1,2.25,-80),(-2.3,2.2,-100),(1.5,.45,80),(-1.25,.25,-65)]
 EDGE=(1.7,8.8)                        # where the eleventh stands (on the worn patch)
 def ahead(at,fc,h=.9,d=6,dy=0):a=math.radians(fc);return [at[0]-math.sin(a)*d,at[1]+h+dy,at[2]+math.cos(a)*d]
 def sheep(s,id,*keys,red=False,still=False,glow=None,pop=None):
@@ -90,6 +92,13 @@ def flock(s,red=False,still=False,ids=FL,spots=SPOT,skip=()):
         if id not in skip:sheep(s,id,(s.t0,(x,z),f),red=red,still=still)
     return s
 def nl(s,**k):return s.look(**{**dict(exposure=1.4,hemi=2.5,lamp=9),**k})
+def turn(s,id,at,t0,t1,f0,f1,red=True):
+    """a slow turn on the spot: the head leads, the body follows"""
+    K=[];n=round((t1-t0)*10);e=lambda u:max(0,min(1,u))**2*(3-2*max(0,min(1,u)))
+    for i in range(n+1):
+        u=i/n;b=f0+(f1-f0)*e(u*1.25-.25);h=f0+(f1-f0)*e(u*1.45);h=b+max(-65,min(65,h-b));K.append((t0+i*.1,at,b,{'look':ahead((at[0],0,at[1]),h,1.1)}))
+    return sheep(s,id,*K,red=red)
+def glint(s,at,fc,*k):a=math.radians(fc);s.mover('spark',[(s.t0,(at[0]-math.sin(a)*.9,1.27,at[1]+math.cos(a)*.9),fc)],scale=[(t,v*.0625) for t,v in k],ease='linear');return s
 def skin_on(s,*keys,dy=1.38):s.mover('pelt',[(t,(a[0],a[1]+dy,a[2]),f) for t,a,f in keys],scale=[(s.t0,.1)],ease='linear');return s
 exec(open('/home/user/clawd-dynamic/projects/block-stories/sheep/parts.py').read())
 run(SLUG,W,PARTS,CAST)
